@@ -75,14 +75,14 @@ test('02 open a course from the list', async ({ page }) => {
 })
 test('03 course filter and tab survive return', async ({ page }) => {
   await page.goto('/courses/1')
-  await page.locator('.course-tabs a').filter({ hasText: 'Unterlagen' }).click()
+  await page.locator('.course-tabs a').filter({ hasText: 'Inhalte' }).click()
   await page.getByRole('searchbox', { name: 'Unterlagen durchsuchen' }).fill('Schleifen')
   await page.getByRole('button', { name: 'Neu', exact: true }).click()
   await page.getByRole('menuitem', { name: 'Neue Notiz' }).click()
   await expect(page).toHaveURL(/notes/)
   await page.goBack()
   await expect(page.getByRole('searchbox', { name: 'Unterlagen durchsuchen' })).toHaveValue('Schleifen')
-  await expect(page.locator('.course-tabs [aria-current="page"]')).toContainText('Unterlagen')
+  await expect(page.locator('.course-tabs [aria-current="page"]')).toContainText('Inhalte')
 })
 test('04 find a document through search', async ({ page }) => {
   await page.goto('/search')

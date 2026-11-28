@@ -1092,51 +1092,7 @@
 }
 
 /* Calm document workspace: content first, with color reserved for actions. */
-.course-sections {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-.course-sections > * {
-  margin: 0;
-}
-.course-sections > .course-notes {
-  order: 2;
-}
-.course-sections > .course-tools {
-  order: 3;
-}
-.course-sections > .course-group-settings {
-  order: 4;
-}
-.course-tools {
-  border: 1px solid var(--app-border);
-  border-radius: var(--ui-radius-panel);
-  background: var(--app-surface);
-}
-.course-tools > summary {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 7px 15px;
-  padding: 15px 20px;
-  cursor: pointer;
-  font-size: 0.9rem;
-  font-weight: 650;
-}
-.course-tools > summary span {
-  color: var(--app-muted);
-  font-size: 0.78rem;
-  font-weight: 450;
-}
-.course-tools[open] > summary {
-  border-bottom: 1px solid var(--app-border);
-}
-.course-tools-content {
-  display: grid;
-  gap: 16px;
-  padding: 16px;
-}
+
 .resource-title-link {
   color: var(--app-text);
   font-size: 0.9rem;
@@ -1165,50 +1121,8 @@
 /* Dashboard: concise daily overview and a clear next action. */
 
 /* Each course reads like a workspace: a summary, materials, then supporting tools. */
-.course-sections {
-  gap: 31px;
-}
-.course-sections > .course-materials {
-  order: 1;
-}
-.course-sections > .course-materials-extra {
-  order: 1;
-} /* right below the own materials (DOM order) */
-.course-sections > #course-tasks {
-  order: 2;
-}
-.course-sections > .course-notes {
-  order: 3;
-}
-.course-sections > .course-tools {
-  order: 4;
-}
-.course-sections > .course-group-settings {
-  order: 5;
-}
-.course-sections > .course-history {
-  order: 6;
-}
-.course-sections .resource-row {
-  padding: 13px 4px;
-}
-.course-sections .resource-row:hover {
-  background: var(--app-surface-alt);
-}
-.course-sections .file-symbol {
-  background: var(--app-surface-alt);
-}
-.course-sections .course-tools {
-  border: 0;
-  border-top: 1px solid var(--app-border);
-  background: transparent;
-}
-.course-sections .course-tools > summary {
-  padding: 14px 0;
-}
-.course-sections .course-tools-content {
-  padding: 14px 0;
-}
+
+/* right below the own materials (DOM order) */
 
 /* A chosen document owns the workspace; its library stays within reach. */
 /* Notes: index as quiet rows beside the page, no boxed cards. */
@@ -1666,9 +1580,6 @@
   width: 100%;
 }
 @media (max-width: 700px) {
-  .course-sections {
-    gap: 25px;
-  }
   .note-document,
   .note-canvas-content {
     width: min(100% - 32px, 750px);
@@ -1860,18 +1771,7 @@
   font-size: 0.82rem;
   font-weight: 590;
 }
-.course-history {
-  border-top: 1px solid var(--app-border);
-  padding: 14px 0;
-}
-.course-history > summary {
-  cursor: pointer;
-  font-size: 0.9rem;
-  font-weight: 650;
-}
-.course-history > *:not(summary) {
-  margin-top: 15px;
-}
+
 .resource-more {
   position: relative;
   align-self: center;

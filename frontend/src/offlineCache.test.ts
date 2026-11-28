@@ -28,6 +28,8 @@ it('keeps the offline cache limited to allowed study read endpoints', () => {
     '/api/overview',
     '/api/courses',
     '/api/courses/42',
+    '/api/courses/42/summary',
+    '/api/course-overview?include_inactive=true',
     '/api/deadlines',
     '/api/activity?kind=new',
     '/api/search?q=Text',

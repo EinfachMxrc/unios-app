@@ -39,7 +39,7 @@ export function PersonalTaskStatus({
         '/api/deadlines',
         '/api/projects',
         `/api/peek/${kind === 'assignment' ? 'assignments' : 'deadlines'}/${id}`,
-        ...(courseId ? [`/api/courses/${courseId}`] : []),
+        ...(courseId ? [`/api/courses/${courseId}`, `/api/courses/${courseId}/summary`] : []),
       ],
       onSuccess: (updated) => queryClient.setQueryData(['api', path], updated),
     },

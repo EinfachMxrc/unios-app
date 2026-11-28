@@ -331,7 +331,7 @@ def create_app(settings: Settings | None = None, connectors=None, start_schedule
     app.include_router(note_media_router(settings, coordinator))
     app.include_router(task_peek_router(PeekService(PeekRepository(factory))))
     app.include_router(assignment_router(factory, coordinator))
-    app.include_router(course_router(factory, coordinator))
+    app.include_router(course_router(settings, factory, coordinator))
     app.include_router(enrolment_router(sync_engine.connectors, coordinator, sync_engine))
     app.include_router(collections_router(settings, factory, coordinator))
     app.include_router(metadata_router(factory, coordinator))

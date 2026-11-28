@@ -20,8 +20,11 @@ test.beforeEach(async ({ page }) => {
 async function openMaterials(page: Page) {
   await page
     .getByRole('navigation', { name: 'Kursansichten' })
-    .getByRole('link', { name: /Unterlagen/ })
+    .getByRole('link', { name: /Inhalte/ })
     .click()
+  const groups = page.locator('details.course-group-settings')
+  await expect(groups).toBeVisible()
+  if (!(await groups.evaluate((element: HTMLDetailsElement) => element.open))) await groups.locator('summary').click()
 }
 
 test.describe.serial('Phase 1 dashboard with isolated fake Moodle', () => {
@@ -165,7 +168,7 @@ test.describe.serial('Phase 1 dashboard with isolated fake Moodle', () => {
           await expect(
             page
               .locator(
-                '.course-grid:visible,.course-list:visible,.glass-card:visible,.metric-grid:visible,.today-intro:visible',
+                '.course-grid:visible,.course-list:visible,.course-facts:visible,.glass-card:visible,.metric-grid:visible,.today-intro:visible',
               )
               .first(),
           ).toBeVisible()
@@ -212,7 +215,7 @@ test.describe.serial('Phase 1 dashboard with isolated fake Moodle', () => {
     await page.getByRole('button', { name: 'Semester anlegen' }).click()
     await expect(page.getByText('Wintersemester 2026/27')).toBeVisible()
     await page.goto('/courses')
-    await page.getByRole('button', { name: 'Alle Semester' }).click()
+    // The course list shows every semester; without courses in the current one the newest group is open.
     await page
       .getByRole('link', { name: /Programmieren 1/ })
       .first()
@@ -481,14 +484,18 @@ test.describe.serial('Phase 1 dashboard with isolated fake Moodle', () => {
       .getByRole('link', { name: /Programmieren 1/ })
       .first()
       .click()
+    const tabs = page.getByRole('navigation', { name: 'Kursansichten' })
+    await tabs.getByRole('link', { name: /Aufgaben/ }).click()
     await page
+      .locator('#course-tasks')
       .getByRole('button', { name: /Schleifen üben/ })
-      .first()
       .click()
     await expect(page.locator('.course-source-link')).toHaveAttribute(
       'href',
       'https://moodle.example.invalid/mod/assign/view.php?id=701',
     )
+    await page.getByRole('button', { name: 'Schnellansicht schließen' }).click()
+    await tabs.getByRole('link', { name: /Ankündigungen/ }).click()
     await expect(page.getByText('Willkommen')).toBeVisible()
     await expect(page.getByRole('link', { name: 'Willkommen' })).toHaveCount(0)
     const detail = await page.request.get(`/api/courses/${new URL(page.url()).pathname.split('/').pop()}`)
