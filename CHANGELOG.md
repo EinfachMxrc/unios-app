@@ -2,6 +2,19 @@
 
 # Änderungen
 
+## Unveröffentlicht – Kurse und Moodle
+
+- Neu: Die Kursliste ist nach Semestern gruppiert und einklappbar; das aktuelle Semester steht oben, ist markiert und als einziges geöffnet. Jede Karte zeigt die nächste Veranstaltung, den Abgaben-Fortschritt und die nächste Prüfung.
+- Neu: Die Kursseite beginnt mit vier Kacheln (nächste Veranstaltung, nächste Prüfung, offene Abgaben, Kursnote) und hat die Reiter Inhalte, Aufgaben, Noten, Ankündigungen, Notizen und Ansichten.
+- Neu: Inhalte stehen je Moodle-Abschnitt in einklappbaren Blöcken. Aufgaben sind nach „Zu erledigen“, „Frist vorbei“, „Erledigt“ und „Nicht mehr auf Moodle“ gruppiert, mit Restzeit, Abgabestatus, Note, Feedback und Anhängen. Ankündigungen und Forenbeiträge zeigen Text, Forum, Verfasser und Antwortzahl und lassen sich nach Forum filtern.
+- Neu: „In Moodle öffnen“ für Kurs, Aufgaben, Notenbuch und Beiträge.
+- Neu: Der Moodle-Abgleich liest zusätzlich und ausschließlich lesend das eigene Notenbuch je Kurs, den eigenen Abgabestatus samt Note und Feedback (höchstens 60 Aufgaben je Abgleich, nächste Termine zuerst) und die Anhänge der Aufgaben. Voraussetzung ist, dass die Moodle-Freigabe diese Funktionen anbietet; ausgeblendete Noten oder Aufgaben lassen den bekannten Stand stehen. Neue Datenbankmigration `ffb2c8d4e1f5`; Noten und Abgabestände sind im Export enthalten.
+- Neu: Abfragen `GET /api/course-overview` und `GET /api/courses/{id}/summary` liefern Kursliste und Kursseite in je einem Aufruf; die Kursseite ist damit auch offline vorbereitet.
+- Geändert: „Überfällig“ heißt eine Aufgabe im Kurs nur, wenn Moodle eindeutig meldet, dass nichts oder nur ein Entwurf abgegeben ist. Termine und Prüfungen ohne Kursangabe werden über den Kursnamen im Titel zugeordnet, nur wenn die Zuordnung eindeutig ist.
+- Geändert: Die Gruppenzuordnung steht einklappbar über den Inhalten und öffnet sich selbst, solange ein Vorschlag offen ist. Die Abgabeprüfung erscheint nur noch bei Moodle-Kursen.
+- Behoben: Abgaben in Gruppenaufgaben werden mit dem Stand der Gruppe gemeldet.
+- Entfallen: der Reiter „Übersicht“ der Kursseite (Schreibtisch, Weitere Werkzeuge und Kursverlauf stehen jetzt unter Inhalte), die Schalter „Alle Semester“ / „Nur aktuelles Semester“ und der Einleitungssatz der Kursliste.
+
 ## 0.1.32 – Neues Design, neue Startseite und eigene Aufgaben (25.11.2026)
 
 - Neu: Komplett neues Design. Titelleiste mit Vor/Zurück, Seitenleiste direkt im Fenster mit Uli und dem heutigen Datum, Tabs und Seite in einem Panel, Schrift Inter, Petrol aus Uli als Markenfarbe und Orange für „jetzt“. Das bisherige globale Stylesheet ist gelöscht; nur die Raster einzelner Seiten wurden ohne alte Optik übernommen.

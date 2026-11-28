@@ -471,17 +471,12 @@ input[type='file'] {
 }
 
 /* ---- Courses ---- */
-.courses-intro {
-  margin-bottom: 18px;
-  color: var(--app-muted);
-}
-.course-grid,
-.course-list {
+
+.course-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
   gap: 12px;
 }
-.course-list-row,
 .course-tile {
   position: relative;
   display: flex;
@@ -493,7 +488,6 @@ input[type='file'] {
   color: var(--app-text);
   transition: border-color var(--ui-color-duration) var(--ui-color-ease);
 }
-.course-list-row:hover,
 .course-tile:hover {
   border-color: var(--app-border-strong);
   text-decoration: none;
@@ -506,57 +500,6 @@ input[type='file'] {
   margin-top: 4px;
   color: var(--app-muted);
   font-size: 0.76rem;
-}
-.course-list-banner {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  padding: 14px 14px 0;
-  color: var(--course-hue, var(--app-muted));
-}
-.course-list-banner::before {
-  content: '';
-  width: 10px;
-  height: 10px;
-  margin-top: 4px;
-  border-radius: 3px;
-  background: var(--course-hue, var(--app-faint));
-}
-.course-list-banner svg {
-  color: var(--app-faint);
-}
-.course-list-body {
-  display: flex;
-  flex: 1;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 10px 14px 14px;
-}
-.course-list-text {
-  display: grid;
-  gap: 2px;
-  min-width: 0;
-}
-.course-list-text strong {
-  font-size: 0.95rem;
-  font-weight: 600;
-}
-.course-list-text small,
-.course-list-text span {
-  color: var(--app-muted);
-  font-size: 0.76rem;
-}
-.course-list-open {
-  display: inline-flex;
-  flex: none;
-  align-items: center;
-  gap: 3px;
-  color: var(--app-muted);
-  font-size: 0.76rem;
-}
-.course-list-row:hover .course-list-open {
-  color: var(--app-text);
 }
 
 /* ---- Notes list ---- */

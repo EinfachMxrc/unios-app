@@ -44,7 +44,9 @@ test('a second device shows standby and disables every Phase 1 write action', as
   await page.getByText('Kurseinstellungen', { exact: true }).click()
   await page
     .getByRole('navigation', { name: 'Kursansichten' })
-    .getByRole('link', { name: /Unterlagen/ })
+    .getByRole('link', { name: /Inhalte/ })
     .click()
+  const groups = page.locator('details.course-group-settings')
+  if (!(await groups.evaluate((element: HTMLDetailsElement) => element.open))) await groups.locator('summary').click()
   await expect(page.getByRole('checkbox', { name: 'Material anderer Gruppen herunterladen' })).toBeDisabled()
 })

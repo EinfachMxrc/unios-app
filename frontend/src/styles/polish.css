@@ -72,59 +72,6 @@
 }
 
 /* ---- Course cards: a coloured cover with the book on a tile ---- */
-.course-list-row {
-  box-shadow: var(--ui-panel-shadow);
-  transition:
-    border-color var(--ui-color-duration) var(--ui-color-ease),
-    transform var(--ui-enter-duration) var(--ui-enter-ease),
-    box-shadow var(--ui-enter-duration) var(--ui-enter-ease);
-}
-.course-list-row:hover {
-  border-color: color-mix(in srgb, var(--course-hue) 45%, var(--app-border));
-  box-shadow: 0 8px 24px -14px color-mix(in srgb, var(--course-hue) 70%, transparent);
-  transform: translateY(-1px);
-}
-.course-list-banner {
-  position: relative;
-  align-items: flex-end;
-  height: 64px;
-  padding: 0 14px;
-  background:
-    radial-gradient(circle at 1px 1px, color-mix(in srgb, var(--course-hue) 30%, transparent) 1px, transparent 1.5px) 0
-      0 / 12px 12px,
-    linear-gradient(
-      135deg,
-      color-mix(in srgb, var(--course-hue) 22%, var(--app-bg)),
-      color-mix(in srgb, var(--course-hue) 6%, var(--app-bg))
-    );
-}
-.course-list-banner::before {
-  display: none;
-}
-.course-list-banner svg {
-  box-sizing: content-box;
-  width: 18px;
-  height: 18px;
-  margin-bottom: -14px;
-  padding: 8px;
-  border: 1px solid var(--app-border);
-  border-radius: 10px;
-  background: var(--app-bg);
-  box-shadow: 0 1px 2px rgb(0 0 0 / 0.06);
-  color: var(--course-hue);
-}
-.course-list-banner {
-  justify-content: flex-start;
-}
-.course-list-body {
-  padding-top: 22px;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .course-list-row:hover {
-    transform: none;
-  }
-}
 
 /* ---- One language for switches: every tab strip is the same segmented control ---- */
 .learning-tabs,

@@ -5,8 +5,6 @@ import { Link } from 'react-router-dom'
 import {
   ArrowDownToLine,
   ArrowRight,
-  ChevronRight,
-  Clock3,
   File,
   FileCode2,
   FileSpreadsheet,
@@ -15,12 +13,11 @@ import {
   Link2,
   Presentation,
 } from 'lucide-react'
-import { localDate } from '@/api'
 import { ListRows } from '@/components/State'
 import { ResourceHistory } from '@/components/ResourceHistory'
 import { useT } from '@/i18n/useT'
 import { hasPdfView, openHref, opensAsDocument } from '@/lib/materialView'
-import type { Assignment, CourseDetail } from '@/types'
+import type { CourseDetail } from '@/types'
 
 type Resource = CourseDetail['resources'][number]
 
@@ -190,29 +187,5 @@ export function CourseResourceList({
         )
       })}
     </ListRows>
-  )
-}
-
-/** A task of the course; opens its peek on click. */
-export function CourseAssignmentCard({ item, onOpen }: { item: Assignment; onOpen: (id: number) => void }) {
-  const { t } = useT('courses')
-  return (
-    <button
-      type="button"
-      id={`assignment-${item.id}`}
-      className={`course-task-card anchor-target ${item.removed_upstream ? 'is-removed' : ''}`}
-      onClick={() => onOpen(item.id)}
-    >
-      <span className="course-task-icon">
-        <Clock3 size={18} />
-      </span>
-      <span className="course-task-copy">
-        <strong>{item.title}</strong>
-        <span>{item.due_at ? localDate(item.due_at) : t('noDeadline')}</span>
-        {item.delivery === 'in_person' && <small>{t('deliveryInPerson')}</small>}
-        {item.removed_upstream && <small>{t('removedUpstream')}</small>}
-      </span>
-      <ChevronRight size={16} aria-hidden="true" />
-    </button>
   )
 }

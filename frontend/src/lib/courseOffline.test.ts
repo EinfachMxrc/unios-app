@@ -240,6 +240,7 @@ it('prepares every course and note page instead of reporting the first visible p
   const secondResource = { ...course.resources[0], id: 11, name: 'Second.pdf', filename: 'Second.pdf' }
   const secondVersion = { ...course.versions[10][0], id: 18 }
   vi.mocked(request).mockImplementation(async (path) => {
+    if (path === '/api/courses/1/summary') return { course_id: 1 }
     if (path === '/api/courses/1') return { ...course, page: { has_more: true, offset: 0, limit: 1, total: 2 } }
     if (path === '/api/courses/1?offset=1')
       return {

@@ -36,9 +36,10 @@ test('existing notes remain readable and editable', async ({ page }, testInfo) =
   await page.getByRole('button', { name: 'Bearbeiten' }).click()
   await page.getByRole('button', { name: 'Schließen', exact: true }).click()
   await page.goto(`/courses/${courseId}`)
-  await expect(
-    page.getByRole('navigation', { name: 'Kursansichten' }).getByRole('link', { name: /Notizen/ }),
-  ).toBeVisible()
+  await page
+    .getByRole('navigation', { name: 'Kursansichten' })
+    .getByRole('link', { name: /Notizen/ })
+    .click()
   await expect(page.getByRole('link', { name: 'Frühere Frage' })).toBeVisible()
 })
 
