@@ -3107,6 +3107,11 @@
             "minLength": 1,
             "title": "Front",
             "type": "string"
+          },
+          "plain": {
+            "default": false,
+            "title": "Plain",
+            "type": "boolean"
           }
         },
         "required": [
@@ -6587,6 +6592,145 @@
           "courses"
         ],
         "title": "DeadlinesView",
+        "type": "object"
+      },
+      "DeckCourse": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ],
+        "title": "DeckCourse",
+        "type": "object"
+      },
+      "DeckExam": {
+        "properties": {
+          "exam_at": {
+            "title": "Exam At",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "exam_at"
+        ],
+        "title": "DeckExam",
+        "type": "object"
+      },
+      "DeckSummariesResponse": {
+        "properties": {
+          "decks": {
+            "items": {
+              "$ref": "#/components/schemas/DeckSummary"
+            },
+            "title": "Decks",
+            "type": "array"
+          },
+          "generated_at": {
+            "title": "Generated At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "decks",
+          "generated_at"
+        ],
+        "title": "DeckSummariesResponse",
+        "type": "object"
+      },
+      "DeckSummary": {
+        "properties": {
+          "cards": {
+            "title": "Cards",
+            "type": "integer"
+          },
+          "counts": {
+            "$ref": "#/components/schemas/StudyCounts"
+          },
+          "course": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DeckCourse"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "deck_id": {
+            "title": "Deck Id",
+            "type": "integer"
+          },
+          "exam": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DeckExam"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "filtered": {
+            "title": "Filtered",
+            "type": "boolean"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "next_due": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Due"
+          },
+          "reviewed_today": {
+            "minimum": 0.0,
+            "title": "Reviewed Today",
+            "type": "integer"
+          },
+          "scope_cards": {
+            "title": "Scope Cards",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "deck_id",
+          "name",
+          "cards",
+          "scope_cards",
+          "counts",
+          "reviewed_today",
+          "next_due",
+          "filtered",
+          "course",
+          "exam"
+        ],
+        "title": "DeckSummary",
         "type": "object"
       },
       "DevicePairingInput": {
@@ -12139,6 +12283,86 @@
         "title": "MuteInput",
         "type": "object"
       },
+      "NewCardInput": {
+        "additionalProperties": false,
+        "properties": {
+          "back": {
+            "maxLength": 8000,
+            "minLength": 1,
+            "title": "Back",
+            "type": "string"
+          },
+          "front": {
+            "maxLength": 4000,
+            "minLength": 1,
+            "title": "Front",
+            "type": "string"
+          },
+          "mutation_id": {
+            "format": "uuid",
+            "title": "Mutation Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "mutation_id",
+          "front",
+          "back"
+        ],
+        "title": "NewCardInput",
+        "type": "object"
+      },
+      "NewCardResponse": {
+        "properties": {
+          "already_applied": {
+            "title": "Already Applied",
+            "type": "boolean"
+          },
+          "card": {
+            "$ref": "#/components/schemas/StudyCard"
+          }
+        },
+        "required": [
+          "card",
+          "already_applied"
+        ],
+        "title": "NewCardResponse",
+        "type": "object"
+      },
+      "NewDeck": {
+        "properties": {
+          "deck_id": {
+            "title": "Deck Id",
+            "type": "integer"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "deck_id",
+          "name"
+        ],
+        "title": "NewDeck",
+        "type": "object"
+      },
+      "NewDeckInput": {
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "title": "NewDeckInput",
+        "type": "object"
+      },
       "NoteCardInput": {
         "additionalProperties": false,
         "properties": {
@@ -17075,6 +17299,16 @@
             "title": "Due",
             "type": "integer"
           },
+          "editable": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/StudyCardFaces"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "front": {
             "title": "Front",
             "type": "string"
@@ -17089,6 +17323,16 @@
           "id": {
             "title": "Id",
             "type": "integer"
+          },
+          "intervals": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/StudyIntervals"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "note_id": {
             "title": "Note Id",
@@ -17134,6 +17378,24 @@
           "fsrs"
         ],
         "title": "StudyCard",
+        "type": "object"
+      },
+      "StudyCardFaces": {
+        "properties": {
+          "back": {
+            "title": "Back",
+            "type": "string"
+          },
+          "front": {
+            "title": "Front",
+            "type": "string"
+          }
+        },
+        "required": [
+          "front",
+          "back"
+        ],
+        "title": "StudyCardFaces",
         "type": "object"
       },
       "StudyCounts": {
@@ -17316,6 +17578,39 @@
           "last_review"
         ],
         "title": "StudyFSRS",
+        "type": "object"
+      },
+      "StudyIntervals": {
+        "description": "Seconds until the card returns, per answer button, as Anki would schedule it.",
+        "properties": {
+          "again": {
+            "minimum": 0.0,
+            "title": "Again",
+            "type": "integer"
+          },
+          "easy": {
+            "minimum": 0.0,
+            "title": "Easy",
+            "type": "integer"
+          },
+          "good": {
+            "minimum": 0.0,
+            "title": "Good",
+            "type": "integer"
+          },
+          "hard": {
+            "minimum": 0.0,
+            "title": "Hard",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "again",
+          "hard",
+          "good",
+          "easy"
+        ],
+        "title": "StudyIntervals",
         "type": "object"
       },
       "StudyProgramChoice": {
@@ -19546,7 +19841,7 @@
   },
   "info": {
     "title": "UniOS",
-    "version": "0.1.31"
+    "version": "0.1.32"
   },
   "openapi": "3.1.0",
   "paths": {
@@ -23109,6 +23404,122 @@
           }
         },
         "summary": "Edit Card"
+      }
+    },
+    "/api/anki/study/decks": {
+      "get": {
+        "operationId": "summaries_api_anki_study_decks_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeckSummariesResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "409": {
+            "description": "Conflict"
+          }
+        },
+        "summary": "Summaries"
+      },
+      "post": {
+        "operationId": "create_deck_api_anki_study_decks_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewDeckInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NewDeck"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "409": {
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Create Deck"
+      }
+    },
+    "/api/anki/study/decks/{deck_id}/cards": {
+      "post": {
+        "operationId": "write_card_api_anki_study_decks__deck_id__cards_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "deck_id",
+            "required": true,
+            "schema": {
+              "exclusiveMinimum": 0,
+              "title": "Deck Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewCardInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NewCardResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "409": {
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Write Card"
       }
     },
     "/api/anki/study/due": {
