@@ -21,8 +21,7 @@ test('Aufgabe öffnet sich aus Heute und Fristen ohne Seitenwechsel', async ({ p
 
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto('/deadlines')
-  await page.locator('.deadline-page-switch').getByRole('button', { name: 'Abgaben', exact: true }).click()
-  await page.getByRole('table', { name: 'Fristen als Tabelle' }).getByRole('button', { name: 'Schleifen üben' }).click()
+  await page.locator('.deadline-row').getByRole('button', { name: 'Schleifen üben' }).first().click()
   await expect(page.getByRole('dialog', { name: 'Schnellansicht' })).toBeVisible()
   expect(
     await page.getByRole('dialog', { name: 'Schnellansicht' }).evaluate((node) => getComputedStyle(node).animationName),

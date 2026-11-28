@@ -10,7 +10,7 @@ test('preview main workspace surfaces', async ({ page }, testInfo) => {
   await page.screenshot({ path: testInfo.outputPath('courses.png'), fullPage: true })
 
   await page.goto('/deadlines')
-  await expect(page.getByRole('heading', { name: 'Termine', exact: true, level: 1 })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Fristen', exact: true, level: 1 })).toBeVisible()
   await page.screenshot({ path: testInfo.outputPath('deadlines.png'), fullPage: true })
 
   await page.goto('/notes?new=1')

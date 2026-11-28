@@ -32,12 +32,9 @@ test('selected mail proposes a date and waits for explicit confirmation', async 
   await page.getByLabel('Datum und Uhrzeit').fill('2099-10-14T12:00')
   await page.getByRole('button', { name: 'Frist bestätigen' }).click()
   await expect(page.getByText('Frist nach deiner Bestätigung eingetragen.')).toBeVisible()
-  await page.getByRole('link', { name: 'Termine' }).last().click()
-  await page.getByRole('group', { name: 'Terminbereich' }).getByRole('button', { name: 'Abgaben', exact: true }).click()
+  await page.getByRole('link', { name: 'Fristen' }).last().click()
   await expect(
-    page
-      .getByRole('table', { name: 'Fristen als Tabelle' })
-      .getByRole('button', { name: 'Erfundene Prüfungsfrist', exact: true }),
+    page.locator('.deadline-row').getByRole('button', { name: 'Erfundene Prüfungsfrist', exact: true }),
   ).toBeVisible()
   await page.setViewportSize({ width: 390, height: 844 })
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390)

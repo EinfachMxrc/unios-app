@@ -21,7 +21,8 @@ it('defaults to a teaching week and rejects malformed stored preferences', () =>
     fit: true,
   })
   expect(normalizeCalendarPreferences({ view: 'day', hourPx: 1 })).toEqual({ view: 'day', hourPx: 40, fit: false })
-  expect(normalizeCalendarPreferences({ view: 'list', hourPx: 200 })).toEqual({ view: 'list', hourPx: 112, fit: false })
+  expect(normalizeCalendarPreferences({ view: 'list', hourPx: 200 })).toEqual({ view: 'week', hourPx: 112, fit: false })
+  expect(normalizeCalendarPreferences({ view: 'month' }).view).toBe('month')
   expect(normalizeCalendarPreferences({ hourPx: 80, fit: true }).fit).toBe(true)
 })
 
@@ -63,6 +64,6 @@ it('continues within the current window when the browser refuses persistent stor
   vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
     throw new DOMException('Blocked', 'SecurityError')
   })
-  act(() => view.result.current.setView('list'))
-  expect(view.result.current.view).toBe('list')
+  act(() => view.result.current.setView('month'))
+  expect(view.result.current.view).toBe('month')
 })

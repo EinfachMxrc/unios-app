@@ -28,7 +28,7 @@ export default {
   anki: 'Anki flashcards',
   ankiHint: 'Review and import an .apkg package in the cards area, including its existing study history.',
   calendar: 'Subscribe to a calendar',
-  calendarHint: 'Add an HTTPS iCal link in Dates. Individual ICS files are not currently imported.',
+  calendarHint: 'Add an HTTPS iCal link in the calendar. Individual ICS files are not currently imported.',
   unsupported: 'Notion archives are not imported yet. Export notes as Markdown or documents as PDF.',
   csv: 'CSV notes',
   csvHint:

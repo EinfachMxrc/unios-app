@@ -9,6 +9,7 @@ vi.mock('@/accessibility', () => ({ useAccessibility: () => ({ scale: 100 }) }))
 vi.mock('@/hooks/useMediaQuery', () => ({ useMediaQuery: () => false }))
 vi.mock('@/i18n/useT', () => ({ useT: () => ({ t: (key: string) => key }) }))
 vi.mock('@/api', () => ({
+  activeIntlLocale: () => 'de-DE',
   localDate: (value: string, options: Intl.DateTimeFormatOptions) =>
     new Intl.DateTimeFormat('de-DE', { ...options, timeZone: 'Europe/Berlin' }).format(new Date(value)),
 }))
@@ -36,12 +37,14 @@ const props = {
   today: '2026-10-08',
   now: new Date('2026-10-08T07:00:00Z'),
   loading: false,
-  view: 'list' as const,
+  view: 'day' as const,
   onView: vi.fn(),
   onDay: vi.fn(),
   onToday: vi.fn(),
   canWrite: true,
   onChanged: vi.fn(),
+  deadlines: [],
+  onDeadline: vi.fn(),
 }
 
 afterEach(() => {

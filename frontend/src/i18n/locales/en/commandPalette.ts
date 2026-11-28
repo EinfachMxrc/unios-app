@@ -7,6 +7,7 @@ export default {
   newNote: 'New note',
   createLabel: 'Create',
   newTask: 'New task',
+  newEvent: 'New event',
   dueCards: 'Today’s cards',
   openQuestions: 'Open questions',
   entityActions: 'Entity actions',

@@ -7,6 +7,7 @@ const navigationReads = new Set([
   '/api/courses',
   '/api/overview',
   '/api/deadlines',
+  '/api/deadlines/overview',
   '/api/notes/link-targets',
   '/api/entities/note',
   '/api/learning/practice',

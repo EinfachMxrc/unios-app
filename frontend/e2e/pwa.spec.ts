@@ -92,11 +92,8 @@ test('the private read cache keeps study pages available offline without saving 
   await expect(page.getByRole('heading', { name: 'Programmieren 1' })).toBeVisible()
   await expectPersisted(page, 'api:/api/courses/1')
   await page.goto('/deadlines')
-  await page.getByRole('button', { name: 'Abgaben', exact: true }).click()
-  await expect(
-    page.getByLabel('Fristen als Tabelle').getByRole('button', { name: 'Schleifen üben', exact: true }),
-  ).toBeVisible()
-  await expectPersisted(page, 'api:/api/deadlines')
+  await expect(page.locator('.deadline-row-title').first()).toBeVisible()
+  await expectPersisted(page, 'api:/api/deadlines/overview')
   await page.goto('/search?q=Rekursionstiefe')
   await expect(page.locator('.search-result').first()).toBeVisible()
   await expectPersisted(page, 'api:/api/search?q=Rekursionstiefe')
@@ -127,7 +124,7 @@ test('the private read cache keeps study pages available offline without saving 
         'api:/api/overview',
         'api:/api/courses?all_semesters=false&include_inactive=false',
         'api:/api/courses/1',
-        'api:/api/deadlines',
+        'api:/api/deadlines/overview',
         'api:/api/search?q=Rekursionstiefe',
         'api:/api/search/offline-index',
       ]),
@@ -174,10 +171,7 @@ test('the private read cache keeps study pages available offline without saving 
   await page.getByLabel('Kurs filtern').selectOption({ label: 'Mathematik' })
   await expect(page.getByText('Keine gespeicherten Treffer')).toBeVisible()
   await page.goto('/deadlines')
-  await expect(page.getByRole('button', { name: 'Abgaben', exact: true })).toHaveAttribute('aria-pressed', 'true')
-  await expect(
-    page.getByLabel('Fristen als Tabelle').getByRole('button', { name: 'Schleifen üben', exact: true }),
-  ).toBeVisible()
+  await expect(page.locator('.deadline-row-title').first()).toBeVisible()
   await page.goto('/courses')
   await expect(page.getByRole('link', { name: /Programmieren 1/ }).first()).toBeVisible()
   await page.goto('/courses/1')

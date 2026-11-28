@@ -28,7 +28,7 @@ export default {
   anki: 'Anki-Karten',
   ankiHint: 'Ein .apkg-Paket im Kartenbereich prüfen und übernehmen, inklusive vorhandener Lernhistorie.',
   calendar: 'Kalender abonnieren',
-  calendarHint: 'Einen HTTPS-iCal-Link in Termine hinterlegen. Einzelne ICS-Dateien werden derzeit nicht importiert.',
+  calendarHint: 'Einen HTTPS-iCal-Link im Kalender hinterlegen. Einzelne ICS-Dateien werden derzeit nicht importiert.',
   unsupported: 'Notion-Archive werden noch nicht importiert. Exportiere Notizen als Markdown oder Dokumente als PDF.',
   csv: 'CSV-Notizen',
   csvHint:

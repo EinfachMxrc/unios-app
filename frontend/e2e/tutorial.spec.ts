@@ -14,7 +14,7 @@ test('short tour of the local study workspace with invented data', async ({ page
   await page.waitForTimeout(1200)
 
   await page.goto('/deadlines')
-  await expect(page.getByRole('heading', { level: 1, name: 'Termine', exact: true })).toBeVisible()
+  await expect(page.getByRole('heading', { level: 1, name: 'Fristen', exact: true })).toBeVisible()
   await page.waitForTimeout(1200)
 
   await page.goto('/learning')

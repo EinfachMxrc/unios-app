@@ -23,7 +23,7 @@ export function SidebarDayCard({ enabled }: { enabled: boolean }) {
   }).format(now)
   if (!enabled) return null
   return (
-    <Link to="/deadlines#timetable" className="sidebar-day">
+    <Link to="/calendar" className="sidebar-day">
       <Mascot size={30} mood="awake" />
       <span>
         <small>{t('dayLine', { date, week: isoWeek(day) })}</small>

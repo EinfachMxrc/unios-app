@@ -4,6 +4,7 @@ export default {
   notes: 'Notes',
   today: 'Today',
   courses: 'Courses',
+  calendar: 'Calendar',
   deadlines: 'Deadlines',
   learning: 'Learning',
   inbox: 'Inbox',

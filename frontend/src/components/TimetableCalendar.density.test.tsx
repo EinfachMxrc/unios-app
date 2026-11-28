@@ -4,11 +4,14 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { TimetableCalendar } from './TimetableCalendar'
 
-const state = vi.hoisted(() => ({ scale: 100 }))
+const state = vi.hoisted(() => ({ scale: 100, narrow: false }))
 vi.mock('@/accessibility', () => ({ useAccessibility: () => ({ scale: state.scale }) }))
-vi.mock('@/hooks/useMediaQuery', () => ({ useMediaQuery: () => false }))
+vi.mock('@/hooks/useMediaQuery', () => ({
+  useMediaQuery: (query: string) => state.narrow && query.includes('max-width'),
+}))
 vi.mock('@/i18n/useT', () => ({ useT: () => ({ t: (key: string) => key }) }))
 vi.mock('@/api', () => ({
+  activeIntlLocale: () => 'de-DE',
   localDate: (value: string, options: Intl.DateTimeFormatOptions) =>
     new Intl.DateTimeFormat('de-DE', { ...options, timeZone: 'Europe/Berlin' }).format(new Date(value)),
 }))
@@ -41,11 +44,14 @@ const props = {
   onToday: vi.fn(),
   canWrite: true,
   onChanged: vi.fn(),
+  deadlines: [],
+  onDeadline: vi.fn(),
 }
 
 afterEach(() => {
   cleanup()
   state.scale = 100
+  state.narrow = false
   document.documentElement.style.removeProperty('font-size')
 })
 
@@ -75,8 +81,9 @@ describe('readable calendar blocks', () => {
     expect(block.querySelector('.calendar-location')).toBeNull()
     expect(block.style.height).toBe('64px')
   })
-  it('shows complete metadata in the unconstrained agenda', () => {
-    render(<TimetableCalendar {...props} view="list" events={[makeEvent(1, '2026-10-08T08:15:00Z')]} />)
+  it('shows complete metadata in the unconstrained week list of a narrow screen', () => {
+    state.narrow = true
+    render(<TimetableCalendar {...props} view="week" events={[makeEvent(1, '2026-10-08T08:15:00Z')]} />)
     const block = screen.getByTestId('timetable-event-1')
     expect(block.querySelector('time')?.textContent).toBe('10:00 – 10:15')
     expect(block.querySelector('.calendar-location')?.textContent).toBe('R42')

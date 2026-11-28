@@ -29,6 +29,7 @@ it('keeps the offline cache limited to allowed study read endpoints', () => {
     '/api/courses',
     '/api/courses/42',
     '/api/deadlines',
+    '/api/deadlines/overview',
     '/api/activity?kind=new',
     '/api/search?q=Text',
     '/api/notes/link-targets?titles=Rekursion',

@@ -4,7 +4,7 @@ import { useSyncExternalStore } from 'react'
 import type { Preferences } from '@/preferences'
 export type SidebarGroup = 'workspace' | 'library'
 export type SidebarLayout = {
-  version: 1
+  version: 2
   workspace: string[]
   library: string[]
   courseOrder: number[]
@@ -15,8 +15,8 @@ export type SidebarLayout = {
 const key = 'unios-sidebar-layout-v1'
 export function defaultSidebarLayout(preferences: Preferences): SidebarLayout {
   return {
-    version: 1,
-    workspace: ['today', 'courses', 'learning', 'notes', 'deadlines'],
+    version: 2,
+    workspace: ['today', 'courses', 'learning', 'notes', 'calendar', 'deadlines'],
     library: preferences.advanced ? ['search', 'voice', 'collections', 'rules', 'journal', 'jots'] : [],
     courseOrder: [],
     hiddenCourses: [],
@@ -24,10 +24,17 @@ export function defaultSidebarLayout(preferences: Preferences): SidebarLayout {
     showRecent: true,
   }
 }
+/** The calendar goes where the deadlines are; a hidden entry stays hidden. */
+function withCalendar(workspace: string[], library: string[]) {
+  const insert = (ids: string[]) =>
+    ids.includes('calendar') ? ids : ids.flatMap((id) => (id === 'deadlines' ? ['calendar', id] : [id]))
+  return { workspace: insert(workspace), library: insert(library) }
+}
 function read(): SidebarLayout | null {
   try {
     const value = JSON.parse(localStorage.getItem(key) ?? 'null')
-    if (!value || value.version !== 1 || !Array.isArray(value.workspace) || !Array.isArray(value.library)) return null
+    if (!value || ![1, 2].includes(value.version) || !Array.isArray(value.workspace) || !Array.isArray(value.library))
+      return null
     const seen = new Set<string>()
     const entries = (values: unknown[]): string[] =>
       values
@@ -41,10 +48,12 @@ function read(): SidebarLayout | null {
       Array.isArray(values)
         ? [...new Set(values.filter((id): id is number => Number.isSafeInteger(id) && id > 0))].slice(0, 500)
         : []
+    const workspace = entries(value.workspace)
+    const library = entries(value.library)
     return {
-      version: 1,
-      workspace: entries(value.workspace),
-      library: entries(value.library),
+      version: 2,
+      // Layouts saved before the calendar had its own page get it once, beside the deadlines.
+      ...(value.version === 1 ? withCalendar(workspace, library) : { workspace, library }),
       courseOrder: ids(value.courseOrder),
       hiddenCourses: ids(value.hiddenCourses),
       showCourses: value.showCourses !== false,

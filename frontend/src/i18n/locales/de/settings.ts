@@ -28,7 +28,7 @@ export default {
   yourAreasHint: 'Schalte aus, was du gerade nicht brauchst.',
   moduleCoursesTitle: 'Kurse',
   moduleCoursesDescription: 'Unterlagen und Aufgaben anzeigen',
-  moduleDeadlinesTitle: 'Termine',
+  moduleDeadlinesTitle: 'Kalender und Fristen',
   moduleDeadlinesDescription: 'Fristen und Kalendereinträge anzeigen',
   moduleNotificationsTitle: 'Hinweise',
   moduleNotificationsDescription: 'Neue Inhalte und wichtige Meldungen anzeigen',

@@ -5,7 +5,16 @@ import './CommandPalette.css'
 import { useContext, useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useT } from '@/i18n/useT'
-import { ArrowRight, Clock3, FilePlus2, ListPlus, RefreshCw, Search as SearchIcon, type LucideIcon } from 'lucide-react'
+import {
+  ArrowRight,
+  CalendarPlus,
+  Clock3,
+  FilePlus2,
+  ListPlus,
+  RefreshCw,
+  Search as SearchIcon,
+  type LucideIcon,
+} from 'lucide-react'
 import { Dialog } from 'radix-ui'
 import { Button } from '@/components/ui/button'
 import { activeIntlLocale, request, useApi } from '@/api'
@@ -36,6 +45,7 @@ import {
 } from './CommandPaletteParts'
 import { extractApiErrorMessage } from '@/hooks/useApiMutation'
 const NEW_TASK = '/deadlines?new=task#tasks'
+const NEW_EVENT = '/calendar?new=event'
 
 /**
  * Cmd/Ctrl+K: one field to open any page, find a PDF passage or note, run an
@@ -149,7 +159,12 @@ export function CommandPalette() {
   ]
   const create: typeof commands = [
     { label: t('newNote'), to: '/notes?new=1', icon: FilePlus2 },
-    ...(preferences.modules.deadlines ? [{ label: t('newTask'), to: NEW_TASK, icon: ListPlus }] : []),
+    ...(preferences.modules.deadlines
+      ? [
+          { label: t('newTask'), to: NEW_TASK, icon: ListPlus },
+          { label: t('newEvent'), to: NEW_EVENT, icon: CalendarPlus },
+        ]
+      : []),
   ]
   const matching = (label: string) =>
     label.toLocaleLowerCase(activeIntlLocale()).includes(query.toLocaleLowerCase(activeIntlLocale()))

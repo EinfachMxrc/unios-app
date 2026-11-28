@@ -54,13 +54,13 @@ async function reader(page: Page) {
 }
 async function subscribe(page: Page) {
   await page.request.delete('/api/timetable/subscription')
-  await page.goto('/deadlines#timetable')
+  await page.goto('/calendar')
   await page.getByText('Hochschulkalender hinzufügen', { exact: true }).click()
   await page
     .getByLabel('Persönlicher Kalender-/iCal-Link', { exact: true })
     .fill('https://calendar.example.test/feed.ics')
   await page.getByRole('button', { name: 'Stundenplan abonnieren', exact: true }).click()
-  await expect(page.locator('.timetable-navigation')).toBeVisible()
+  await expect(page.locator('.calendar-toolbar')).toBeVisible()
 }
 
 test('01 Today to course list', async ({ page }) => {
@@ -115,10 +115,10 @@ test('06 PDF page and completed search survive note and back', async ({ page }) 
 test('07 calendar week survives navigation', async ({ page }) => {
   await subscribe(page)
   await page.getByRole('button', { name: 'Nächste Woche', exact: true }).click()
-  const week = await page.locator('.timetable-navigation strong').textContent()
+  const week = await page.locator('.calendar-toolbar-range strong').textContent()
   await page.locator('.app-nav a[href="/courses"]').click()
   await page.goBack()
-  await expect(page.locator('.timetable-navigation strong')).toHaveText(week!)
+  await expect(page.locator('.calendar-toolbar-range strong')).toHaveText(week!)
 })
 test('08 invalid calendar link has an inline correction and sends nothing', async ({ page }) => {
   await page.request.delete('/api/timetable/subscription')
@@ -126,7 +126,7 @@ test('08 invalid calendar link has an inline correction and sends nothing', asyn
   page.on('request', (request) => {
     if (request.url().endsWith('/api/timetable/subscribe') && request.method() === 'POST') writes++
   })
-  await page.goto('/deadlines#timetable')
+  await page.goto('/calendar')
   await page.getByText('Hochschulkalender hinzufügen', { exact: true }).click()
   await page.getByLabel('Persönlicher Kalender-/iCal-Link', { exact: true }).fill('not-a-calendar')
   await page.getByRole('button', { name: 'Stundenplan abonnieren', exact: true }).click()

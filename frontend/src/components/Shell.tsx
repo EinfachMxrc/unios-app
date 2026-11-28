@@ -23,6 +23,9 @@ import type { CoursesResponse } from '@/types'
 import { recordPage } from '@/lib/usageMetrics'
 import { nameWorkspaceTab } from '@/lib/workspaceTabs'
 import { WorkspaceTabs } from './WorkspaceTabs'
+
+// The bottom bar of a phone holds as many entries as still fit side by side.
+const MOBILE_ENTRIES = 6
 export function Shell({
   children,
   title,
@@ -32,6 +35,7 @@ export function Shell({
   actions,
   description,
   headingHue,
+  headingHidden = false,
 }: {
   children: ReactNode
   title: string
@@ -43,6 +47,8 @@ export function Shell({
   description?: string
   /** Course colour index: the page head becomes the course's banner. */
   headingHue?: number
+  /** For pages whose own toolbar is the head line; the heading stays for screen readers. */
+  headingHidden?: boolean
 }) {
   useStudyKeyboard()
   const sidebar = useSidebarState()
@@ -77,7 +83,7 @@ export function Shell({
   const catalog = sidebarCatalog(preferences, tNav, t, tMore)
   const entriesFor = (group: 'workspace' | 'library') =>
     layout[group].flatMap((id) => catalog.find((entry) => entry.id === id) ?? [])
-  const mobileItems = entriesFor('workspace').slice(0, 5)
+  const mobileItems = entriesFor('workspace').slice(0, MOBILE_ENTRIES)
   const activeId = activeArea(location.pathname, [...layout.workspace, ...layout.library])
   const mobileActiveId = activeArea(
     location.pathname,
@@ -136,7 +142,7 @@ export function Shell({
             className={`content ${location.pathname.startsWith('/courses/') ? 'course-page' : ''}`}
           >
             <header
-              className={`page-heading ${compactNavigation && !focusMode ? 'reader-workspace-heading' : ''} ${headingHue !== undefined ? 'page-heading-banner' : ''}`}
+              className={`page-heading ${compactNavigation && !focusMode ? 'reader-workspace-heading' : ''} ${headingHue !== undefined ? 'page-heading-banner' : ''} ${headingHidden ? 'sr-only' : ''}`}
               data-hue={headingHue}
             >
               <div className="page-heading-copy">
