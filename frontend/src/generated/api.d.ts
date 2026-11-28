@@ -5747,6 +5747,23 @@ export interface paths {
         patch: operations["change_task_api_tasks__task_id__patch"];
         trace?: never;
     };
+    "/api/tasks/{task_id}/move": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Move Task */
+        post: operations["move_task_api_tasks__task_id__move_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/tasks/{task_id}/trash": {
         parameters: {
             query?: never;
@@ -6590,7 +6607,7 @@ export interface components {
             /** Course Id */
             course_id?: number | null;
             /** Kind */
-            kind?: ("topics" | "materials" | "deadlines" | "questions" | "notes" | "cards") | null;
+            kind?: ("topics" | "materials" | "deadlines" | "questions" | "notes" | "cards" | "tasks") | null;
             /** Max Percent */
             max_percent?: number | null;
             /**
@@ -7920,7 +7937,7 @@ export interface components {
              * Kind
              * @enum {string}
              */
-            kind: "all" | "topics" | "materials" | "deadlines" | "questions" | "notes" | "cards";
+            kind: "all" | "topics" | "materials" | "deadlines" | "questions" | "notes" | "cards" | "tasks";
             /** Max Percent */
             max_percent?: number | null;
             /**
@@ -7930,6 +7947,11 @@ export interface components {
             own_group_only: boolean;
             /** Priority */
             priority?: ("low" | "medium" | "high") | null;
+            /**
+             * Query
+             * @default
+             */
+            query: string;
             /**
              * Sort
              * @default date
@@ -7950,6 +7972,12 @@ export interface components {
             submission_filter: "all" | "unsubmitted";
             /** Tag */
             tag?: string | null;
+            /**
+             * Task Due
+             * @default all
+             * @enum {string}
+             */
+            task_due: "all" | "overdue" | "today" | "week" | "undated";
             /**
              * Time Filter
              * @default all
@@ -7995,7 +8023,7 @@ export interface components {
              * @default topics
              * @enum {string}
              */
-            kind: "topics" | "materials" | "deadlines" | "questions" | "notes" | "cards";
+            kind: "topics" | "materials" | "deadlines" | "questions" | "notes" | "cards" | "tasks";
             /**
              * Own Group
              * @default false
@@ -12681,6 +12709,8 @@ export interface components {
             due_on?: string | null;
             /** Expected Revision */
             expected_revision: number;
+            /** Labels */
+            labels?: string[] | null;
             /** Notes */
             notes?: string | null;
             /** Status */
@@ -12699,13 +12729,26 @@ export interface components {
              * Format: uuid
              */
             id: string;
+            /** Labels */
+            labels?: string[];
             /**
              * Notes
              * @default
              */
             notes: string;
+            /** Parent Id */
+            parent_id?: string | null;
             /** Title */
             title: string;
+        };
+        /** TaskMove */
+        TaskMove: {
+            /** Before Id */
+            before_id: string | null;
+            /** Expected Revision */
+            expected_revision: number;
+            /** Status */
+            status?: ("open" | "doing" | "done") | null;
         };
         /** TaskView */
         TaskView: {
@@ -12724,8 +12767,14 @@ export interface components {
             due_on: string | null;
             /** Id */
             id: string;
+            /** Labels */
+            labels: string[];
             /** Notes */
             notes: string;
+            /** Parent Id */
+            parent_id: string | null;
+            /** Position */
+            position: number;
             /** Revision */
             revision: number;
             /**
@@ -12733,6 +12782,10 @@ export interface components {
              * @enum {string}
              */
             status: "open" | "doing" | "done";
+            /** Subtask Done */
+            subtask_done: number;
+            /** Subtask Total */
+            subtask_total: number;
             /** Title */
             title: string;
             /**
@@ -16357,7 +16410,7 @@ export interface operations {
     preview_api_collections_preview_get: {
         parameters: {
             query: {
-                kind: "all" | "topics" | "materials" | "deadlines" | "questions" | "notes" | "cards";
+                kind: "all" | "topics" | "materials" | "deadlines" | "questions" | "notes" | "cards" | "tasks";
                 view?: "list" | "table" | "cards" | "board" | "calendar";
                 course_id?: number | null;
                 days?: number | null;
@@ -16378,6 +16431,8 @@ export interface operations {
                 unread_only?: boolean;
                 has_questions?: boolean;
                 submission_filter?: "all" | "unsubmitted";
+                task_due?: "all" | "overdue" | "today" | "week" | "undated";
+                query?: string;
             };
             header?: never;
             path?: never;
@@ -24101,6 +24156,41 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["TaskChange"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TaskView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    move_task_api_tasks__task_id__move_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                task_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TaskMove"];
             };
         };
         responses: {

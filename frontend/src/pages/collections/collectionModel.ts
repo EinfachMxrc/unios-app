@@ -6,7 +6,7 @@
  */
 import type { Keys, TypedT } from '@/i18n/useT'
 
-export type Kind = 'all' | 'topics' | 'materials' | 'deadlines' | 'questions' | 'notes' | 'cards'
+export type Kind = 'all' | 'topics' | 'materials' | 'deadlines' | 'questions' | 'notes' | 'cards' | 'tasks'
 export type View = 'list' | 'table' | 'cards' | 'board' | 'calendar'
 export type Sort = 'date' | 'title' | 'progress'
 export type GroupBy = 'status' | 'course' | 'kind' | 'source'
@@ -42,6 +42,8 @@ export type Config = {
   unread_only: boolean
   has_questions: boolean
   submission_filter: 'all' | 'unsubmitted'
+  task_due: 'all' | 'overdue' | 'today' | 'week' | 'undated'
+  query: string
 }
 export type Collection = { id: number; name: string; config: Config; revision: number }
 export type Item = {
@@ -67,6 +69,7 @@ const kindKeys: Record<Kind, Keys<'collections'>> = {
   questions: 'kindQuestions',
   notes: 'kindNotes',
   cards: 'kindCards',
+  tasks: 'kindTasks',
 }
 
 export function kindLabels(t: TypedT<'collections'>): Record<Kind, string> {
@@ -78,6 +81,7 @@ export function kindLabels(t: TypedT<'collections'>): Record<Kind, string> {
     questions: t('kindQuestions'),
     notes: t('kindNotes'),
     cards: t('kindCards'),
+    tasks: t('kindTasks'),
   }
 }
 export const emptyConfig: Config = {
@@ -102,6 +106,8 @@ export const emptyConfig: Config = {
   unread_only: false,
   has_questions: false,
   submission_filter: 'all',
+  task_due: 'all',
+  query: '',
 }
 export function presetsFor(t: TypedT<'collections'>): Array<{ name: string; config: Config }> {
   return [
@@ -172,6 +178,8 @@ export function previewPath(config: Config) {
   params.set('unread_only', String(config.unread_only))
   params.set('has_questions', String(config.has_questions))
   params.set('submission_filter', config.submission_filter)
+  if (config.task_due && config.task_due !== 'all') params.set('task_due', config.task_due)
+  if (config.query) params.set('query', config.query)
   if (config.any_groups.length) params.set('any_groups', JSON.stringify(config.any_groups))
   return `/api/collections/preview?${params}`
 }

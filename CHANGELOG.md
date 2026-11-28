@@ -2,6 +2,18 @@
 
 # Änderungen
 
+## Unveröffentlicht
+
+- Neu: „Meine Aufgaben“ zeigt die Aufgaben nach Fälligkeit (Überfällig, Heute, Nächste 7 Tage, Später, Ohne Datum, Erledigt) oder als Board nach Status. Karten lassen sich ziehen (Maus, Stift, Finger am Griff), mit Umschalt+Pfeiltasten verschieben oder auf dem Handy über eine Auswahlliste umstellen.
+- Neu: Restzeit-Chips zeigen „3 Tage überfällig“ (rot), „Heute“ (orange), „In 4 Tagen“ oder das Datum.
+- Neu: Unteraufgaben mit Fortschritt, direkt in der Liste oder in der Detailansicht angelegt. Eine Aufgabe nimmt ihre Unteraufgaben in den Papierkorb mit und bringt sie beim Wiederherstellen zurück.
+- Neu: Labels je Aufgabe, Filter nach Suchtext, Kurs, Label und Fälligkeit sowie „Als Ansicht speichern“. Gespeicherte Ansichten sind Sammlungen der neuen Art „Eigene Aufgaben“ und erscheinen auch unter Sammlungen.
+- Neu: Die Detailansicht öffnet seitlich (auf dem Handy von unten); J und K blättern zur nächsten und vorherigen Aufgabe und speichern Änderungen dabei. In der Liste bewegen J und K den Fokus, C legt eine Aufgabe an.
+- Geändert: „Neue Aufgabe“ ist ein Dialog, der für die nächste Aufgabe offen bleibt und Termin, Kurs und Labels behält.
+- Entfällt: die Eingabezeile oben in „Meine Aufgaben“ (ersetzt durch den Dialog; die Zeile auf der Startseite bleibt) und der bisherige Bearbeiten-Dialog in der Bildschirmmitte.
+- Geändert: Die Startseite zeigt nur Hauptaufgaben mit Unteraufgaben-Fortschritt; als Termin gilt das früheste offene Datum einschließlich Unteraufgaben.
+- Intern: Neue Datenbankmigration `ffc4e7a2b9d6` (Unteraufgaben, Reihenfolge, Labels) und `POST /api/tasks/{id}/move`.
+
 ## 0.1.32 – Neues Design, neue Startseite und eigene Aufgaben (25.11.2026)
 
 - Neu: Komplett neues Design. Titelleiste mit Vor/Zurück, Seitenleiste direkt im Fenster mit Uli und dem heutigen Datum, Tabs und Seite in einem Panel, Schrift Inter, Petrol aus Uli als Markenfarbe und Orange für „jetzt“. Das bisherige globale Stylesheet ist gelöscht; nur die Raster einzelner Seiten wurden ohne alte Optik übernommen.

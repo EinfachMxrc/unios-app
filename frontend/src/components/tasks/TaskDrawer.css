@@ -1,0 +1,181 @@
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+/* One task beside its list; on a phone it rises from the bottom. */
+.command-dialog.studio-floating-dialog.task-drawer {
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: auto;
+  width: min(500px, 100vw);
+  height: 100dvh;
+  max-height: 100dvh;
+  padding: 0 22px 22px;
+  overflow-y: auto;
+  transform: none;
+  border-width: 0 0 0 1px;
+  border-radius: var(--ui-radius-overlay) 0 0 var(--ui-radius-overlay);
+  animation: task-drawer-in var(--ui-enter-duration) var(--ui-enter-ease);
+}
+.task-drawer:focus {
+  outline: none;
+}
+@keyframes task-drawer-in {
+  from {
+    transform: translateX(24px);
+    opacity: 0;
+  }
+}
+.task-drawer-head {
+  position: sticky;
+  z-index: 1;
+  top: 0;
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+  margin-bottom: 14px;
+  padding-inline-end: 36px;
+  border-bottom: 1px solid var(--app-border);
+  background: var(--ui-overlay);
+}
+.task-drawer-head h2 {
+  color: var(--app-muted);
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+.task-pager {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-inline-start: auto;
+  color: var(--app-muted);
+  font-size: 0.74rem;
+  font-variant-numeric: tabular-nums;
+}
+.task-pager button {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border: 1px solid var(--app-border);
+  border-radius: var(--ui-radius-control);
+  color: var(--app-text);
+}
+.task-pager button:hover:not(:disabled) {
+  background: var(--app-surface-alt);
+}
+.task-pager button:disabled {
+  opacity: 0.4;
+}
+.task-drawer > .studio-dialog-close {
+  z-index: 2;
+}
+.task-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  justify-self: start;
+  max-width: 100%;
+  color: var(--app-accent);
+  font-size: 0.78rem;
+  font-weight: 500;
+  text-align: start;
+}
+.task-status-choice {
+  display: flex;
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid var(--app-border);
+  border-radius: 8px;
+  background: var(--app-surface-alt);
+}
+.task-status-choice button {
+  flex: 1;
+  min-height: 30px;
+  border-radius: 6px;
+  color: var(--app-muted);
+  font-size: 0.8rem;
+  font-weight: 500;
+}
+.task-status-choice button[aria-pressed='true'] {
+  background: var(--nav-active);
+  box-shadow: var(--nav-active-shadow);
+  color: var(--app-text);
+  font-weight: 600;
+}
+.task-status-choice button[data-state='doing'][aria-pressed='true'] {
+  color: var(--app-accent);
+}
+.task-status-choice button[data-state='done'][aria-pressed='true'] {
+  color: var(--positive);
+}
+.task-subtasks {
+  display: grid;
+  gap: 4px;
+}
+.task-subtasks h3 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  color: var(--app-muted);
+  font-size: 0.76rem;
+  font-weight: 600;
+}
+.task-subtasks .task-progress-track {
+  width: 96px;
+}
+.task-remove {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--ui-radius-control);
+  color: var(--app-faint);
+}
+.task-remove:hover:not(:disabled),
+.task-remove:focus-visible {
+  background: color-mix(in srgb, var(--destructive) 12%, transparent);
+  color: var(--destructive);
+}
+.task-drawer .task-dialog-actions {
+  padding-top: 14px;
+  border-top: 1px solid var(--app-border);
+}
+.task-drawer .task-dialog-actions > :first-child {
+  margin-inline-end: auto;
+}
+
+@media (pointer: coarse) {
+  .task-status-choice button,
+  .task-pager button,
+  .task-remove {
+    min-height: 44px;
+    min-width: 44px;
+  }
+}
+@media (max-width: 600px) {
+  .command-dialog.studio-floating-dialog.task-drawer {
+    top: auto;
+    left: 0;
+    width: 100vw;
+    height: auto;
+    max-height: 92dvh;
+    padding-inline: 16px;
+    border-width: 1px 0 0;
+    border-radius: var(--ui-radius-overlay) var(--ui-radius-overlay) 0 0;
+    animation-name: task-sheet-in;
+  }
+}
+@keyframes task-sheet-in {
+  from {
+    transform: translateY(24px);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .command-dialog.studio-floating-dialog.task-drawer {
+    animation: none;
+  }
+}
