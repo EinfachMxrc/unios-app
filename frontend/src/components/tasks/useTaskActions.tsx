@@ -1,20 +1,23 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { useState } from 'react'
+import { useCallback, useState } from 'react'
 import { ActionFeedback } from '@/components/ActionFeedback'
 import { Button } from '@/components/ui/button'
 import { useWritableHost } from '@/hooks/host'
 import { extractApiErrorMessage } from '@/hooks/useApiMutation'
 import { useT } from '@/i18n/useT'
-import { changeTask, restoreTask, trashTask, type Task, type TaskStatus } from '@/lib/tasks'
-import { TaskDialog } from './TaskDialog'
+import { changeTask, moveTask, restoreTask, trashTask, type Task, type TaskPlace, type TaskStatus } from '@/lib/tasks'
+import { TaskDrawer } from './TaskDrawer'
 
-/** Status changes, the edit dialog and delete-with-undo, shared by every place that lists tasks. */
-export function useTaskActions() {
+const NO_SEQUENCE: readonly string[] = []
+
+/** Status changes, moves, the detail drawer and delete-with-undo, shared by every place that lists tasks. */
+export function useTaskActions(tasks: readonly Task[]) {
   const { t } = useT('tasks')
   const canWrite = useWritableHost()
-  const [editing, setEditing] = useState<Task | null>(null)
+  const [shown, setShown] = useState<{ id: string; sequence: readonly string[] } | null>(null)
   const [removed, setRemoved] = useState<Task | null>(null)
+  const [moving, setMoving] = useState<TaskPlace | null>(null)
   const [failure, setFailure] = useState('')
   const [busyId, setBusyId] = useState('')
 
@@ -32,11 +35,28 @@ export function useTaskActions() {
     }
   }
 
+  /** Without an order of its own, the drawer keeps paging through the one it already has. */
+  const show = useCallback(
+    (id: string, sequence?: readonly string[]) =>
+      setShown((current) => ({ id, sequence: sequence ?? current?.sequence ?? NO_SEQUENCE })),
+    [],
+  )
+  const setStatus = (task: Task, status: TaskStatus) => void run(task.id, () => changeTask(task, { status }))
+
   const remove = async (task: Task) => {
-    setEditing(null)
+    setShown((current) => (current?.id === task.id ? null : current))
     if (await run(task.id, () => trashTask(task.id))) setRemoved(task)
   }
 
+  /** The list shows the new place at once; a refused move falls back to what the host has. */
+  const move = async (task: Task, place: Omit<TaskPlace, 'id'>) => {
+    setMoving({ id: task.id, ...place })
+    const saved = await run(task.id, () => moveTask(task, place))
+    setMoving(null)
+    return saved
+  }
+
+  const open = shown && tasks.find((task) => task.id === shown.id)
   const overlay = (
     <>
       {failure && <ActionFeedback tone="error" message={failure} />}
@@ -53,12 +73,17 @@ export function useTaskActions() {
           </Button>
         </div>
       )}
-      {editing && (
-        <TaskDialog
-          key={editing.id}
-          task={editing}
+      {shown && open && (
+        <TaskDrawer
+          key={open.id}
+          task={open}
+          tasks={tasks}
+          sequence={shown.sequence}
           disabled={!canWrite}
-          onClose={() => setEditing(null)}
+          actionFailure={failure}
+          onShow={show}
+          onClose={() => setShown(null)}
+          onStatus={setStatus}
           onDelete={(task) => void remove(task)}
         />
       )}
@@ -68,8 +93,11 @@ export function useTaskActions() {
   return {
     canWrite,
     isBusy: (id: string) => busyId === id,
-    setStatus: (task: Task, status: TaskStatus) => void run(task.id, () => changeTask(task, { status })),
-    open: setEditing,
+    setStatus,
+    move,
+    moving,
+    show,
+    isOpen: !!open,
     overlay,
   }
 }
