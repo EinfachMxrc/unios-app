@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-or-later */
 /*
- * Layout of individual pages (setup, mensa, rules, deadlines table, notes
+ * Layout of individual pages (setup, mensa, rules, notes
  * editor frame, …). Shell, shared components and every colour live in the
  * design files next to this one; this sheet only places page parts.
  */
@@ -716,129 +716,6 @@
 .search-result p {
   line-height: 1.55;
 }
-.deadline-table {
-  overflow-x: auto;
-}
-.deadline-table-head,
-.deadline-table-row {
-  display: grid;
-  grid-template-columns: minmax(140px, 0.8fr) minmax(180px, 2fr) minmax(120px, 1fr);
-  gap: 18px;
-  padding: 10px 4px;
-  border-bottom: 1px solid var(--app-border);
-  min-width: 480px;
-}
-.deadline-table-head {
-  color: var(--app-muted);
-  font-size: 0.73rem;
-  font-weight: 650;
-}
-.deadline-table-row {
-  font-size: 0.85rem;
-}
-.deadline-source-link {
-  display: inline-block;
-  margin-left: 10px;
-  font-size: 0.74rem;
-  font-weight: 450;
-}
-.deadline-board {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 13px;
-}
-.deadline-board section {
-  min-width: 0;
-  padding: 12px;
-  border-radius: var(--ui-radius-control);
-  background: var(--app-surface-alt);
-}
-.deadline-board h3 {
-  font-size: 0.84rem;
-  margin: 0 0 13px;
-}
-.deadline-board h3 small {
-  color: var(--app-muted);
-  font-weight: 400;
-}
-.deadline-card {
-  display: grid;
-  gap: 7px;
-  margin-bottom: 8px;
-  padding: 11px;
-  border: 1px solid var(--app-border);
-  border-radius: var(--ui-radius-control);
-  background: var(--app-surface);
-  font-size: 0.82rem;
-  overflow-wrap: anywhere;
-}
-.deadline-card small,
-.deadline-card time {
-  color: var(--app-muted);
-}
-.deadline-timeline section {
-  margin-bottom: 16px;
-  border-left: 1px solid var(--app-border);
-  padding-left: 18px;
-}
-.deadline-timeline h3 {
-  font-size: 0.84rem;
-  margin: 0 0 6px;
-}
-.deadline-calendar-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 12px;
-}
-.deadline-calendar-header button {
-  padding: 5px 12px;
-  border-radius: var(--ui-radius-control);
-}
-.deadline-calendar-header button:hover {
-  background: var(--app-surface-alt);
-}
-.deadline-calendar-grid {
-  display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: 3px;
-}
-.deadline-calendar-grid > strong {
-  color: var(--app-muted);
-  text-align: center;
-  font-size: 0.72rem;
-}
-.deadline-calendar-day {
-  min-height: 82px;
-  padding: 6px;
-  border: 1px solid var(--app-border);
-  border-radius: var(--ui-radius-control);
-  font-size: 0.75rem;
-  overflow: hidden;
-}
-.deadline-calendar-day small {
-  display: block;
-  margin-top: 4px;
-  padding: 3px 5px;
-  border-radius: var(--ui-radius-control);
-  color: var(--app-accent);
-  background: var(--app-surface-alt);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-@media (max-width: 700px) {
-  .deadline-board {
-    grid-template-columns: 1fr;
-  }
-  .deadline-calendar-day {
-    min-height: 48px;
-    padding: 3px;
-  }
-  .deadline-calendar-day small {
-    font-size: 0.6rem;
-  }
-}
 .semester-matrix {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
@@ -1042,14 +919,6 @@
   background: var(--app-surface);
 }
 
-.deadline-board > section,
-.deadline-calendar-day {
-  background: var(--app-surface-alt);
-}
-.deadline-card {
-  background: var(--app-surface);
-  border-color: var(--app-border);
-}
 .learning-sections {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

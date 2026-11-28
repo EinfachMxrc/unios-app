@@ -28,7 +28,7 @@ export default {
   yourAreasHint: "Turn off what you don't currently need.",
   moduleCoursesTitle: 'Courses',
   moduleCoursesDescription: 'Show materials and tasks',
-  moduleDeadlinesTitle: 'Deadlines',
+  moduleDeadlinesTitle: 'Calendar and deadlines',
   moduleDeadlinesDescription: 'Show deadlines and calendar entries',
   moduleNotificationsTitle: 'Notices',
   moduleNotificationsDescription: 'Show new content and important notices',

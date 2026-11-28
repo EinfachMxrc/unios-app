@@ -55,7 +55,7 @@ export default {
   viewRules: 'Regeln ansehen',
   rememberedLabel: 'Gemerkt',
   next: 'Als Nächstes',
-  allDeadlines: 'Alle Termine',
+  allDeadlines: 'Alle Fristen',
   noUpcomingDeadlines: 'Keine anstehenden Fristen. Du hast gerade Luft.',
   recentActivity: 'Zuletzt passiert',
   viewAll: 'Alle ansehen',

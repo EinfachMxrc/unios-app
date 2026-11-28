@@ -14,7 +14,7 @@ from app.web.spa_routes import is_react_route
 # Every route of frontend/src/components/sidebarCatalog.ts and App.tsx, with sample ids.
 FRONTEND_ROUTES = [
     "/", "/courses", "/courses/12", "/material/34", "/document/34", "/learning", "/learning/focus/source/34", "/notes",
-    "/deadlines", "/inbox", "/search", "/jots", "/notifications", "/collections", "/voice", "/drop",
+    "/calendar", "/deadlines", "/inbox", "/search", "/jots", "/notifications", "/collections", "/voice", "/drop",
     "/university-documents", "/journal", "/journal/2026-10-11", "/study", "/study/cards", "/study/session/Mathe",
     "/analytics", "/digest", "/projects", "/projects/5", "/grades", "/mail", "/mensa", "/rooms", "/campus",
     "/rules", "/anki", "/exercises", "/explanations", "/ai", "/assessment", "/coding", "/addons",

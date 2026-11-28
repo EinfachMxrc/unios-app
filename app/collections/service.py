@@ -1,9 +1,9 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-import logging
 from datetime import UTC, datetime, timedelta
 from urllib.parse import quote
 
+from app.assignments.progress import HANDED_IN, Choice, confirmed, effective
 from app.collections import repository
 from app.collections.cards import due_cards
 from app.collections.schema import (
@@ -20,13 +20,8 @@ from app.db.models import (
     utc_now,
 )
 from app.learning.progress import progress_for_topics
-from app.submissions.service import latest_check
+from app.submissions.service import readable_check
 from app.timeutil import as_utc
-
-# Moodle check results that mean the work is handed in (see app/submissions/api.py).
-SUBMITTED_STATUSES = frozenset({"submitted", "graded"})
-
-log = logging.getLogger(__name__)
 
 
 def _config(item: SmartCollection) -> CollectionConfig:
@@ -130,18 +125,21 @@ def _results(session, settings: Settings, config: CollectionConfig, limit: int |
                 status="Eigene Gruppe" if resource.group_category == "own_group" else "Allgemein",
                 source=resource.source, own_group=resource.group_category == "own_group"))
     elif config.kind == "deadlines":
+        choices = repository.assignment_progress(session)
         for deadline, course in repository.view_rows(session, config, now):
             check = None
+            own = None
             if deadline.assignment_id is not None:
-                try:
-                    check = latest_check(settings, deadline.assignment_id)
-                except (OSError, ValueError):
-                    log.warning("Abgabeprüfung nicht lesbar; Status bleibt unbekannt")
+                check = readable_check(settings, deadline.assignment_id)
+                row = choices.get(deadline.assignment_id)
+                own = Choice(row.status, row.evidence) if row else None
+            handed_in = effective(own, confirmed(check.status if check else None))[0] in HANDED_IN
             # Missing or unclear checks never mean "not submitted".
-            if config.submission_filter == "unsubmitted" and (check is None or check.status not in {"none", "draft"}):
+            if config.submission_filter == "unsubmitted" and (
+                    handed_in or check is None or check.status not in {"none", "draft"}):
                 continue
-            # Nothing is late once it is handed in; unknown checks keep the date-based status.
-            submitted = check is not None and check.status in SUBMITTED_STATUSES
+            # Nothing is late once it is handed in, whether Moodle or the student says so.
+            submitted = handed_in
             if submitted and config.time_filter == "overdue":
                 continue
             due = as_utc(deadline.due_at)

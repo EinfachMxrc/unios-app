@@ -5,8 +5,11 @@ import {
   calendarDisplayDays,
   calendarFitHourPx,
   calendarHours,
+  calendarRange,
   calendarSegments,
+  calendarStep,
   calendarWeekStart,
+  shiftCalendarMonth,
   type CalendarAppointment,
 } from './calendarLayout'
 
@@ -29,7 +32,6 @@ it('shows a five-day teaching week while keeping full weeks and weekend days exp
     '2026-10-09',
   ])
   expect(calendarDisplayDays('2026-10-10', 'week')).toHaveLength(7)
-  expect(calendarDisplayDays('2026-10-10', 'list')[6]).toBe('2026-10-11')
   expect(calendarDisplayDays('2026-10-10', 'day')).toEqual(['2026-10-10'])
   expect(calendarDisplayDays('2027-01-03', 'workweek')[4]).toBe('2027-01-01')
 })
@@ -92,4 +94,21 @@ it('fits a complete teaching day without hiding lecture rooms or squeezing a ful
 })
 it('gives one lecture the same colour after its room changes', () => {
   expect(calendarColour('Fixture Lecture · R101')).toBe(calendarColour('Fixture Lecture · R202'))
+})
+
+it('shows six whole weeks for a month, starting on the Monday of its first week', () => {
+  expect(calendarRange('2026-11-25', 'month')).toEqual({ start: '2026-10-26', days: 42 })
+  expect(calendarRange('2027-02-01', 'month')).toEqual({ start: '2027-02-01', days: 42 })
+  expect(calendarDisplayDays('2026-11-25', 'month')).toHaveLength(42)
+  expect(calendarDisplayDays('2026-11-25', 'month')[41]).toBe('2026-12-06')
+  expect(calendarRange('2026-11-25', 'workweek')).toEqual({ start: '2026-11-23', days: 7 })
+})
+
+it('steps by day, week or month and stays inside shorter months', () => {
+  expect(calendarStep('2026-12-31', 'day', 1)).toBe('2027-01-01')
+  expect(calendarStep('2026-11-25', 'workweek', -1)).toBe('2026-11-18')
+  expect(calendarStep('2026-11-25', 'week', 1)).toBe('2026-12-02')
+  expect(calendarStep('2027-01-31', 'month', 1)).toBe('2027-02-28')
+  expect(shiftCalendarMonth('2027-01-15', -1)).toBe('2026-12-15')
+  expect(shiftCalendarMonth('2028-02-29', 12)).toBe('2029-02-28')
 })

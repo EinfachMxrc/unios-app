@@ -6497,6 +6497,182 @@
         "title": "DatabaseHealthView",
         "type": "object"
       },
+      "DeadlineGroup": {
+        "properties": {
+          "id": {
+            "enum": [
+              "overdue",
+              "today",
+              "this_week",
+              "next_week",
+              "later",
+              "no_date",
+              "done"
+            ],
+            "title": "Id",
+            "type": "string"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/DeadlineItem"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "total",
+          "items"
+        ],
+        "title": "DeadlineGroup",
+        "type": "object"
+      },
+      "DeadlineItem": {
+        "properties": {
+          "assignment_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Assignment Id"
+          },
+          "course_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Course Id"
+          },
+          "course_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Course Name"
+          },
+          "deadline_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Deadline Id"
+          },
+          "due_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Due At"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "needs_confirmation": {
+            "default": false,
+            "title": "Needs Confirmation",
+            "type": "boolean"
+          },
+          "origin": {
+            "anyOf": [
+              {
+                "enum": [
+                  "own",
+                  "moodle",
+                  "default"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Origin"
+          },
+          "status": {
+            "enum": [
+              "not_started",
+              "in_progress",
+              "submitted",
+              "graded",
+              "done"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Url"
+          }
+        },
+        "required": [
+          "key",
+          "title",
+          "due_at",
+          "course_id",
+          "course_name",
+          "assignment_id",
+          "deadline_id",
+          "url",
+          "status",
+          "origin"
+        ],
+        "title": "DeadlineItem",
+        "type": "object"
+      },
+      "DeadlineOverview": {
+        "properties": {
+          "groups": {
+            "items": {
+              "$ref": "#/components/schemas/DeadlineGroup"
+            },
+            "title": "Groups",
+            "type": "array"
+          }
+        },
+        "required": [
+          "groups"
+        ],
+        "title": "DeadlineOverview",
+        "type": "object"
+      },
       "DeadlineView": {
         "properties": {
           "assignment_id": {
@@ -13472,6 +13648,17 @@
           "title": {
             "title": "Title",
             "type": "string"
+          },
+          "url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Url"
           }
         },
         "required": [
@@ -13485,7 +13672,8 @@
           "removed_upstream",
           "latest_submission_state",
           "assignment_id",
-          "open_url"
+          "open_url",
+          "url"
         ],
         "title": "PeekView",
         "type": "object"
@@ -14199,6 +14387,108 @@
           "degree"
         ],
         "title": "ProgramView",
+        "type": "object"
+      },
+      "ProgressChange": {
+        "properties": {
+          "expected_revision": {
+            "minimum": 0.0,
+            "title": "Expected Revision",
+            "type": "integer"
+          },
+          "status": {
+            "enum": [
+              "not_started",
+              "in_progress",
+              "submitted",
+              "graded"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "expected_revision"
+        ],
+        "title": "ProgressChange",
+        "type": "object"
+      },
+      "ProgressView": {
+        "properties": {
+          "assignment_id": {
+            "title": "Assignment Id",
+            "type": "integer"
+          },
+          "moodle_checked_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Moodle Checked At"
+          },
+          "moodle_status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Moodle Status"
+          },
+          "origin": {
+            "enum": [
+              "own",
+              "moodle",
+              "default"
+            ],
+            "title": "Origin",
+            "type": "string"
+          },
+          "revision": {
+            "title": "Revision",
+            "type": "integer"
+          },
+          "status": {
+            "enum": [
+              "not_started",
+              "in_progress",
+              "submitted",
+              "graded"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "updated_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updated At"
+          }
+        },
+        "required": [
+          "assignment_id",
+          "status",
+          "origin",
+          "revision",
+          "updated_at",
+          "moodle_status",
+          "moodle_checked_at"
+        ],
+        "title": "ProgressView",
         "type": "object"
       },
       "ProjectAssignmentView": {
@@ -19546,7 +19836,7 @@
   },
   "info": {
     "title": "UniOS",
-    "version": "0.1.31"
+    "version": "0.1.32"
   },
   "openapi": "3.1.0",
   "paths": {
@@ -23551,6 +23841,92 @@
         "summary": "Confirm"
       }
     },
+    "/api/assignments/{assignment_id}/progress": {
+      "get": {
+        "operationId": "read_progress_api_assignments__assignment_id__progress_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "assignment_id",
+            "required": true,
+            "schema": {
+              "title": "Assignment Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProgressView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Read Progress"
+      },
+      "put": {
+        "operationId": "change_progress_api_assignments__assignment_id__progress_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "assignment_id",
+            "required": true,
+            "schema": {
+              "title": "Assignment Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProgressChange"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProgressView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Change Progress"
+      }
+    },
     "/api/backup": {
       "get": {
         "operationId": "get_backup_api_backup_get",
@@ -25261,6 +25637,24 @@
           }
         },
         "summary": "Deadlines"
+      }
+    },
+    "/api/deadlines/overview": {
+      "get": {
+        "operationId": "overview_api_deadlines_overview_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeadlineOverview"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Overview"
       }
     },
     "/api/digest": {
@@ -34770,6 +35164,18 @@
               "format": "date",
               "title": "Day",
               "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "days",
+            "required": false,
+            "schema": {
+              "default": 7,
+              "maximum": 42,
+              "minimum": 1,
+              "title": "Days",
+              "type": "integer"
             }
           }
         ],

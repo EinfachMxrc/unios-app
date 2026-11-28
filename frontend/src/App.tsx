@@ -38,6 +38,9 @@ import { JotOutboxSync } from '@/hooks/useJotOutbox'
 import { AnnotationOutboxSync } from '@/hooks/useAnnotationOutbox'
 import { StudySync } from '@/components/StudySync'
 import { CampusSyncIndicator } from '@/components/CampusSyncIndicator'
+const CalendarPage = lazyArea('calendar', () =>
+  import('@/pages/CalendarPage').then((module) => ({ default: module.CalendarPage })),
+)
 const DeadlinesPage = lazyArea('deadlines', () =>
   import('@/pages/DeadlinesPage').then((module) => ({ default: module.DeadlinesPage })),
 )
@@ -145,6 +148,7 @@ const pageElements: Record<string, ReactNode> = {
   learning: <LearningPage />,
   learningFocus: <FocusWorkspacePage />,
   notes: <NotesPage />,
+  calendar: <CalendarPage />,
   deadlines: <DeadlinesPage />,
   inbox: <InboxPage />,
   search: <SearchPage />,

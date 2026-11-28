@@ -7,45 +7,41 @@ import {
   useRef,
   useState,
   type CSSProperties,
-  type KeyboardEvent,
+  type ReactNode,
 } from 'react'
 import { Dialog } from 'radix-ui'
-import {
-  ChevronLeft,
-  ChevronRight,
-  MapPin,
-  Plus,
-  X,
-  Undo2,
-  Loader2,
-  Check,
-  Minus,
-  Maximize2,
-  Minimize2,
-} from 'lucide-react'
+import { Plus, X, Undo2, Loader2, Check, Maximize2, Minimize2 } from 'lucide-react'
 import { localDate } from '@/api'
 import { useAccessibility } from '@/accessibility'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
 import { useT } from '@/i18n/useT'
 import { campusClock, shiftMenuDay } from '@/lib/mensa'
 import {
-  calendarColour,
   calendarDisplayDays,
   calendarFitHourPx,
   calendarHours,
   calendarSegments,
+  calendarStep,
   calendarWeekStart,
   type CalendarAppointment,
   type CalendarView,
 } from '@/lib/calendarLayout'
 import { useCalendarPreferences } from '@/lib/calendarPreferences'
-import { calendarBlockLines } from '@/lib/calendarBlockLayout'
-import { splitAppointmentTitle, timetableDate, timetableState } from '@/lib/timetable'
-import { calendarShift, calendarSlot, type CalendarDraft } from '@/lib/calendarEditing'
+import { splitAppointmentTitle, timetableDate } from '@/lib/timetable'
+import { calendarSlot, type CalendarDraft } from '@/lib/calendarEditing'
 import { useCalendarGesture } from '@/hooks/useCalendarGesture'
 import { useCalendarMutation, type CalendarChange } from '@/hooks/useCalendarMutation'
-import { CalendarEventForm } from './CalendarEventForm'
+import { useCalendarShortcuts } from '@/hooks/useCalendarShortcuts'
+import type { DeadlineItem } from '@/lib/deadlineList'
 import { CalendarSidebar } from './CalendarSidebar'
+import { CalendarAppointmentBlock } from './calendar/CalendarAppointmentBlock'
+import { CalendarDayContext } from './calendar/CalendarDayContext'
+import { CalendarDayPicker } from './calendar/CalendarDayPicker'
+import { CalendarDeadline } from './calendar/CalendarDeadline'
+import { CalendarEventDialog, type CalendarEditor } from './calendar/CalendarEventDialog'
+import { CalendarMonth } from './calendar/CalendarMonth'
+import { CalendarToolbar } from './calendar/CalendarToolbar'
+import { CalendarZoom } from './calendar/CalendarZoom'
 import { Button } from './ui/button'
 import { Empty, Loading } from './State'
 import './Calendar.css'
@@ -63,6 +59,12 @@ type Props = {
   onToday: () => void
   canWrite: boolean
   onChanged: (change: CalendarChange, id?: number) => void
+  /** Due dates shown beside the appointments. */
+  deadlines: DeadlineItem[]
+  onDeadline: (item: DeadlineItem) => void
+  /** A new value asks for the form of a new appointment, e.g. from the command palette. */
+  createRequest?: string
+  actions?: ReactNode
 }
 
 export function TimetableCalendar({
@@ -77,6 +79,10 @@ export function TimetableCalendar({
   onToday,
   canWrite,
   onChanged,
+  deadlines,
+  onDeadline,
+  createRequest,
+  actions,
 }: Props) {
   const { t } = useT('deadlines')
   const { t: workspace } = useT('calendarWorkspace')
@@ -86,7 +92,7 @@ export function TimetableCalendar({
   const rootFont = getComputedStyle(document.documentElement).fontSize
   const textScale = rootFont.endsWith('px') ? Number.parseFloat(rootFont) / 16 : scale / 100
   const [selected, setSelected] = useState<CalendarAppointment | null>(null)
-  const [editor, setEditor] = useState<{ event: CalendarAppointment | null; draft: CalendarDraft } | null>(null)
+  const [editor, setEditor] = useState<CalendarEditor | null>(null)
   const [gestureError, setGestureError] = useState('')
   const [expanded, setExpanded] = useState(false)
   const [hiddenCourses, setHiddenCourses] = useState<Set<string>>(() => new Set())
@@ -104,15 +110,25 @@ export function TimetableCalendar({
   const body = useRef<HTMLDivElement>(null)
   const opener = useRef<HTMLElement>(null)
   const newButton = useRef<HTMLButtonElement>(null)
-  const picker = useRef<HTMLDivElement>(null)
-  const focusDay = useRef(false)
   const [gridHeight, setGridHeight] = useState(500)
   const [visibleMinutes, setVisibleMinutes] = useState({ start: 480, end: 1080 })
   const [lockedGeometry, setLockedGeometry] = useState<{ height: number; hour: number } | null>(null)
   const start = calendarWeekStart(day)
   const days = useMemo(() => Array.from({ length: 7 }, (_, index) => shiftMenuDay(start, index)), [start])
-  const displayDays = useMemo(() => calendarDisplayDays(day, view), [view, day])
+  const month = view === 'month'
+  // The columns of the time grid; a month has none.
+  const displayDays = useMemo(() => (view === 'month' ? [] : calendarDisplayDays(day, view)), [view, day])
   const pickerDays = view === 'workweek' && !mobile ? displayDays : days
+  const deadlineDays = useMemo(() => {
+    const result = new Map<string, DeadlineItem[]>()
+    for (const item of deadlines) {
+      if (!item.due_at) continue
+      const date = campusClock(timetableDate(item.due_at), 'Europe/Berlin').day
+      result.set(date, [...(result.get(date) ?? []), item])
+    }
+    for (const items of result.values()) items.sort((a, b) => a.due_at!.localeCompare(b.due_at!))
+    return result
+  }, [deadlines])
   const weekendCount = new Set(
     days.slice(5).flatMap((date) => calendarSegments(visibleEvents, date).map((segment) => segment.event.id)),
   ).size
@@ -126,6 +142,7 @@ export function TimetableCalendar({
     .flatMap((layout) => layout.segments)
     .filter((segment) => segment.start < visibleMinutes.start - 1)
   const later = layouts.flatMap((layout) => layout.segments).filter((segment) => segment.end > visibleMinutes.end + 1)
+  const dueRow = displayDays.some((date) => deadlineDays.has(date))
   const hourPx = lockedGeometry?.hour ?? (fit ? calendarFitHourPx(hours, gridHeight, expanded ? 32 : 44) : manualHourPx)
   const renderedHeight = lockedGeometry?.height ?? gridHeight
   const geometry = useRef({ height: renderedHeight, hour: hourPx })
@@ -136,11 +153,6 @@ export function TimetableCalendar({
   const clock = campusClock(now, 'Europe/Berlin')
   const timeRows = Array.from({ length: 24 }, (_, index) => index)
   const dateLabel = (date: string, format: Intl.DateTimeFormatOptions) => localDate(`${date}T12:00:00Z`, format)
-  const label =
-    view === 'day'
-      ? dateLabel(day, { weekday: 'long', day: 'numeric', month: 'long' })
-      : `${dateLabel(start, { day: 'numeric', month: 'long' })} – ${dateLabel(displayDays[displayDays.length - 1], { day: 'numeric', month: 'long', year: 'numeric' })}`
-  const step = view === 'day' ? 1 : 7
   const editable = canWrite && !mutation.busy
   const resizeHours = useCallback(
     (requested: number, pointerY?: number) => {
@@ -185,9 +197,23 @@ export function TimetableCalendar({
     onInvalid: () => setGestureError(t('calendarInvalidTime')),
     onTrackingChange: lockGeometry,
   })
+  useCalendarShortcuts(!editor && !selected && !gesture.tracking, {
+    onToday,
+    onStep: (direction) => onDay(calendarStep(day, view, direction)),
+    onView,
+    onCreate: () => openCreate(),
+  })
+  const handledRequest = useRef('')
+  useEffect(() => {
+    if (!createRequest || handledRequest.current === createRequest || !editable) return
+    handledRequest.current = createRequest
+    openCreate()
+    // The request is the trigger; openCreate reads the current day when it runs.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [createRequest, editable])
   useLayoutEffect(() => {
     const area = scroll.current
-    if (!area || mobile || view === 'list') return
+    if (!area || mobile || view === 'month') return
     const measure = () =>
       setGridHeight(
         Math.round(
@@ -202,7 +228,7 @@ export function TimetableCalendar({
       observer?.disconnect()
       window.removeEventListener('resize', measure)
     }
-  }, [mobile, view, loading, expanded, scrollArea])
+  }, [mobile, view, loading, expanded, scrollArea, dueRow])
   const previousLayout = useRef({
     key: '',
     area: null as HTMLDivElement | null,
@@ -290,127 +316,41 @@ export function TimetableCalendar({
     selected,
     gesture.tracking,
   ])
-  useEffect(() => {
-    if (focusDay.current) {
-      picker.current?.querySelector<HTMLButtonElement>(`[data-day="${day}"]`)?.focus()
-      focusDay.current = false
-    }
-  }, [day])
 
   function appointment(event: CalendarAppointment, style?: CSSProperties, date?: string, resize = false) {
-    const details = splitAppointmentTitle(event.title)
-    const state = timetableState(event, now)
-    const times = `${localDate(event.starts_at, { hour: '2-digit', minute: '2-digit' })}${event.ends_at ? ` – ${localDate(event.ends_at, { hour: '2-digit', minute: '2-digit' })}` : ''}`
-    const height = style?.height === undefined ? undefined : Number.parseFloat(String(style.height))
-    const lines = calendarBlockLines(height, textScale)
-    const status = [state === 'current' ? t('timetableNow') : '', event.adjusted ? t('calendarAdjusted') : '']
-      .filter(Boolean)
-      .join(' · ')
-    const accessibleTitle = [details.title, times, details.location, status].filter(Boolean).join(' · ')
     return (
-      <article
+      <CalendarAppointmentBlock
         key={event.id}
+        event={event}
         style={style}
-        data-testid={`timetable-event-${event.id}`}
-        data-lines={lines}
-        data-compact={height !== undefined && height < 16 * textScale + 10 ? 'true' : undefined}
-        aria-busy={mutation.busy && mutation.subject?.id === event.id}
-        className={`calendar-appointment calendar-colour-${calendarColour(event.title)} is-${state}${date && event.revision && editable ? ' is-editable' : ''}${gesture.preview?.event?.id === event.id ? ' is-dragging' : ''}${mutation.busy && mutation.subject?.id === event.id ? ' is-saving' : ''}`}
-      >
-        <button
-          type="button"
-          data-calendar-trigger
-          disabled={mutation.busy}
-          aria-label={accessibleTitle}
-          title={accessibleTitle}
-          onPointerDown={(pointer) => {
-            if (date && event.revision) gesture.begin(pointer, date, event)
-          }}
-          onClick={(click) => {
-            if (gesture.consumeClick(event.id)) return
-            opener.current = click.currentTarget
-            setSelected(event)
-            setEditor(null)
-            mutation.clearFailure()
-            setGestureError('')
-          }}
-          onKeyDown={(key) => {
-            if (
-              !editable ||
-              !event.revision ||
-              !key.altKey ||
-              !['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(key.key)
-            )
-              return
-            key.preventDefault()
-            const draft = calendarShift(
-              event,
-              key.key === 'ArrowLeft' ? -1 : key.key === 'ArrowRight' ? 1 : 0,
-              key.key === 'ArrowUp' ? -15 : key.key === 'ArrowDown' ? 15 : 0,
-              key.shiftKey ? 'end' : 'move',
-            )
-            if (draft) {
-              setGestureError('')
-              saveFromKeyboard(draft, event, key.currentTarget)
-            } else setGestureError(t('calendarInvalidTime'))
-          }}
-        >
-          <strong>{details.title}</strong>
-          {lines >= 2 && <time>{times}</time>}
-          {lines >= 3 && details.location && (
-            <span className="calendar-location">{details.location.split(',')[0].trim()}</span>
-          )}
-          {lines >= 4 && status && <span className="calendar-current">{status}</span>}
-        </button>
-        {date && resize && event.revision && editable && (
-          <>
-            {campusClock(timetableDate(event.starts_at), 'Europe/Berlin').day === date && (
-              <button
-                type="button"
-                className="calendar-resize is-start"
-                aria-label={t('calendarResizeStart', { title: details.title })}
-                onPointerDown={(pointer) => gesture.begin(pointer, date, event, 'start')}
-                onKeyDown={(key) => resizeKey(key, event, 'start')}
-                onClick={(click) => {
-                  if (!gesture.consumeClick(event.id)) {
-                    opener.current = click.currentTarget
-                    setSelected(null)
-                    setEditor({ event, draft: event })
-                  }
-                }}
-              />
-            )}
-            {(!event.ends_at ||
-              campusClock(new Date(timetableDate(event.ends_at).getTime() - 1), 'Europe/Berlin').day === date) && (
-              <button
-                type="button"
-                className="calendar-resize is-end"
-                aria-label={t('calendarResizeEnd', { title: details.title })}
-                onPointerDown={(pointer) => gesture.begin(pointer, date, event, 'end')}
-                onKeyDown={(key) => resizeKey(key, event, 'end')}
-                onClick={(click) => {
-                  if (!gesture.consumeClick(event.id)) {
-                    opener.current = click.currentTarget
-                    setSelected(null)
-                    setEditor({ event, draft: event })
-                  }
-                }}
-              />
-            )}
-          </>
-        )}
-      </article>
+        date={date}
+        resize={resize}
+        now={now}
+        textScale={textScale}
+        editable={editable}
+        busy={mutation.busy}
+        saving={mutation.busy && mutation.subject?.id === event.id}
+        dragging={gesture.preview?.event?.id === event.id}
+        onDrag={gesture.begin}
+        onOpen={(opened, source) => {
+          if (!gesture.consumeClick(opened.id)) openEvent(opened, source)
+        }}
+        onResizeClick={(resized, source) => {
+          if (gesture.consumeClick(resized.id)) return
+          opener.current = source
+          setSelected(null)
+          setEditor({ event: resized, draft: resized })
+        }}
+        onKeyboardChange={(draft, changed, source) => {
+          if (!draft) {
+            setGestureError(t('calendarInvalidTime'))
+            return
+          }
+          setGestureError('')
+          saveFromKeyboard(draft, changed, source)
+        }}
+      />
     )
-  }
-
-  function resizeKey(key: KeyboardEvent<HTMLButtonElement>, event: CalendarAppointment, mode: 'start' | 'end') {
-    if (!key.altKey || !editable || !['ArrowUp', 'ArrowDown'].includes(key.key)) return
-    key.preventDefault()
-    const draft = calendarShift(event, 0, key.key === 'ArrowUp' ? -15 : 15, mode)
-    if (draft) {
-      setGestureError('')
-      saveFromKeyboard(draft, event, key.currentTarget)
-    } else setGestureError(t('calendarInvalidTime'))
   }
 
   function saveFromKeyboard(draft: CalendarDraft, event: CalendarAppointment, source: HTMLButtonElement) {
@@ -437,44 +377,76 @@ export function TimetableCalendar({
 
   function dayPicker() {
     return (
-      <div
-        className="calendar-day-picker"
-        style={{ '--calendar-picker-days': pickerDays.length } as CSSProperties}
-        ref={picker}
-        role="group"
-        aria-label={t('calendarSelectDay')}
-      >
-        {pickerDays.map((date) => (
-          <button
-            key={date}
-            type="button"
-            data-day={date}
-            aria-pressed={date === day}
-            aria-label={`${dateLabel(date, { weekday: 'short' })} ${Number(date.slice(-2))} · ${dateLabel(date, { dateStyle: 'full' })}`}
-            aria-current={date === today ? 'date' : undefined}
-            onClick={() => onDay(date)}
-            onKeyDown={(event) => {
-              if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return
-              event.preventDefault()
-              const index = pickerDays.indexOf(date)
-              const next =
-                event.key === 'Home'
-                  ? pickerDays[0]
-                  : event.key === 'End'
-                    ? pickerDays[pickerDays.length - 1]
-                    : pickerDays[
-                        Math.max(0, Math.min(pickerDays.length - 1, index + (event.key === 'ArrowLeft' ? -1 : 1)))
-                      ]
-              focusDay.current = true
-              onDay(next)
-              event.currentTarget.parentElement?.querySelector<HTMLButtonElement>(`[data-day="${next}"]`)?.focus()
-            }}
-          >
-            <span>{dateLabel(date, { weekday: 'short' })}</span> <b>{Number(date.slice(-2))}</b>
-            <i className={calendarSegments(visibleEvents, date).length ? 'has-events' : ''} aria-hidden="true" />
-          </button>
+      <CalendarDayPicker
+        days={pickerDays}
+        day={day}
+        today={today}
+        marked={(date) => calendarSegments(visibleEvents, date).length > 0 || deadlineDays.has(date)}
+        onDay={onDay}
+      />
+    )
+  }
+
+  function openEvent(event: CalendarAppointment, source: HTMLElement) {
+    opener.current = source
+    setSelected(event)
+    setEditor(null)
+    mutation.clearFailure()
+    setGestureError('')
+  }
+
+  function deadlineList(date: string, time = true): ReactNode[] {
+    return (deadlineDays.get(date) ?? []).map((item) => (
+      <CalendarDeadline key={item.key} item={item} time={time} onOpen={() => onDeadline(item)} />
+    ))
+  }
+
+  /** The days listed on a narrow screen: the whole week in the week view, otherwise the chosen day. */
+  function agenda() {
+    const listed = view === 'week' ? days : [day]
+    const filled = listed.filter((date) => calendarSegments(shown, date).length || deadlineDays.has(date))
+    return (
+      <div className="calendar-agenda">
+        {(view === 'week' ? filled : listed).map((date) => (
+          <section key={date}>
+            <h3>{dateLabel(date, { weekday: 'long', day: 'numeric', month: 'long' })}</h3>
+            {deadlineList(date)}
+            {calendarSegments(shown, date).map((segment) => appointment(segment.event))}
+            {!filled.includes(date) &&
+              (month ? (
+                <p className="calendar-agenda-empty">{workspace('dayEmpty')}</p>
+              ) : (
+                <Empty title={t('noClassesToday')} text={t('calendarChooseDay')} />
+              ))}
+          </section>
         ))}
+        {view === 'week' && !filled.length && <Empty title={t('noClassesWeek')} text={t('timetableEmptyHint')} />}
       </div>
+    )
+  }
+
+  function monthView() {
+    return (
+      <CalendarMonth
+        day={day}
+        today={today}
+        now={now}
+        events={shown}
+        deadlines={deadlineDays}
+        compact={mobile}
+        onDay={onDay}
+        onShowDay={(date) => {
+          onDay(date)
+          onView('day')
+        }}
+        onCreate={(date) => {
+          onDay(date)
+          const slot = calendarSlot(date, 9 * 60, 10 * 60)
+          if (slot) openCreate(slot)
+        }}
+        onEvent={openEvent}
+        onDeadline={onDeadline}
+      />
     )
   }
 
@@ -508,40 +480,14 @@ export function TimetableCalendar({
         />
       )}
       <div className="calendar-main">
-        <div className="calendar-toolbar">
-          <div className="timetable-navigation">
-            <div>
-              <strong aria-live="polite">{dateLabel(day, { month: 'long', year: 'numeric' })}</strong>
-              <span className="calendar-range">{label}</span>
-              <span>{t('calendarTimezone')}</span>
-            </div>
-            <button
-              type="button"
-              aria-label={view === 'day' ? t('previousDay') : t('previousWeek')}
-              onClick={() => onDay(shiftMenuDay(day, -step))}
-            >
-              <ChevronLeft size={17} />
-            </button>
-            <button type="button" onClick={onToday}>
-              {t('timetableToday')}
-            </button>
-            <button
-              type="button"
-              aria-label={view === 'day' ? t('nextDay') : t('nextWeek')}
-              onClick={() => onDay(shiftMenuDay(day, step))}
-            >
-              <ChevronRight size={17} />
-            </button>
-          </div>
-          <div className="calendar-view-switch" role="group" aria-label={t('calendarViewLabel')}>
-            {(['day', 'workweek', 'week', 'list'] as const).map((key) => (
-              <button type="button" key={key} aria-pressed={key === view} onClick={() => onView(key)}>
-                {key === 'workweek'
-                  ? workspace('workweek')
-                  : t(key === 'day' ? 'calendarDay' : key === 'week' ? 'calendarWeek' : 'calendarList')}
-              </button>
-            ))}
-          </div>
+        <CalendarToolbar
+          day={day}
+          view={view}
+          onView={onView}
+          onStep={(direction) => onDay(calendarStep(day, view, direction))}
+          onToday={onToday}
+        >
+          {actions}
           {expanded ? (
             <Dialog.Close asChild>
               <Button size="sm" variant="outline" disabled={gesture.tracking}>
@@ -551,17 +497,30 @@ export function TimetableCalendar({
             </Dialog.Close>
           ) : (
             <Dialog.Trigger asChild>
-              <Button size="sm" variant="outline" disabled={gesture.tracking} aria-label={workspace('expandView')}>
+              <Button
+                size="icon-sm"
+                variant="ghost"
+                className="calendar-expand"
+                disabled={gesture.tracking}
+                aria-label={workspace('expandView')}
+                title={workspace('expand')}
+              >
                 <Maximize2 size={15} />
-                {workspace('expand')}
               </Button>
             </Dialog.Trigger>
           )}
-          <Button ref={newButton} size="sm" variant="outline" disabled={!editable} onClick={() => openCreate()}>
+          <Button
+            ref={newButton}
+            size="sm"
+            className="calendar-create"
+            disabled={!editable}
+            aria-keyshortcuts="C"
+            onClick={() => openCreate()}
+          >
             <Plus size={15} />
             {t('calendarNew')}
           </Button>
-        </div>
+        </CalendarToolbar>
         {view === 'workweek' && (weekendCount > 0 || (mobile && weekendSelected)) && (
           <div className="calendar-weekend-notice">
             <span>{weekendCount ? workspace('weekend', { count: weekendCount }) : workspace('weekendSelected')}</span>
@@ -582,64 +541,6 @@ export function TimetableCalendar({
             </button>
           </div>
         )}
-        <div className="calendar-interaction-hint">
-          <span role="status">
-            {mutation.busy && <Loader2 size={14} className="calendar-saving-icon" aria-hidden="true" />}
-            {!mutation.busy && mutation.message && <Check size={14} aria-hidden="true" />}
-            {mutation.busy
-              ? mutation.subject
-                ? workspace('savingEvent', { title: splitAppointmentTitle(mutation.subject.title).title })
-                : t('calendarSaving')
-              : mutation.message || (mobile || view === 'list' ? t('calendarTapHint') : workspace('interactionHint'))}
-          </span>
-          {mutation.undo && (
-            <button type="button" disabled={!editable} onClick={() => void mutation.undoLast()}>
-              <Undo2 size={14} />
-              {t('calendarUndo')}
-            </button>
-          )}
-          {!mobile && view !== 'list' && (
-            <div className="calendar-zoom" role="group" aria-label={workspace('zoomLabel')}>
-              <button
-                type="button"
-                className="calendar-fit"
-                disabled={mutation.busy || gesture.tracking}
-                aria-label={workspace('fitView')}
-                aria-pressed={!!fit}
-                onClick={() => {
-                  setFit(true)
-                  if (fit && scroll.current) scroll.current.scrollTop = hours.start * hourPx
-                }}
-              >
-                {workspace('fit')}
-              </button>
-              <button
-                type="button"
-                disabled={hourPx <= 40 || mutation.busy || gesture.tracking}
-                aria-label={workspace('zoomOut')}
-                onClick={() => resizeHours(hourPx - 8)}
-              >
-                <Minus size={14} />
-              </button>
-              <button
-                type="button"
-                disabled={mutation.busy || gesture.tracking}
-                aria-label={workspace('zoomReset')}
-                onClick={() => resizeHours(64)}
-              >
-                {Math.round((hourPx / 64) * 100)}%
-              </button>
-              <button
-                type="button"
-                disabled={hourPx >= 112 || mutation.busy || gesture.tracking}
-                aria-label={workspace('zoomIn')}
-                onClick={() => resizeHours(hourPx + 8)}
-              >
-                <Plus size={14} />
-              </button>
-            </div>
-          )}
-        </div>
         {(mutation.failure || gestureError) && (
           <div className="calendar-edit-error" role="alert">
             <span>
@@ -664,118 +565,117 @@ export function TimetableCalendar({
             </button>
           </div>
         )}
-        {view !== 'list' && dayPicker()}
-        {loading && !events.length ? (
+        {!month && (mobile ? view !== 'week' : view === 'day') && dayPicker()}
+        {loading && !events.length && !month ? (
           <Loading variant="rows" />
-        ) : view === 'list' || mobile ? (
-          <div className="calendar-agenda">
-            {(view === 'list' ? days : [day]).map((date) => {
-              const segments = calendarSegments(visibleEvents, date)
-              if (view === 'list' && !segments.length) return null
-              return (
-                <section key={date}>
-                  <h3>{dateLabel(date, { weekday: 'long', day: 'numeric', month: 'long' })}</h3>
-                  {segments.length ? (
-                    segments.map((segment) => appointment(segment.event))
-                  ) : view !== 'list' ? (
-                    <Empty title={t('noClassesToday')} text={t('calendarChooseDay')} />
-                  ) : null}
-                </section>
-              )
-            })}
-            {view === 'list' && !layouts.some((layout) => layout.segments.length) && (
-              <Empty title={t('noClassesWeek')} text={t('timetableEmptyHint')} />
-            )}
-          </div>
+        ) : month ? (
+          <>
+            {monthView()}
+            {mobile && agenda()}
+          </>
+        ) : mobile ? (
+          agenda()
         ) : (
-          <div
-            className={`calendar-time-scroll ${view === 'day' ? 'is-day' : ''}`}
-            style={{ height: `${renderedHeight}px` }}
-            ref={attachScroll}
-            tabIndex={0}
-            role="region"
-            aria-label={t('calendarTimeGrid')}
-          >
+          <>
             <div className="calendar-time-head" style={{ '--calendar-days': displayDays.length } as CSSProperties}>
-              <span />
-              {displayDays.map((date) => (
-                <span key={date} className={date === today ? 'is-today' : ''}>
-                  {dateLabel(date, { weekday: 'short' })} <b>{Number(date.slice(-2))}</b>
-                </span>
-              ))}
+              {view !== 'day' && (
+                <div className="calendar-head-days">
+                  <span />
+                  {dayPicker()}
+                </div>
+              )}
+              {dueRow && (
+                <div className="calendar-deadline-strip" role="group" aria-label={workspace('deadlinesRow')}>
+                  <span>{workspace('deadlinesRow')}</span>
+                  {displayDays.map((date) => (
+                    <div key={date} data-deadline-day={date}>
+                      {deadlineList(date, view === 'day')}
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
             <div
-              className="calendar-time-body"
-              ref={body}
-              style={
-                {
-                  '--calendar-days': displayDays.length,
-                  '--calendar-hour': `${hourPx}px`,
-                  height: `${24 * hourPx}px`,
-                } as CSSProperties
-              }
+              className={`calendar-time-scroll ${view === 'day' ? 'is-day' : ''}`}
+              style={{ height: `${renderedHeight}px` }}
+              ref={attachScroll}
+              tabIndex={0}
+              role="region"
+              aria-label={t('calendarTimeGrid')}
             >
-              <div className="calendar-time-axis" aria-hidden="true">
-                {timeRows.map((hour) => (
-                  <span key={hour} style={{ top: `${hour * hourPx}px` }}>
-                    {String(hour).padStart(2, '0')}:00
-                  </span>
-                ))}
-              </div>
-              {layouts.map(({ date, segments }) => (
-                <div
-                  key={date}
-                  data-calendar-day={date}
-                  className={`calendar-time-column ${date === today ? 'is-today' : ''}`}
-                  onPointerDown={(pointer) => {
-                    if (pointer.target === pointer.currentTarget) gesture.begin(pointer, date)
-                  }}
-                >
-                  {segments.map((segment) =>
-                    appointment(
-                      segment.event,
-                      {
-                        top: `${(segment.start / 60) * hourPx}px`,
-                        height: `${((segment.end - segment.start) / 60) * hourPx}px`,
-                        left: `calc(${(segment.column / segment.columns) * 100}% + 3px)`,
-                        width: `calc(${100 / segment.columns}% - 6px)`,
-                      },
-                      date,
-                      ((segment.end - segment.start) / 60) * hourPx >= 64,
-                    ),
-                  )}
-                  {gesture.preview?.draft &&
-                    calendarSegments([{ id: -1, ...gesture.preview.draft }], date).map((segment) => (
-                      <div
-                        key={date}
-                        className="calendar-drag-preview"
-                        aria-hidden="true"
-                        style={{
+              <div
+                className="calendar-time-body"
+                ref={body}
+                style={
+                  {
+                    '--calendar-days': displayDays.length,
+                    '--calendar-hour': `${hourPx}px`,
+                    height: `${24 * hourPx}px`,
+                  } as CSSProperties
+                }
+              >
+                <div className="calendar-time-axis" aria-hidden="true">
+                  {timeRows.map((hour) => (
+                    <span key={hour} style={{ top: `${hour * hourPx}px` }}>
+                      {String(hour).padStart(2, '0')}:00
+                    </span>
+                  ))}
+                </div>
+                {layouts.map(({ date, segments }) => (
+                  <div
+                    key={date}
+                    data-calendar-day={date}
+                    className={`calendar-time-column ${date === today ? 'is-today' : ''}`}
+                    onPointerDown={(pointer) => {
+                      if (pointer.target === pointer.currentTarget) gesture.begin(pointer, date)
+                    }}
+                  >
+                    {segments.map((segment) =>
+                      appointment(
+                        segment.event,
+                        {
                           top: `${(segment.start / 60) * hourPx}px`,
                           height: `${((segment.end - segment.start) / 60) * hourPx}px`,
-                        }}
-                      >
-                        <strong>{gesture.preview?.draft?.title || t('calendarNew')}</strong>
-                        <span>
-                          {localDate(segment.event.starts_at, { hour: '2-digit', minute: '2-digit' })}
-                          {segment.event.ends_at &&
-                            ` – ${localDate(segment.event.ends_at, { hour: '2-digit', minute: '2-digit' })}`}
-                        </span>
-                      </div>
-                    ))}
-                  {date === clock.day && (
-                    <div
-                      className="calendar-now-line"
-                      aria-hidden="true"
-                      style={{ top: `${(clock.minutes / 60) * hourPx}px` }}
-                    />
-                  )}
-                </div>
-              ))}
+                          left: `calc(${(segment.column / segment.columns) * 100}% + 3px)`,
+                          width: `calc(${100 / segment.columns}% - 6px)`,
+                        },
+                        date,
+                        ((segment.end - segment.start) / 60) * hourPx >= 64,
+                      ),
+                    )}
+                    {gesture.preview?.draft &&
+                      calendarSegments([{ id: -1, ...gesture.preview.draft }], date).map((segment) => (
+                        <div
+                          key={date}
+                          className="calendar-drag-preview"
+                          aria-hidden="true"
+                          style={{
+                            top: `${(segment.start / 60) * hourPx}px`,
+                            height: `${((segment.end - segment.start) / 60) * hourPx}px`,
+                          }}
+                        >
+                          <strong>{gesture.preview?.draft?.title || t('calendarNew')}</strong>
+                          <span>
+                            {localDate(segment.event.starts_at, { hour: '2-digit', minute: '2-digit' })}
+                            {segment.event.ends_at &&
+                              ` – ${localDate(segment.event.ends_at, { hour: '2-digit', minute: '2-digit' })}`}
+                          </span>
+                        </div>
+                      ))}
+                    {date === clock.day && (
+                      <div
+                        className="calendar-now-line"
+                        aria-hidden="true"
+                        style={{ top: `${(clock.minutes / 60) * hourPx}px` }}
+                      />
+                    )}
+                  </div>
+                ))}
+              </div>
             </div>
-          </div>
+          </>
         )}
-        {!mobile && view !== 'list' && (earlier.length > 0 || later.length > 0) && (
+        {!mobile && !month && (earlier.length > 0 || later.length > 0) && (
           <div className="calendar-scroll-notice">
             {earlier.length > 0 && (
               <button
@@ -809,158 +709,60 @@ export function TimetableCalendar({
             )}
           </div>
         )}
-      </div>
-      {!mobile && (
-        <aside className="calendar-day-context" aria-label={workspace('selectedDay')}>
-          <span>{workspace('selectedDay')}</span>
-          <h3>{dateLabel(day, { weekday: 'long', day: 'numeric', month: 'long' })}</h3>
-          {calendarSegments(shown, day).length ? (
-            <div className="calendar-context-events">
-              {calendarSegments(shown, day).map(({ event }) => {
-                const details = splitAppointmentTitle(event.title)
-                return (
-                  <button
-                    key={event.id}
-                    type="button"
-                    className={`calendar-context-event calendar-colour-${calendarColour(event.title)}`}
-                    onClick={(click) => {
-                      opener.current = click.currentTarget
-                      setSelected(event)
-                      setEditor(null)
-                    }}
-                  >
-                    <time>{localDate(event.starts_at, { hour: '2-digit', minute: '2-digit' })}</time>
-                    <strong>{details.title}</strong>
-                    {details.location && <small>{details.location}</small>}
-                  </button>
-                )
-              })}
-            </div>
-          ) : (
-            <p>{t('noClassesToday')}</p>
+        <div className="calendar-interaction-hint">
+          <span role="status">
+            {mutation.busy && <Loader2 size={14} className="calendar-saving-icon" aria-hidden="true" />}
+            {!mutation.busy && mutation.message && <Check size={14} aria-hidden="true" />}
+            {mutation.busy
+              ? mutation.subject
+                ? workspace('savingEvent', { title: splitAppointmentTitle(mutation.subject.title).title })
+                : t('calendarSaving')
+              : mutation.message ||
+                (mobile ? t('calendarTapHint') : month ? workspace('monthHint') : workspace('interactionHint'))}
+          </span>
+          {mutation.undo && (
+            <button type="button" disabled={!editable} onClick={() => void mutation.undoLast()}>
+              <Undo2 size={14} />
+              {t('calendarUndo')}
+            </button>
           )}
-          <div className="calendar-context-help">
-            <h4>{workspace('planYourDay')}</h4>
-            <p>{canWrite ? workspace('interactionHint') : t('calendarTapHint')}</p>
-          </div>
-        </aside>
+          {!mobile && <span className="calendar-shortcuts">{workspace('shortcuts')}</span>}
+          {!mobile && !month && (
+            <CalendarZoom
+              fit={!!fit}
+              hourPx={hourPx}
+              disabled={mutation.busy || gesture.tracking}
+              onFit={() => {
+                setFit(true)
+                if (fit && scroll.current) scroll.current.scrollTop = hours.start * hourPx
+              }}
+              onResize={resizeHours}
+            />
+          )}
+        </div>
+      </div>
+      {!mobile && month && (
+        <CalendarDayContext
+          day={day}
+          segments={calendarSegments(shown, day)}
+          deadlines={deadlineList(day)}
+          editable={editable}
+          onEvent={openEvent}
+          onCreate={() => openCreate()}
+          onShowDay={() => onView('day')}
+        />
       )}
-      <Dialog.Root
-        open={!!selected || !!editor}
-        onOpenChange={(open) => {
-          if (!open && !mutation.busy) {
-            setSelected(null)
-            setEditor(null)
-          }
-        }}
-      >
-        <Dialog.Portal>
-          <Dialog.Overlay className="calendar-dialog-overlay" />
-          <Dialog.Content
-            className="calendar-event-dialog"
-            onCloseAutoFocus={(event) => {
-              event.preventDefault()
-              ;(opener.current?.isConnected ? opener.current : newButton.current)?.focus()
-            }}
-          >
-            <Dialog.Title>
-              {editor
-                ? t(editor.event ? 'calendarEdit' : 'calendarNew')
-                : selected
-                  ? splitAppointmentTitle(selected.title).title
-                  : ''}
-            </Dialog.Title>
-            <Dialog.Description>
-              {selected ? localDate(selected.starts_at, { dateStyle: 'full', timeStyle: 'short' }) : ''}
-              {selected?.ends_at && ` – ${localDate(selected.ends_at, { dateStyle: 'medium', timeStyle: 'short' })}`}
-              {editor && t('calendarTimezone')}
-            </Dialog.Description>
-            {editor ? (
-              <CalendarEventForm
-                key={`${editor.event?.id ?? 'new'}:${editor.draft.starts_at}`}
-                event={editorEvent}
-                draft={editor.draft}
-                busy={mutation.busy}
-                onCancel={() => {
-                  setEditor(null)
-                  setSelected(editor.event)
-                }}
-                onSave={async (draft) => {
-                  if (await mutation.save(draft, editorEvent ?? undefined)) {
-                    setEditor(null)
-                    setSelected(null)
-                  }
-                }}
-              />
-            ) : (
-              <>
-                <p className="calendar-event-zone">{t('calendarTimezone')}</p>
-                {selected && splitAppointmentTitle(selected.title).location && (
-                  <p className="calendar-event-room">
-                    <MapPin size={16} aria-hidden="true" />
-                    {splitAppointmentTitle(selected.title).location}
-                  </p>
-                )}
-                <p className="calendar-event-origin">
-                  {t(selected?.personal ? 'calendarPersonal' : 'calendarImported')}
-                </p>
-                {selected?.revision && <p className="calendar-duration-hint">{workspace('durationHint')}</p>}
-                {selected?.adjusted && (
-                  <p className="calendar-original-time">
-                    {t('calendarOriginalTime', {
-                      date: localDate(selected.original_starts_at!, { dateStyle: 'medium', timeStyle: 'short' }),
-                    })}
-                  </p>
-                )}
-                {selected?.series_adjusted && <p className="calendar-event-origin">{t('calendarSeriesApplied')}</p>}
-                {selected?.revision && (
-                  <div className="calendar-edit-actions">
-                    <Button
-                      disabled={!editable}
-                      onClick={() => {
-                        setEditor({ event: selected, draft: selected })
-                        setSelected(null)
-                      }}
-                    >
-                      {t('calendarEdit')}
-                    </Button>
-                    {selected.personal && (
-                      <Button
-                        variant="ghost"
-                        disabled={!editable}
-                        onClick={async () => {
-                          if (await mutation.remove(selected)) setSelected(null)
-                        }}
-                      >
-                        {t('calendarDelete')}
-                      </Button>
-                    )}
-                    {selected.adjusted && !selected.series_adjusted && (
-                      <Button
-                        variant="ghost"
-                        disabled={!editable}
-                        onClick={async () => {
-                          if (await mutation.reset(selected)) setSelected(null)
-                        }}
-                      >
-                        {t('calendarReset')}
-                      </Button>
-                    )}
-                  </div>
-                )}
-              </>
-            )}
-            {mutation.failure && (
-              <p className="calendar-edit-error" role="alert">
-                {mutation.failure}
-              </p>
-            )}
-            <Dialog.Close disabled={mutation.busy} className="calendar-dialog-close" aria-label={t('calendarClose')}>
-              <X size={18} />
-            </Dialog.Close>
-          </Dialog.Content>
-        </Dialog.Portal>
-      </Dialog.Root>
+      <CalendarEventDialog
+        selected={selected}
+        editor={editor}
+        editorEvent={editorEvent}
+        mutation={mutation}
+        editable={editable}
+        opener={opener}
+        fallback={newButton}
+        onSelect={setSelected}
+        onEdit={setEditor}
+      />
     </div>
   )
   return (

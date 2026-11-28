@@ -232,11 +232,37 @@ test('Kursaufgabe und Fristklärung zeigen dieselbe formatierte Beschreibung mit
   }
   await page.keyboard.press('Escape')
   await expect(drawer).toHaveCount(0)
+  await page.route('**/api/deadlines/overview', (route) =>
+    route.fulfill({
+      json: {
+        groups: [
+          {
+            id: 'no_date',
+            total: 1,
+            items: [
+              {
+                key: `assignment:${assignment.id}`,
+                title: assignment.title,
+                due_at: null,
+                course_id: 1,
+                course_name: 'Fiktiver Darstellungskurs',
+                assignment_id: assignment.id,
+                deadline_id: null,
+                url: null,
+                status: 'not_started',
+                origin: 'default',
+                needs_confirmation: true,
+              },
+            ],
+          },
+        ],
+      },
+    }),
+  )
   await page.goto('/deadlines')
-  await page.locator('.deadline-page-switch').getByRole('button', { name: 'Abgaben', exact: true }).click()
   const unresolved = page
-    .locator('.data-row')
-    .filter({ has: page.getByRole('link', { name: assignment.title, exact: true }) })
+    .locator('.deadline-row')
+    .filter({ has: page.getByRole('button', { name: assignment.title, exact: true }) })
   await unresolved.locator('details > summary').filter({ hasText: 'Aufgabentext' }).click()
   await formatted(unresolved)
   await fit(page)

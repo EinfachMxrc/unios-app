@@ -48,7 +48,9 @@ def test_metadata_revisions_and_collection_filter(settings, factory, coordinator
     for kind, object_id in object_ids.items():
         object_path = f"/api/metadata/{kind}/{object_id}"
         assert client.get(object_path).json()["revision"] == 0
-        assert client.put(object_path, json={**payload, "expected_revision": 0}).status_code == 200
+        # An assignment's state is its hand-in status, which has an endpoint of its own.
+        state = {"workflow_status": None} if kind == "assignment" else {}
+        assert client.put(object_path, json={**payload, **state, "expected_revision": 0}).status_code == 200
         assert client.get(object_path).json()["priority"] == "high"
     results = client.get("/api/collections/preview", params={"kind": "notes", "tag": "prüfung",
                        "priority": "high", "exam_relevant": True, "difficulty": "hard",

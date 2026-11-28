@@ -193,20 +193,23 @@ export function MetadataEditor({ kind, id }: { kind: Kind; id: string }) {
                   <option value="hard">{t('metadataEditorDifficultyHard')}</option>
                 </select>
               </label>
-              <label>
-                {t('metadataEditorStatusLabel')}
-                <select
-                  className="native-select"
-                  value={status}
-                  disabled={save.pending}
-                  onChange={(event) => setStatus(event.target.value)}
-                >
-                  <option value="">{t('metadataEditorStatusNone')}</option>
-                  <option value="open">{t('metadataEditorStatusOpen')}</option>
-                  <option value="working">{t('metadataEditorStatusWorking')}</option>
-                  <option value="done">{t('metadataEditorStatusDone')}</option>
-                </select>
-              </label>
+              {/* An assignment's state is its hand-in status, changed in its own control. */}
+              {kind !== 'assignment' && (
+                <label>
+                  {t('metadataEditorStatusLabel')}
+                  <select
+                    className="native-select"
+                    value={status}
+                    disabled={save.pending}
+                    onChange={(event) => setStatus(event.target.value)}
+                  >
+                    <option value="">{t('metadataEditorStatusNone')}</option>
+                    <option value="open">{t('metadataEditorStatusOpen')}</option>
+                    <option value="working">{t('metadataEditorStatusWorking')}</option>
+                    <option value="done">{t('metadataEditorStatusDone')}</option>
+                  </select>
+                </label>
+              )}
             </div>
             <Button
               size="sm"

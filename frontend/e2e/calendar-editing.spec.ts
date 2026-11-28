@@ -41,7 +41,7 @@ async function drag(page: Page, from: Locator, dx: number, dy: number) {
 }
 
 test('creates in free time without a subscription, saves and remains editable after reload', async ({ page }) => {
-  await page.goto('/deadlines')
+  await page.goto('/calendar')
   const schedule = page.locator('#timetable')
   const column = schedule.locator('[data-calendar-day="2026-10-07"]')
   await expect(schedule.getByRole('button', { name: 'Neuer Termin', exact: true })).toBeEnabled()
@@ -65,7 +65,7 @@ test('creates in free time without a subscription, saves and remains editable af
 })
 
 test('moves across days, snaps to quarters and resizes both edges with persistent undo', async ({ page }) => {
-  await page.goto('/deadlines')
+  await page.goto('/calendar')
   const event = await create(page)
   await page.reload()
   const item = page.getByTestId(`timetable-event-${event.id}`)
@@ -94,7 +94,7 @@ test('moves across days, snaps to quarters and resizes both edges with persisten
 })
 
 test('Escape cancels a drag and a failed save restores the original position', async ({ page }) => {
-  await page.goto('/deadlines')
+  await page.goto('/calendar')
   const event = await create(page)
   await page.reload()
   const item = page.getByTestId(`timetable-event-${event.id}`),
@@ -115,7 +115,7 @@ test('Escape cancels a drag and a failed save restores the original position', a
 })
 
 test('Escape cancels either resize edge without saving or opening the editor', async ({ page }) => {
-  await page.goto('/deadlines')
+  await page.goto('/calendar')
   const event = await create(page)
   await page.reload()
   const item = page.getByTestId(`timetable-event-${event.id}`)
@@ -144,7 +144,7 @@ test('imported appointments get a reversible personal adjustment and never silen
   page,
 }) => {
   await page.request.post('http://127.0.0.1:8173/api/__test__/timetable-slots')
-  await page.goto('/deadlines')
+  await page.goto('/calendar')
   const item = page.locator('[data-calendar-day="2026-10-05"] article').first()
   await expect(page.locator('#timetable').getByRole('button', { name: 'Neuer Termin', exact: true })).toBeEnabled()
   await item.locator('[data-calendar-trigger]').focus()
@@ -160,7 +160,7 @@ test('imported appointments get a reversible personal adjustment and never silen
 })
 
 test('mobile edits dates and removes an own event with undo, without horizontal overflow', async ({ page }) => {
-  await page.goto('/deadlines')
+  await page.goto('/calendar')
   const event = await create(page)
   await page.reload()
   await page.setViewportSize({ width: 390, height: 844 })
@@ -183,7 +183,7 @@ test('weekly series editor keeps weekdays separate and offers individual, future
   page,
 }, testInfo) => {
   await page.request.post('http://127.0.0.1:8173/api/__test__/timetable-series')
-  await page.goto('/deadlines')
+  await page.goto('/calendar')
   const schedule = page.locator('#timetable')
   const item = schedule.locator('[data-calendar-day="2026-10-06"] article').first()
   await item.locator('[data-calendar-trigger]').click()
@@ -213,7 +213,7 @@ test('weekly series editor keeps weekdays separate and offers individual, future
   await schedule.getByRole('button', { name: 'Rückgängig', exact: true }).click()
   await expect(item).toContainText('14:15 – 15:30')
   const selectedId = await item.getAttribute('data-testid')
-  await schedule.getByRole('button', { name: 'Liste', exact: true }).click()
+  await schedule.getByRole('button', { name: 'Woche', exact: true }).click()
   await page.setViewportSize({ width: 390, height: 844 })
   await page.getByTestId(selectedId!).locator('[data-calendar-trigger]').click()
   await page.getByRole('dialog').getByRole('button', { name: 'Bearbeiten', exact: true }).click()

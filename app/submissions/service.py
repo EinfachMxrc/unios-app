@@ -4,6 +4,7 @@
 
 import hashlib
 import json
+import logging
 from datetime import UTC, datetime
 from typing import Any, Literal, NamedTuple
 
@@ -19,6 +20,7 @@ from app.files.store import safe_name
 from app.submissions.timestamp import timestamp_manifest
 
 MAX_ARCHIVE_BYTES = 100_000_000
+log = logging.getLogger(__name__)
 
 
 class SubmissionCheck(BaseModel):
@@ -190,6 +192,15 @@ def save_check(settings: Settings, check: SubmissionCheck) -> None:
     folder = ensure_directory(settings.data_dir, "submissions", str(check.assignment_id))
     leaf = f"check-{check.checked_at:%Y%m%dT%H%M%S%fZ}.json"
     write_once(folder / leaf, check.model_dump_json(indent=2).encode("utf-8"))
+
+
+def readable_check(settings: Settings, assignment_id: int) -> SubmissionCheck | None:
+    """The latest check for overviews: an unreadable file means "unknown", never a failure."""
+    try:
+        return latest_check(settings, assignment_id)
+    except (OSError, ValueError):
+        log.warning("Abgabeprüfung nicht lesbar; Status bleibt unbekannt")
+        return None
 
 
 def latest_check(settings: Settings, assignment_id: int) -> SubmissionCheck | None:

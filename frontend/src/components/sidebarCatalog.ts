@@ -2,6 +2,7 @@
 
 import {
   Activity,
+  AlarmClock,
   BarChart3,
   Bell,
   BookOpen,
@@ -75,9 +76,17 @@ export const areaDefinitions: AreaDefinition[] = [
   },
   { id: 'notes', to: '/notes', icon: FileText, group: 'primary', label: ({ nav }) => nav('notes') },
   {
+    id: 'calendar',
+    to: '/calendar',
+    icon: CalendarDays,
+    group: 'primary',
+    label: ({ nav }) => nav('calendar'),
+    module: 'deadlines',
+  },
+  {
     id: 'deadlines',
     to: '/deadlines',
-    icon: CalendarDays,
+    icon: AlarmClock,
     group: 'primary',
     label: ({ nav }) => nav('deadlines'),
     module: 'deadlines',

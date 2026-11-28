@@ -69,6 +69,9 @@ from app.cycles.service import CycleService
 from app.db.models import ResourceVersion
 from app.db.session import make_engine, make_session_factory
 from app.deadline_proposals.api import proposal_router
+from app.deadlines.api import deadline_overview_router
+from app.deadlines.repository import DeadlineOverviewRepository
+from app.deadlines.service import DeadlineOverviewService
 from app.digest.api import digest_router
 from app.drop.api import drop_router
 from app.entities.actions import EntityActions
@@ -306,7 +309,9 @@ def create_app(settings: Settings | None = None, connectors=None, start_schedule
     app.state.standby_monitor = standby_monitor
     # Static note subroutes must precede the generic /notes/{note_id} route.
     app.include_router(note_links_router(NoteLinkService(NoteLinkRepository(factory))))
-    app.include_router(make_api_router(settings, factory, sync_engine, connectors, coordinator))
+    deadline_overview = DeadlineOverviewService(DeadlineOverviewRepository(factory), settings)
+    app.include_router(make_api_router(settings, factory, sync_engine, connectors, coordinator,
+                                       deadline_overview))
     app.include_router(proposal_router(factory, coordinator))
     app.include_router(material_router(settings, factory, coordinator))
     app.include_router(jobs_router(background_jobs))
@@ -330,7 +335,8 @@ def create_app(settings: Settings | None = None, connectors=None, start_schedule
     app.include_router(peek_router(settings, factory))
     app.include_router(note_media_router(settings, coordinator))
     app.include_router(task_peek_router(PeekService(PeekRepository(factory))))
-    app.include_router(assignment_router(factory, coordinator))
+    app.include_router(assignment_router(settings, factory, coordinator))
+    app.include_router(deadline_overview_router(deadline_overview))
     app.include_router(course_router(factory, coordinator))
     app.include_router(enrolment_router(sync_engine.connectors, coordinator, sync_engine))
     app.include_router(collections_router(settings, factory, coordinator))

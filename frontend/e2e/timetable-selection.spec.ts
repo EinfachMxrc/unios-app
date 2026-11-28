@@ -8,7 +8,7 @@ import { expect, test } from './fixtures'
 test('personal weekly slots persist and update Today without deleting imported events', async ({ page }) => {
   await page.clock.install({ time: new Date('2026-10-05T07:00:00Z') })
   expect((await page.request.post('http://127.0.0.1:8173/api/__test__/timetable-slots')).ok()).toBeTruthy()
-  await page.goto('/deadlines')
+  await page.goto('/calendar')
   const schedule = page.locator('#timetable')
   await expect(schedule.locator('article')).toHaveCount(2)
   await schedule.getByText('Kalenderverbindung verwalten', { exact: true }).click()
@@ -41,6 +41,6 @@ test('personal weekly slots persist and update Today without deleting imported e
   await page.reload()
   await expect(schedule.locator('article')).toHaveCount(1)
   await page.goto('/')
-  await expect(page.locator('#timetable article')).toHaveCount(1)
-  await expect(page.locator('#timetable article')).toContainText('10:00')
+  await expect(page.locator('#timetable li')).toHaveCount(1)
+  await expect(page.locator('#timetable li')).toContainText('10:00')
 })

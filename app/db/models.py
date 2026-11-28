@@ -461,6 +461,18 @@ class SubmissionAttempt(Base):
     warning: Mapped[str | None] = mapped_column(Text)
 
 
+class AssignmentProgress(Base):
+    """The student's own hand-in status of an assignment; Moodle evidence only ever moves it forward."""
+
+    __tablename__ = "assignment_progress"
+    assignment_id: Mapped[int] = mapped_column(ForeignKey("assignments.id"), primary_key=True)
+    status: Mapped[str] = mapped_column(String(12))
+    # The confirmed Moodle state that was already known when the status was chosen.
+    evidence: Mapped[str | None] = mapped_column(String(12))
+    revision: Mapped[int] = mapped_column(Integer, default=1)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now)
+
+
 class Deadline(Base):
     __tablename__ = "deadlines"
     __table_args__ = (UniqueConstraint("source", "source_key"),)

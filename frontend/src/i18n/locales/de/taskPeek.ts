@@ -15,5 +15,7 @@ export default {
   lastAttemptText: 'Letzter gespeicherter Versuch: {{state}}',
   removedUpstreamWarning: 'Diese Aufgabe ist in der Quelle derzeit nicht mehr sichtbar.',
   openAssignmentLink: 'Aufgabe im Kurs öffnen',
-  openAllDeadlinesLink: 'Alle Termine öffnen',
+  openAllDeadlinesLink: 'Alle Fristen öffnen',
+  openDocumentLink: 'Quelle öffnen',
+  openSourceLink: 'Beim Anbieter öffnen',
 } as const

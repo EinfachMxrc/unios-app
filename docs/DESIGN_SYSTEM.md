@@ -25,7 +25,7 @@ UniOS zeigt Studierenden zuerst ihre nächste Handlung. Verwaltungs- und Infrast
 
 ## Muster
 
-- **Navigation:** Desktop zeigt Heute, Kurse, Termine, Lernen, Eingang. Mobil zeigt Heute, Kurse, Lernen, Mehr; die Suche bleibt in der oberen Leiste. Notiz/Schnellerfassung ist in höchstens zwei Interaktionen erreichbar. Lernüberblick und Karteikarten teilen denselben Bereich und zeigen denselben Bereichswechsel.
+- **Navigation:** Desktop zeigt Heute, Kurse, Lernen, Notizen, Kalender, Fristen. Mobil zeigt Heute, Kurse, Lernen, Mehr; die Suche bleibt in der oberen Leiste. Notiz/Schnellerfassung ist in höchstens zwei Interaktionen erreichbar. Lernüberblick und Karteikarten teilen denselben Bereich und zeigen denselben Bereichswechsel.
 - **Primäraktion:** ein gefüllter Button. Zweitaktionen sind Link/Outline, seltene Aktionen in „Mehr“ oder einem beschrifteten `details`. Löschen/Freigabeentzug braucht Bestätigung.
 - **Peek:** Aufgaben und Fristen öffnen in einem Drawer, der die vorherige Liste erhält. Mobil wird daraus ein Bottom Sheet. Details werden beim Öffnen geladen. Material, Prüfungen und Themen sollen bei späteren Detailansichten dieselbe Öffnen/Schließen-, Fokus- und Zurück-Sprache nutzen.
 - **Eingang:** Auf dem Handy öffnet ein Tap auf den Eintrag die Zuordnung als Bottom Sheet. Die Liste bleibt sichtbar und verliert beim Schließen ihre Position nicht.

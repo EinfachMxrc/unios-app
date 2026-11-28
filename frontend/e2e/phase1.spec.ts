@@ -86,12 +86,11 @@ test.describe.serial('Phase 1 dashboard with isolated fake Moodle', () => {
 
   test('calendar feed, activity filter and manual sync work', async ({ page }) => {
     await page.goto('/deadlines')
-    await page.locator('.deadline-page-switch').getByRole('button', { name: 'Abgaben', exact: true }).click()
-    await expect(
-      page.getByRole('table', { name: 'Fristen als Tabelle' }).getByText('Schleifen üben', { exact: true }),
-    ).toBeVisible()
-    await page.locator('.deadline-page-switch').getByRole('button', { name: 'Kalender', exact: true }).click()
+    // The fixture assignment may sit in any group, including the folded finished one.
+    await expect(page.locator('.deadline-row-title').filter({ hasText: 'Schleifen üben' }).first()).toBeAttached()
+    await page.goto('/calendar')
     // The fixture event lies in the past, so it waits behind the past-events disclosure.
+    await page.getByText('Weitere Hochschultermine').click()
     await page.getByText(/^Vergangene Termine/).click()
     await expect(page.getByText('Semesterstart')).toBeVisible()
     const calendar = await page.request.get('/calendar.ics')
@@ -119,7 +118,7 @@ test.describe.serial('Phase 1 dashboard with isolated fake Moodle', () => {
     await page.keyboard.press('ControlOrMeta+k')
     const palette = page.getByRole('dialog', { name: 'Befehlspalette' })
     await expect(palette).toBeVisible()
-    await palette.getByRole('textbox', { name: 'Befehl suchen' }).fill('Termine')
+    await palette.getByRole('textbox', { name: 'Befehl suchen' }).fill('Fristen')
     await palette.getByRole('textbox', { name: 'Befehl suchen' }).press('Enter')
     await expect(page).toHaveURL(/\/deadlines$/)
     await expect(palette).toHaveCount(0)
@@ -165,7 +164,7 @@ test.describe.serial('Phase 1 dashboard with isolated fake Moodle', () => {
           await expect(
             page
               .locator(
-                '.course-grid:visible,.course-list:visible,.glass-card:visible,.metric-grid:visible,.today-intro:visible',
+                '.course-grid:visible,.course-list:visible,.glass-card:visible,.metric-grid:visible,.today-intro:visible,.deadline-list:visible',
               )
               .first(),
           ).toBeVisible()
@@ -245,10 +244,7 @@ test.describe.serial('Phase 1 dashboard with isolated fake Moodle', () => {
       ]),
     )
     await page.goto('/deadlines')
-    await page.locator('.deadline-page-switch').getByRole('button', { name: 'Abgaben', exact: true }).click()
-    await expect(
-      page.getByRole('table', { name: 'Fristen als Tabelle' }).getByText('Abgabe aus Fake-Server', { exact: true }),
-    ).toBeVisible()
+    await expect(page.locator('.deadline-row-title').filter({ hasText: 'Abgabe aus Fake-Server' })).toBeVisible()
   })
 
   test('expired Moodle token is visible and sends one safe push', async ({ page }) => {

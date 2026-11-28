@@ -44,7 +44,7 @@ test('import confirmation creates a new course note and preserves the supplied M
   await page.getByRole('button', { name: 'Anki-Karten', exact: true }).click()
   await expect(page.getByRole('link', { name: 'Anki-Import öffnen' })).toHaveAttribute('href', '/study')
   await page.getByRole('button', { name: 'Kalender abonnieren', exact: true }).click()
-  await expect(page.getByRole('link', { name: 'Kalender einrichten' })).toHaveAttribute('href', '/deadlines#timetable')
+  await expect(page.getByRole('link', { name: 'Kalender einrichten' })).toHaveAttribute('href', '/calendar')
 })
 
 test('CSV preview requires confirmation and imports the exact selected note content', async ({ page }) => {

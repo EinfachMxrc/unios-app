@@ -18,7 +18,7 @@ export function TodaySession({ appointments, now }: { appointments: CalendarAppo
   if (!session) return null
   const { title, location } = splitAppointmentTitle(session.event.title)
   return (
-    <Link to="/deadlines#timetable" className="today-session" data-state={session.kind}>
+    <Link to="/calendar" className="today-session" data-state={session.kind}>
       <span className="today-session-dot" aria-hidden="true" />
       <span>
         {session.kind === 'running'

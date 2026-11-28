@@ -20,7 +20,7 @@ test('defaults to the teaching week, shows weekend appointments explicitly and r
   page,
   context,
 }) => {
-  await page.goto('/deadlines')
+  await page.goto('/calendar')
   const schedule = page.locator('#timetable')
   await expect(schedule.getByRole('button', { name: 'Arbeitswoche', exact: true })).toHaveAttribute(
     'aria-pressed',
@@ -47,7 +47,7 @@ test('defaults to the teaching week, shows weekend appointments explicitly and r
   await expect(schedule.getByRole('button', { name: 'Stundenhöhe zurücksetzen', exact: true })).toHaveText('125%')
   const anotherWindow = await context.newPage()
   await anotherWindow.clock.install({ time: new Date(calendarNow) })
-  await anotherWindow.goto('/deadlines')
+  await anotherWindow.goto('/calendar')
   await expect(anotherWindow.locator('#timetable').getByRole('button', { name: 'Woche', exact: true })).toHaveAttribute(
     'aria-pressed',
     'true',
@@ -57,7 +57,7 @@ test('defaults to the teaching week, shows weekend appointments explicitly and r
 })
 
 test('keeps resize handles reachable and short appointments editable through the full form', async ({ page }) => {
-  await page.goto('/deadlines')
+  await page.goto('/calendar')
   const long = await page.request.post('/api/timetable/events', {
     data: {
       title: 'Synthetic lecture',
@@ -104,7 +104,7 @@ test('keeps resize handles reachable and short appointments editable through the
 })
 
 test('offers a revision guarded retry after a temporary save failure and restores with Undo', async ({ page }) => {
-  await page.goto('/deadlines')
+  await page.goto('/calendar')
   const created = await page.request.post('/api/timetable/events', {
     data: {
       title: 'Synthetic saved work',
@@ -139,7 +139,7 @@ test('offers a revision guarded retry after a temporary save failure and restore
 })
 
 test('reveals weekend appointments on mobile without squeezing editing controls', async ({ page }) => {
-  await page.goto('/deadlines')
+  await page.goto('/calendar')
   await page.request.post('/api/timetable/events', {
     data: {
       title: 'Synthetic Saturday work',

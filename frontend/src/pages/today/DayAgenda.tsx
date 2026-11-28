@@ -55,7 +55,7 @@ export function DayAgenda({
         <div>
           <h2>{calendar('noRemainingClasses')}</h2>
           <p>{calendar('timetableDoneHint')}</p>
-          <Link to="/deadlines#timetable">
+          <Link to="/calendar">
             {t('agendaOpenFull')} <ArrowRight size={13} aria-hidden="true" />
           </Link>
         </div>
@@ -67,7 +67,7 @@ export function DayAgenda({
     <section id="timetable" className="agenda" aria-label={t('agendaTitle')}>
       <header>
         <h3>{t('agendaTitle')}</h3>
-        <Link to="/deadlines#timetable" aria-label={t('agendaOpenFull')}>
+        <Link to="/calendar" aria-label={t('agendaOpenFull')}>
           <ArrowRight size={15} aria-hidden="true" />
         </Link>
       </header>

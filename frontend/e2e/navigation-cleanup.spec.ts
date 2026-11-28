@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { expect, test } from './fixtures'
 
-test('mobile has five main areas, one More shortcut and visible next steps', async ({ page }) => {
+test('mobile has six main areas, one More shortcut and visible next steps', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('/')
   const nav = page.getByRole('navigation', { name: 'Mobile Navigation' })
-  await expect(nav.getByRole('link')).toHaveText(['Heute', 'Kurse', 'Lernen', 'Notizen', 'Termine'])
+  await expect(nav.getByRole('link')).toHaveText(['Heute', 'Kurse', 'Lernen', 'Notizen', 'Kalender', 'Fristen'])
   await expect(nav.getByRole('link', { name: 'Mehr' })).toHaveCount(0)
   await expect(page.locator('.more-top-link')).toBeVisible()
   const next = (await page.getByRole('heading', { name: 'Als Nächstes' }).boundingBox())!

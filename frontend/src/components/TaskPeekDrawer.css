@@ -167,3 +167,19 @@ html[data-reduce-motion='true'] :is(.task-peek[open], .task-peek.is-closing),
 html[data-reduce-motion='true'] :is(.task-peek[open], .task-peek.is-closing)::backdrop {
   animation: none;
 }
+.task-peek-source {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 14px;
+  font-size: 0.82rem;
+}
+.task-peek .metadata-editor {
+  margin-bottom: 16px;
+}
+.personal-task-note {
+  margin-top: 8px;
+  color: var(--app-muted);
+  font-size: 0.74rem;
+  line-height: 1.5;
+}
