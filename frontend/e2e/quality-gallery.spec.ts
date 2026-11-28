@@ -30,6 +30,7 @@ test('quality gallery: main workflows, preview and editor in both themes and siz
         today: '/',
         courses: '/courses',
         learning: '/learning',
+        calendar: '/calendar',
         deadlines: '/deadlines',
         search: '/search?q=Schleifen',
         coding: '/coding',
@@ -50,7 +51,7 @@ test('quality gallery: main workflows, preview and editor in both themes and siz
           await page.getByRole('button', { name: 'Bearbeiten', exact: true }).click()
           await expect(page.locator('.note-prose')).toContainText('Basisfall')
         }
-        if (name === 'deadlines') {
+        if (name === 'calendar') {
           await expect(page.getByRole('button', { name: 'Neuer Termin', exact: true })).toBeVisible()
           await page.getByText('Hochschulkalender hinzufügen', { exact: true }).click()
           await expect(page.getByLabel('Persönlicher Kalender-/iCal-Link', { exact: true })).toBeVisible()
