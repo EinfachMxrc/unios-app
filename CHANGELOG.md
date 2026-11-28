@@ -2,6 +2,20 @@
 
 # Änderungen
 
+## Unveröffentlicht – Kalender und Fristen
+
+- Neu: Der Kalender ist eine eigene Seite mit einer Kopfzeile aus Heute, Pfeilen, Zeitraum mit Kalenderwoche, den Ansichten Tag, Arbeitswoche, Woche und Monat sowie „Neuer Termin“. Tasten: T (heute), ←/→ (blättern), 1–4 (Ansicht), C (neuer Termin). Die Ansicht wird gemerkt; die Befehlspalette kennt „Neuer Termin“.
+- Neu: Monatsansicht mit Terminen und Fristen, auf breiten Bildschirmen mit Spalte für den gewählten Tag; Doppelklick legt einen Termin um 9 Uhr an.
+- Neu: Fristen stehen auch im Kalender (Zeile über dem Wochenraster, Monat, Handy-Liste) und öffnen die Schnellansicht.
+- Neu: Die Seite „Fristen“ gruppiert nach Überfällig, Heute, Diese Woche, Nächste Woche, Später, Ohne Datum und eingeklappt Erledigt; je Zeile Fälligkeit, Restzeit, Titel, Status und Kurs. Ein offenes Abgabedatum lässt sich direkt in der Zeile bestätigen.
+- Neu: Persönlicher Abgabestatus je Abgabe (Nicht begonnen, In Arbeit, Abgegeben, Bewertet) in Schnellansicht und Kursseite. Eine bestätigte Moodle-Abgabe setzt „Abgegeben“ oder „Bewertet“ vor; deine Wahl bleibt, bis Moodle etwas Neues meldet. Der Status ist im Export enthalten.
+- Datenbankmigration `ffb2c8d4e0a1`: Der bisherige Arbeitsstand von Aufgaben wird übernommen (Offen → Nicht begonnen, In Arbeit → In Arbeit, Erledigt → Abgegeben). Vor der ersten Nutzung mit echtem Bestand ist ein geprüfter Snapshot nötig.
+- Geändert: Abgegebene oder erledigte Fristen verschwinden von der Startseite und zählen in Sammlungen nicht mehr als überfällig oder offen, auch wenn nur du sie so markiert hast.
+- Geändert: In der Seitenleiste heißt „Termine“ jetzt „Fristen“, daneben steht „Kalender“ (auch in gespeicherten Anordnungen). Die Handy-Leiste zeigt bis zu sechs Einträge. Alte Links auf den Stundenplan führen zum Kalender.
+- Geändert: Quelle sowie Tags und Eigenschaften einer Frist stehen in der Schnellansicht. Die Eigenschaft „Status“ entfällt für Aufgaben zugunsten des Abgabestatus; `PUT /api/metadata/assignment/{id}` lehnt eine Änderung daran mit 422 ab.
+- Entfallen: die Fristenansichten Tabelle, Board und Zeitleiste und der separate Fristen-Monat (ersetzt durch die gruppierte Liste und den Kalendermonat), die Karte „Nächste Frist“, die Stundenplanansicht „Liste“ (auf dem Handy zeigt „Woche“ die Woche als Liste) und die Spalte „Dein Tag“ neben Tages- und Wochenraster (bleibt in der Monatsansicht).
+- Verschoben: Weitere Hochschultermine, Kalenderverbindung und iCal-Export stehen unter dem Kalender; Rückmeldung, Semesterzeiten und mycampus bleiben unter Fristen.
+
 ## 0.1.32 – Neues Design, neue Startseite und eigene Aufgaben (25.11.2026)
 
 - Neu: Komplett neues Design. Titelleiste mit Vor/Zurück, Seitenleiste direkt im Fenster mit Uli und dem heutigen Datum, Tabs und Seite in einem Panel, Schrift Inter, Petrol aus Uli als Markenfarbe und Orange für „jetzt“. Das bisherige globale Stylesheet ist gelöscht; nur die Raster einzelner Seiten wurden ohne alte Optik übernommen.

@@ -3716,3 +3716,12 @@ nur Seitenraster stehen ohne alte Optik in `page-layouts.css`. Vor der ersten Nu
 Bestand ist wegen der Migration ein geprüfter Snapshot nötig. Nicht umgesetzt:
 Handy-App, Konto mit Cloud-Abgleich, Suchen und Ersetzen im Block-Editor.
 
+### Neuaufbau Paket 1: Kalender und Fristen · 28.11.2026
+
+Kalender unter `/calendar` (`frontend/src/components/calendar/`, Kopfzeile, Monat,
+Tastenkürzel), Fristenliste unter `/deadlines`. Backend: Abgabestatus in
+`app/assignments/` (Migration `ffb2c8d4e0a1`), gruppierte Abfrage in `app/deadlines/`
+(`GET /api/deadlines/overview`), `GET /api/timetable/events` mit `days` bis 42.
+Vor der ersten Nutzung mit echtem Bestand ist wegen der Migration ein geprüfter
+Snapshot nötig. Beim Zusammenführen mit weiteren Paketen die Alembic-Kette prüfen:
+alle Pakete setzen auf `ffa1b7c3d9e4` auf.
