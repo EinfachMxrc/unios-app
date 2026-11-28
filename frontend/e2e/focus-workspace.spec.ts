@@ -235,7 +235,7 @@ test('real native course cards retain their source and revealed session after a 
   expect(rename.ok()).toBeTruthy()
   await page.goto(scopedStudy())
   await expect(page.locator('.learning-focus-bar')).toContainText('Analysis – aktueller Kursname')
-  const deck = page.locator('.study-deck-link').filter({ hasText: saved.deck_name.replace(/^Uni::/, '') })
+  const deck = page.locator(`.study-deck-link[href^="/study/session/${encodeURIComponent(saved.deck_name)}?"]`)
   await expect(deck).toBeVisible()
   await deck.click()
   await expect(page).toHaveURL(new RegExp(`focus=block%3A${seed.block_id}`))

@@ -82,7 +82,7 @@ it('keeps newer front and back drafts after saving A, then saves B explicitly', 
   fireEvent.click(screen.getByRole('button', { name: 'saveCard' }))
   expect(mocks.request).toHaveBeenCalledExactlyOnceWith('/api/anki/study/cards/1', {
     method: 'PUT',
-    body: JSON.stringify({ front: 'Front A', back: 'Back A' }),
+    body: JSON.stringify({ front: 'Front A', back: 'Back A', plain: true }),
   })
   fireEvent.change(screen.getByRole('textbox', { name: 'frontLabel' }), { target: { value: 'Front B' } })
   fireEvent.change(screen.getByRole('textbox', { name: 'backLabel' }), { target: { value: 'Back B' } })
@@ -97,7 +97,7 @@ it('keeps newer front and back drafts after saving A, then saves B explicitly', 
   await waitFor(() => expect(screen.queryByRole('textbox', { name: 'frontLabel' })).toBeNull())
   expect(mocks.request).toHaveBeenLastCalledWith('/api/anki/study/cards/1', {
     method: 'PUT',
-    body: JSON.stringify({ front: 'Front B', back: 'Back B' }),
+    body: JSON.stringify({ front: 'Front B', back: 'Back B', plain: true }),
   })
   expect(mocks.invalidateBrowsers).toHaveBeenCalledTimes(2)
   expect(mocks.invalidate).toHaveBeenCalledTimes(2)

@@ -5,7 +5,7 @@ import { ArrowLeft, Undo2 } from 'lucide-react'
 import { Link, useLocation, useParams } from 'react-router-dom'
 import { type Grade } from 'ts-fsrs'
 import { useT } from '@/i18n/useT'
-import { localDate, useApi } from '@/api'
+import { activeIntlLocale, localDate, useApi } from '@/api'
 import { Button } from '@/components/ui/button'
 import { Failure, Loading } from '@/components/State'
 import { useHostOnline } from '@/hostAvailability'
@@ -40,9 +40,14 @@ import {
   type StudyDueResponse,
   type StudySessionSnapshot,
 } from '@/studyTypes'
+import { cardState } from './study/MiniCard'
+import { RATINGS, SessionDone } from './study/SessionDone'
+import { deckTitle, formatInterval } from './study/deckModel'
 import './StudyPage.css'
 
 const emptyIds: number[] = []
+const noRatings: Record<string, number> = {}
+const REMAINING_STATES = ['new', 'learning', 'review'] as const
 
 export function StudySessionPage() {
   const { t } = useT('study')
@@ -52,7 +57,6 @@ export function StudySessionPage() {
   const focus = useLearningFocus()
   const host = useContext(HostContext)
   const readOnly = host !== null && host.mode !== 'host'
-  const ratingLabels = [t('ratingAgain'), t('ratingHard'), t('ratingGood'), t('ratingEasy')] as const
   const { deck = '' } = useParams()
   const focusAllowsDeck =
     !focus.requested || Boolean(focus.reference && focus.data?.card_scope.decks.some((item) => item.name === deck))
@@ -89,6 +93,7 @@ export function StudySessionPage() {
   })
   const [answeredIds, setAnsweredIds] = useWorkspaceState(`study:${deck}:answered`, emptyIds, { persist: false })
   const [shown, setShown] = useWorkspaceState(`study:${deck}:shown`, false, { persist: false })
+  const [ratings, setRatings] = useWorkspaceState(`study:${deck}:ratings`, noRatings, { persist: false })
   const [lastReview, setLastReview] = useWorkspaceState<PendingReview | null>(`study:${deck}:last-review`, null, {
     persist: false,
     valid: validPendingReview,
@@ -128,6 +133,7 @@ export function StudySessionPage() {
         setAnsweredIds(snapshot.cards.filter((card) => pendingSet.has(card.id)).map((card) => card.id))
         setPending(pendingTotal)
         setShown(false)
+        setRatings(noRatings)
         setSession(snapshot)
         setInitializationError(null)
       } catch (cause) {
@@ -151,6 +157,7 @@ export function StudySessionPage() {
     setSession,
     setAnsweredIds,
     setShown,
+    setRatings,
     t,
   ])
 
@@ -193,6 +200,7 @@ export function StudySessionPage() {
         setSwitching(true)
         await waitForMotion(120)
         setAnsweredIds((ids) => [...ids, current.id])
+        setRatings((given) => ({ ...given, [current.id]: rating }))
         setShown(false)
         setSwitching(false)
         if (online && runtimeVerified) {
@@ -227,6 +235,7 @@ export function StudySessionPage() {
       setAnsweredIds,
       setShown,
       setLastReview,
+      setRatings,
     ],
   )
 
@@ -248,6 +257,7 @@ export function StudySessionPage() {
             : snapshot,
         )
       setAnsweredIds((ids) => ids.filter((id) => id !== selected.card_id))
+      setRatings((given) => Object.fromEntries(Object.entries(given).filter(([id]) => id !== `${selected.card_id}`)))
       setShown(true)
       setLastReview(null)
       setUndoMessage(undoText('undone'))
@@ -265,7 +275,18 @@ export function StudySessionPage() {
       ratingLock.current = false
       if (mounted.current) setBusy(false)
     }
-  }, [deck, lastReview, focusAllowsDeck, readOnly, setAnsweredIds, setLastReview, setSession, setShown, undoText])
+  }, [
+    deck,
+    lastReview,
+    focusAllowsDeck,
+    readOnly,
+    setAnsweredIds,
+    setLastReview,
+    setRatings,
+    setSession,
+    setShown,
+    undoText,
+  ])
 
   async function restartSession() {
     if (ratingLock.current || !online || !focusAllowsDeck) return
@@ -295,6 +316,7 @@ export function StudySessionPage() {
       setAnsweredIds(snapshot.cards.filter((card) => pendingSet.has(card.id)).map((card) => card.id))
       setPending(pendingTotal)
       setShown(false)
+      setRatings(noRatings)
       setLastReview(null)
       setUndoMessage('')
     } catch {
@@ -365,6 +387,20 @@ export function StudySessionPage() {
       ? focusPath(focus.reference, { mode: 'source', version: current.source.version_id, page: current.source.page })
       : ownCardSourceUrl(current.source))
   const decksHref = `/study${focus.reference ? `?${focusQuery(focus.reference)}` : ''}`
+  const remaining = cards.filter((card) => !answeredIds.includes(card.id))
+  const currentState = current ? cardState(current.queue) : null
+  const stateLabels = { new: t('stateNew'), learning: t('stateLearning'), review: t('stateReview') }
+  const doneTitle = cards.length
+    ? t('sessionDoneTitle')
+    : planned > 0
+      ? t('noCardsAvailableText')
+      : t('deckNothingDueTitle')
+  const doneText =
+    !cards.length && planned > 0
+      ? t('learningCardsWaitingText')
+      : activeSession?.has_more
+        ? t('moreCardsAvailableText')
+        : t('nextReviewsScheduled')
 
   return (
     <main className="study-session" data-workspace-key={location.key}>
@@ -373,8 +409,30 @@ export function StudySessionPage() {
           <Link className="study-session-back" to={decksHref}>
             <ArrowLeft size={18} aria-hidden="true" /> {t('allDecksLink')}
           </Link>
-          <span className="study-session-brand">{t('sessionBrand')}</span>
+          <h1>{deckTitle(deck)}</h1>
+          <div className="study-session-tools">
+            {lastReview && (
+              <Button
+                variant="ghost"
+                size="sm"
+                disabled={busy || readOnly}
+                onClick={() => void undoLast()}
+                aria-label={undoText('undo')}
+                title={undoText('undoHint')}
+              >
+                <Undo2 size={16} aria-hidden="true" /> <span>{t('undoShort')}</span> <kbd>Z</kbd>
+              </Button>
+            )}
+          </div>
         </header>
+        {cards.length > 0 && (
+          <progress
+            className="study-session-progress"
+            value={completed}
+            max={cards.length}
+            aria-label={t('progressAria')}
+          />
+        )}
         <LearningFocusBar focus={focus} />
         {loading ? (
           <Loading />
@@ -390,7 +448,7 @@ export function StudySessionPage() {
           />
         ) : offlineMissing ? (
           <div className="study-session-done">
-            <h1>{t('offlineDeckMissingTitle')}</h1>
+            <h2>{t('offlineDeckMissingTitle')}</h2>
             <p className="muted-text">{t('offlineDeckMissingText')}</p>
             <Button asChild>
               <Link to="/system">{t('openConnection')}</Link>
@@ -398,7 +456,7 @@ export function StudySessionPage() {
           </div>
         ) : status?.mode !== 'integrated' ? (
           <div className="study-session-done">
-            <h1>{t('integratedNotEnabledTitle')}</h1>
+            <h2>{t('integratedNotEnabledTitle')}</h2>
             <Button asChild>
               <Link to="/study">{t('openFlashcardsLink')}</Link>
             </Button>
@@ -406,53 +464,40 @@ export function StudySessionPage() {
         ) : (
           <div className="study-session-main">
             {readOnly && (
-              <p role="status" className="muted-text">
+              <p role="status" className="study-session-note">
                 {t('standbySessionReadOnly')}
               </p>
             )}
-            <div className="study-session-heading">
-              <p className="study-session-eyebrow">{t('sessionEyebrow')}</p>
-              <h1>{deck.replace(/^Uni::/, '').replaceAll('::', ' › ')}</h1>
-              <p className="muted-text" aria-live="polite">
-                {cards.length
-                  ? t('sessionProgressText', { completed, total: cards.length, count: cards.length })
-                  : planned > 0
-                    ? t('noCardsAvailableText')
-                    : t('noCardsDueText')}
+            <div className="study-session-status">
+              <p aria-live="polite">
+                {cards.length > 0 && t('sessionProgressText', { completed, total: cards.length, count: cards.length })}
               </p>
-              {activeSession && (
-                <>
-                  <p className="muted-text">{t('countsSummary', activeSession.counts)}</p>
-                  <details className="muted-text">
-                    <summary>{t('sessionSnapshotText', { date: localDate(activeSession.generated_at) })}</summary>
-                    <p>{t('sessionScopeText')}</p>
-                  </details>
-                </>
-              )}
-              {cards.length > 0 && (
-                <progress
-                  className="study-session-progress"
-                  value={completed}
-                  max={cards.length}
-                  aria-label={t('progressAria')}
-                />
+              {current && (
+                <ul className="study-session-remaining" aria-label={t('remainingAria')}>
+                  {REMAINING_STATES.map((state) => (
+                    <li key={state} data-state={state} aria-current={currentState === state || undefined}>
+                      <strong>{remaining.filter((card) => cardState(card.queue) === state).length}</strong>
+                      <span>{stateLabels[state]}</span>
+                    </li>
+                  ))}
+                </ul>
               )}
             </div>
-            {lastReview && (
-              <Button
-                variant="ghost"
-                disabled={busy || readOnly}
-                onClick={() => void undoLast()}
-                aria-label={undoText('undo')}
-                title={undoText('undoHint')}
-              >
-                <Undo2 size={16} aria-hidden="true" /> {undoText('undo')} <kbd>Z</kbd>
-              </Button>
-            )}
             {current ? (
               <div key={current.id} className={`study-card-flow study-session-flow ${switching ? 'is-leaving' : ''}`}>
-                <article className="study-session-card" aria-label={t('flashcardAria')}>
-                  <div className={shown ? 'study-session-answer' : undefined}>
+                {/* Clicking turns the card; the button and the space bar are the keyboard way. */}
+                <article
+                  className="study-session-card"
+                  aria-label={t('flashcardAria')}
+                  data-shown={shown || undefined}
+                  onClick={(event) => {
+                    if (!shown && !(event.target as HTMLElement).closest('a, button, summary')) setShown(true)
+                  }}
+                >
+                  <div
+                    key={shown ? 'back' : 'front'}
+                    className={shown ? 'study-session-answer' : 'study-session-question'}
+                  >
                     <div className="study-session-card-label">{t(shown ? 'answerLabel' : 'questionLabel')}</div>
                     <div
                       className="study-session-card-content"
@@ -471,15 +516,21 @@ export function StudySessionPage() {
                   )}
                 </article>
                 {shown ? (
-                  <div className="study-session-actions" aria-label={t('rateAnswerAria')}>
-                    {ratingLabels.map((label, index) => (
+                  <div className="study-session-actions" role="group" aria-label={t('rateAnswerAria')}>
+                    {RATINGS.map(({ rating, label, tone, interval }) => (
                       <Button
-                        key={label}
-                        variant={index === 2 ? 'default' : 'outline'}
+                        key={rating}
+                        variant="outline"
+                        data-tone={tone}
                         disabled={busy || readOnly}
-                        onClick={() => void rate((index + 1) as Grade)}
+                        onClick={() => void rate(rating as Grade)}
                       >
-                        <kbd>{index + 1}</kbd> · {label}
+                        <span>
+                          <kbd>{rating}</kbd> · {t(label)}
+                        </span>
+                        {current.intervals && (
+                          <small>{formatInterval(current.intervals[interval], t, activeIntlLocale())}</small>
+                        )}
                       </Button>
                     ))}
                   </div>
@@ -490,29 +541,18 @@ export function StudySessionPage() {
                 )}
               </div>
             ) : (
-              <div className="study-session-done study-card-flow">
-                <h2>
-                  {cards.length
-                    ? t('sessionDoneTitle')
-                    : planned > 0
-                      ? t('noCardsAvailableText')
-                      : t('deckNothingDueTitle')}
-                </h2>
-                <p className="muted-text">
-                  {!cards.length && planned > 0
-                    ? t('learningCardsWaitingText')
-                    : activeSession?.has_more
-                      ? t('moreCardsAvailableText')
-                      : t('nextReviewsScheduled')}
-                </p>
-                <Button disabled={busy || !online || pending > 0} onClick={() => void restartSession()}>
-                  {t('startAnotherSession')}
-                </Button>
-                {pending > 0 && <p className="muted-text">{t('restartNeedsUpload')}</p>}
-                <Button asChild>
-                  <Link to={decksHref}>{t('backToDecksButton')}</Link>
-                </Button>
-              </div>
+              <SessionDone
+                deck={deck}
+                title={doneTitle}
+                text={doneText}
+                ratings={ratings}
+                online={online}
+                focused={focus.requested}
+                decksHref={decksHref}
+                canRestart={!busy && online && pending === 0}
+                restartHint={pending > 0 ? t('restartNeedsUpload') : null}
+                onRestart={() => void restartSession()}
+              />
             )}
             {errorMessage && (
               <p className="study-session-note" role="alert">
@@ -526,6 +566,13 @@ export function StudySessionPage() {
             )}
             {!online && <p className="study-session-note">{t('offlineNotice')}</p>}
             {pending > 0 && <p className="study-session-note">{t('pendingReviewsUpload', { count: pending })}</p>}
+            {activeSession && (
+              <details className="study-session-about">
+                <summary>{t('sessionSnapshotText', { date: localDate(activeSession.generated_at) })}</summary>
+                <p>{t('countsSummary', activeSession.counts)}</p>
+                <p>{t('sessionScopeText')}</p>
+              </details>
+            )}
           </div>
         )}
       </div>

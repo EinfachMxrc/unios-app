@@ -1,4 +1,5 @@
 /* SPDX-License-Identifier: AGPL-3.0-or-later */
+/* The study session; the deck screens are styled in study/decks.css. */
 
 @keyframes study-card-enter {
   from {
@@ -20,17 +21,21 @@
     transform: translateY(-6px);
   }
 }
+@keyframes study-card-turn {
+  from {
+    opacity: 0.25;
+    transform: perspective(900px) rotateX(-12deg);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
 .study-card-flow {
   animation: study-card-enter 140ms ease-out both;
 }
 .study-card-flow.is-leaving {
   animation: study-card-leave 120ms ease-in both;
-}
-@media (prefers-reduced-motion: reduce) {
-  .study-card-flow,
-  .study-card-flow.is-leaving {
-    animation: none;
-  }
 }
 
 .study-session {
@@ -39,59 +44,53 @@
   color: var(--foreground);
 }
 .study-session-shell {
-  width: min(100% - 32px, 780px);
+  width: min(100% - 32px, 760px);
   margin: 0 auto;
+  padding-bottom: 40px;
 }
 .study-session-header {
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, auto) minmax(0, 1fr);
   align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  min-height: 76px;
-  border-bottom: 1px solid var(--border);
+  gap: 12px;
+  min-height: 64px;
+}
+.study-session-header h1 {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 630;
+  text-align: center;
+  overflow-wrap: anywhere;
 }
 .study-session-back {
   display: inline-flex;
   align-items: center;
+  justify-self: start;
   gap: 8px;
-  font-size: 14px;
+  min-height: 44px;
   color: var(--muted-foreground);
+  font-size: 0.82rem;
 }
 .study-session-back:hover {
   color: var(--foreground);
 }
-.study-session-brand {
-  font-size: 13px;
-  color: var(--muted-foreground);
+.study-session-tools {
+  justify-self: end;
 }
-.study-session-main {
-  padding: clamp(28px, 7vh, 76px) 0 60px;
-}
-.study-session-heading {
-  margin-bottom: 28px;
-}
-.study-session-eyebrow {
-  margin-bottom: 10px;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0;
-  color: var(--muted-foreground);
-}
-.study-session-heading h1 {
-  font-size: clamp(25px, 4vw, 36px);
-  font-weight: 650;
-  line-height: 1.2;
-  overflow-wrap: anywhere;
-}
-.study-session-heading .muted-text {
-  margin-top: 9px;
-  font-size: 14px;
+.study-session-tools kbd,
+.study-session-actions kbd,
+.study-session-shortcut {
+  padding: 0 5px;
+  border: 1px solid color-mix(in srgb, currentColor 35%, transparent);
+  border-radius: 4px;
+  font-family: inherit;
+  font-size: 0.68rem;
+  line-height: 1.6;
 }
 .study-session-progress {
   display: block;
   width: 100%;
-  height: 5px;
-  margin-top: 22px;
+  height: 6px;
   overflow: hidden;
   border: 0;
   border-radius: 99px;
@@ -101,120 +100,286 @@
   background: var(--muted);
 }
 .study-session-progress::-webkit-progress-value {
-  background: var(--primary);
   border-radius: 99px;
+  background: var(--primary);
+  transition: width 220ms ease-out;
 }
 .study-session-progress::-moz-progress-bar {
-  background: var(--primary);
   border-radius: 99px;
+  background: var(--primary);
+}
+.study-session-main {
+  padding-top: clamp(14px, 3vh, 32px);
+}
+.study-session-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px 16px;
+  margin-bottom: 14px;
+  color: var(--app-muted);
+  font-size: 0.8rem;
+}
+.study-session-status p {
+  margin: 0;
+}
+.study-session-remaining {
+  display: flex;
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.study-session-remaining li {
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+  padding-bottom: 2px;
+  border-bottom: 2px solid transparent;
+}
+.study-session-remaining strong {
+  color: var(--state-colour);
+  font-variant-numeric: tabular-nums;
+}
+.study-session-remaining li[aria-current] {
+  border-bottom-color: var(--state-colour);
+  color: var(--app-text);
+}
+.study-session-remaining li[data-state='new'] {
+  --state-colour: var(--app-accent);
+}
+.study-session-remaining li[data-state='learning'] {
+  --state-colour: var(--caution);
+}
+.study-session-remaining li[data-state='review'] {
+  --state-colour: var(--positive);
 }
 .study-session-flow {
   display: grid;
-  gap: 20px;
+  gap: 18px;
 }
 .study-session-card {
-  min-height: min(42vh, 340px);
-  padding: clamp(24px, 5vw, 48px);
-  border: 1px solid var(--border);
-  border-radius: 22px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: min(46vh, 390px);
+  padding: clamp(22px, 5vw, 46px);
+  border: 1px solid var(--app-border-strong);
+  border-radius: 20px;
   background: var(--card);
-  box-shadow: 0 12px 40px -32px rgb(0 0 0 / 0.25);
+  box-shadow:
+    0 9px 0 -6px var(--card),
+    0 9px 0 -5px var(--app-border-strong),
+    0 22px 48px -36px rgb(0 0 0 / 0.35);
   overflow-wrap: anywhere;
 }
+.study-session-card:not([data-shown]) {
+  cursor: pointer;
+}
+.study-session-question,
+.study-session-answer {
+  display: grid;
+  align-content: center;
+  flex: 1;
+  gap: 16px;
+  text-align: center;
+}
+.study-session-answer {
+  animation: study-card-turn 200ms ease-out;
+}
 .study-session-card-label {
-  margin-bottom: 20px;
-  font-size: 12px;
-  font-weight: 650;
-  letter-spacing: 0.04em;
   color: var(--muted-foreground);
+  font-size: 0.74rem;
+  font-weight: 600;
 }
 .study-session-card-content {
-  font-size: clamp(19px, 2.7vw, 25px);
+  min-width: 0;
+  font-size: clamp(19px, 2.7vw, 26px);
   line-height: 1.55;
+}
+.study-session-card-content :is(ul, ol, pre, table) {
+  text-align: left;
+}
+.study-session-card-content pre {
+  overflow-x: auto;
 }
 .study-session-card-content img {
   max-width: 100%;
   height: auto;
+  margin-inline: auto;
+}
+.study-session-card-content hr {
+  margin: 22px 0;
+  border-color: var(--border);
 }
 .study-session-source {
   display: block;
   min-width: 0;
   max-width: 100%;
   margin-top: 18px;
-  white-space: normal;
-  overflow-wrap: anywhere;
-  font-size: 14px;
-  line-height: 1.55;
   color: var(--app-blue);
+  font-size: 0.8rem;
+  line-height: 1.55;
+  text-align: center;
   text-decoration: underline;
   text-underline-offset: 0.2em;
-}
-.study-session-card-content hr {
-  margin: 24px 0;
-  border-color: var(--border);
+  overflow-wrap: anywhere;
+  white-space: normal;
 }
 .study-session-actions {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 10px;
 }
-.study-session-actions button {
-  min-height: 52px;
+.study-session-actions button[data-tone] {
+  flex-direction: column;
+  gap: 2px;
+  height: auto;
+  min-height: 64px;
+  border-color: var(--app-border-strong);
+  border-bottom: 3px solid var(--tone);
 }
-.study-session-actions button[data-variant='default'] {
-  color: var(--primary-foreground);
+.study-session-actions button[data-tone]:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--tone) 10%, var(--card));
 }
-.study-session-actions kbd {
-  font-family: inherit;
-  font-size: 12px;
+.study-session-actions small {
+  color: var(--app-muted);
+  font-size: 0.74rem;
+  font-weight: 450;
+  font-variant-numeric: tabular-nums;
+}
+[data-tone='again'] {
+  --tone: var(--destructive);
+}
+[data-tone='hard'] {
+  --tone: var(--caution);
+}
+[data-tone='good'] {
+  --tone: var(--positive);
+}
+[data-tone='easy'] {
+  --tone: var(--app-accent);
 }
 .study-session-reveal {
-  min-height: 52px;
+  min-height: 64px;
   color: var(--primary-foreground);
 }
 .study-session-shortcut {
   margin-left: 8px;
-  font-size: 12px;
 }
 .study-session-done {
   display: grid;
   justify-items: center;
-  gap: 16px;
-  padding: 70px 20px;
+  gap: 14px;
+  padding: 48px 20px;
   text-align: center;
 }
-.study-session-done h1,
 .study-session-done h2 {
-  font-size: 24px;
+  margin: 0;
+  font-size: 1.5rem;
   font-weight: 650;
+  letter-spacing: -0.02em;
+}
+.study-session-done p {
+  margin: 0;
+}
+.study-done-icon {
+  display: grid;
+  width: 58px;
+  height: 58px;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--app-surface-alt);
+  color: var(--app-muted);
+}
+.study-done-icon[data-complete] {
+  background: var(--warm-soft);
+  color: var(--warm);
+}
+.study-done-total {
+  font-size: 1.05rem;
+  font-weight: 620;
+}
+.study-done-ratings {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(64px, 100px));
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.study-done-ratings li {
+  display: grid;
+  gap: 2px;
+  padding: 10px 8px;
+  border: 1px solid var(--app-border);
+  border-bottom: 3px solid var(--tone);
+  border-radius: var(--ui-radius-panel);
+}
+.study-done-ratings strong {
+  font-size: 1.4rem;
+  font-variant-numeric: tabular-nums;
+}
+.study-done-ratings span {
+  color: var(--app-muted);
+  font-size: 0.72rem;
+}
+.study-done-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 6px;
 }
 .study-session-note {
-  margin-top: 18px;
-  text-align: center;
-  font-size: 13px;
+  margin: 16px 0 0;
   color: var(--muted-foreground);
+  font-size: 0.8rem;
+  text-align: center;
 }
-.study-deck-link {
-  text-decoration: none;
+.study-session-about {
+  margin-top: 28px;
+  color: var(--muted-foreground);
+  font-size: 0.74rem;
+  text-align: center;
 }
-.study-deck-link:hover {
-  background: var(--muted);
+.study-session-about summary {
+  cursor: pointer;
 }
-.study-deck-link:is(:hover, :focus-visible) .row-subtitle {
-  color: var(--foreground);
+.study-session-about p {
+  margin: 8px 0 0;
 }
 .study-footer-link {
   text-decoration: underline;
   text-underline-offset: 0.2em;
 }
 @media (max-width: 600px) {
-  .study-session-brand {
+  .study-session-header {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+  .study-session-tools span,
+  .study-session-tools kbd,
+  .study-session-shortcut {
     display: none;
   }
   .study-session-actions {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .study-session-card {
-    min-height: 33vh;
+    min-height: 38vh;
+  }
+  .study-done-ratings {
+    grid-template-columns: repeat(2, minmax(0, 120px));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .study-card-flow,
+  .study-card-flow.is-leaving,
+  .study-session-answer {
+    animation: none;
+  }
+  .study-session-progress::-webkit-progress-value {
+    transition: none;
   }
 }
