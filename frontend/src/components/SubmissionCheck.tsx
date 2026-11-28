@@ -7,6 +7,8 @@ import { localDate, request, useApi } from '@/api'
 import { Button } from '@/components/ui/button'
 import { useApiMutation } from '@/hooks/useApiMutation'
 import { useWritableHost } from '@/hooks/host'
+import { progressDependents, progressPath } from '@/lib/progress'
+import { queryClient } from '@/offlineCache'
 import type { SubmissionAttempt as Attempt, SubmissionCheckView as Check } from '@/types'
 
 function statusLabels(t: TypedT<'submission'>): Record<Check['status'], string> {
@@ -56,10 +58,17 @@ export function SubmissionCheck({
   const check = fresh ?? data
   const attempt = freshAttempt ?? lastAttempt
 
+  // A confirmed hand-in presets the personal status, so every place that shows it reads again.
+  const refreshStatus = () => {
+    for (const path of [progressPath(assignmentId), ...progressDependents(assignmentId)])
+      void queryClient.invalidateQueries({ queryKey: ['api', path] })
+  }
+
   const refresh = useApiMutation(() => request<Check>(`/api/submissions/${assignmentId}/check`, { method: 'POST' }), {
     onSuccess: (result) => {
       setFresh(result)
       reload()
+      refreshStatus()
     },
   })
 
@@ -125,6 +134,7 @@ export function SubmissionCheck({
         setFreshAttempt(result)
         reloadAttempt()
         reload()
+        refreshStatus()
       },
     },
   )

@@ -81,6 +81,8 @@ import reviewUndo from './locales/de/reviewUndo'
 import ownTaskSupport from './locales/de/ownTaskSupport'
 import examImpact from './locales/de/examImpact'
 import tasks from './locales/de/tasks'
+import submissionStatus from './locales/de/submissionStatus'
+import deadlineList from './locales/de/deadlineList'
 
 export const deResources = {
   lectureCoverage,
@@ -92,6 +94,8 @@ export const deResources = {
   studyWorkspace,
   reviewUndo,
   ownTaskSupport,
+  submissionStatus,
+  deadlineList,
   examImpact,
   quality,
   releaseUpdates,

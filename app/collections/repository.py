@@ -5,6 +5,7 @@ from datetime import timedelta
 from sqlalchemy import func, select
 
 from app.db.models import (
+    AssignmentProgress,
     Course,
     Deadline,
     LearningTopic,
@@ -40,6 +41,9 @@ def commit(session):
 
 def courses(session):
     return session.scalars(select(Course)).all()
+
+def assignment_progress(session):
+    return {row.assignment_id: row for row in session.scalars(select(AssignmentProgress))}
 
 def metadata(session, kind):
     return session.scalars(select(ObjectMetadata).where(ObjectMetadata.object_type == kind)).all()

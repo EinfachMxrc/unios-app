@@ -11,7 +11,7 @@ import { PersonalTaskStatus } from './PersonalTaskStatus'
 import '@/i18n'
 
 vi.mock('@/hooks/host', () => ({ useWritableHost: () => true }))
-const path = '/api/metadata/assignment/7'
+const path = '/api/metadata/deadline/7'
 let metadata: TaskMetadata
 let writes: Record<string, unknown>[]
 beforeEach(() => {
@@ -20,7 +20,7 @@ beforeEach(() => {
   markHostVerified(1)
   setRuntimeVerified(true)
   metadata = {
-    object_type: 'assignment',
+    object_type: 'deadline',
     object_id: '7',
     revision: 0,
     tags: ['math'],
@@ -53,7 +53,7 @@ afterEach(() => {
 function show(removed = false) {
   return render(
     <QueryClientProvider client={queryClient}>
-      <PersonalTaskStatus kind="assignment" id={7} removed={removed} />
+      <PersonalTaskStatus id={7} removed={removed} />
     </QueryClientProvider>,
   )
 }

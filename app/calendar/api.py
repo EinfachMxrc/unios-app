@@ -5,12 +5,15 @@ from datetime import date, datetime
 from typing import Literal
 
 import httpx
-from fastapi import APIRouter, HTTPException, Response
+from fastapi import APIRouter, HTTPException, Query, Response
 from pydantic import AwareDatetime, BaseModel, Field
 
 from app.calendar.edit_service import CalendarEditError
 from app.calendar.service import TimetableService
 from app.integrations.storage import ConnectionError
+
+# A month view shows six whole weeks.
+MAX_RANGE_DAYS = 42
 
 
 class SubscriptionInput(BaseModel):
@@ -90,8 +93,8 @@ def timetable_router(service: TimetableService) -> APIRouter:
         return service.status()
 
     @router.get("/events", response_model=list[TimetableEvent])
-    def events(day: date):
-        return service.events(day)
+    def events(day: date, days: int = Query(7, ge=1, le=MAX_RANGE_DAYS)):
+        return service.events(day, days)
 
     def edit(call):
         try:

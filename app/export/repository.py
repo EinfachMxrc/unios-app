@@ -13,6 +13,7 @@ from app.db.models import Base
 
 TABLES = {
     "courses": "courses", "semesters": "semesters", "assignments": "assignments",
+    "assignment_progress": "assignment_progress",
     "exams": "exams", "deadlines": "deadlines", "notes": "notes",
     "note_versions": "note_versions", "materials": "resources", "material_versions": "resource_versions",
     "annotations": "material_annotations", "relationships": "links", "topics": "learning_topics",

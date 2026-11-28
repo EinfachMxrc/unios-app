@@ -31,6 +31,7 @@ from app.db.models import (
     SyncRun,
     utc_now,
 )
+from app.deadlines.service import DeadlineOverviewService
 from app.extract.offline import offline_search_index
 from app.extract.search import (
     search_annotations,
@@ -170,7 +171,7 @@ class NoteUpdateInput(BaseModel):
 
 
 def make_api_router(settings: Settings, factory, sync_engine, connectors,
-                    coordinator: HostCoordinator) -> APIRouter:
+                    coordinator: HostCoordinator, deadline_overview: DeadlineOverviewService) -> APIRouter:
     router = APIRouter(prefix="/api")
     def moodle_configured() -> bool:
         return bool(settings.moodle_enabled and settings.moodle_base_url and settings.moodle_token
@@ -233,6 +234,7 @@ def make_api_router(settings: Settings, factory, sync_engine, connectors,
                 (Change.resource_id.is_(None) | (Resource.group_category != "other_group"))
             ).order_by(Change.created_at.desc()).limit(20)).all()
             deadlines = session.scalars(select(Deadline).where(Deadline.removed_upstream.is_(False),
+                Deadline.id.not_in(deadline_overview.finished_deadline_ids()),
                 Deadline.due_at >= utc_now, Deadline.due_at <= utc_now + timedelta(days=14)).order_by(Deadline.due_at).limit(10)).all()
             latest = session.scalar(select(SyncRun).order_by(SyncRun.id.desc()).limit(1))
             warnings = session.scalars(select(ConnectorHealth).where(ConnectorHealth.status != "ok")).all()

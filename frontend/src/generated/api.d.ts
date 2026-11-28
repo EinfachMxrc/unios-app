@@ -1540,6 +1540,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/assignments/{assignment_id}/progress": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read Progress */
+        get: operations["read_progress_api_assignments__assignment_id__progress_get"];
+        /** Change Progress */
+        put: operations["change_progress_api_assignments__assignment_id__progress_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/backup": {
         parameters: {
             query?: never;
@@ -2095,6 +2113,23 @@ export interface paths {
         };
         /** Deadlines */
         get: operations["deadlines_api_deadlines_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/deadlines/overview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Overview */
+        get: operations["overview_api_deadlines_overview_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -8640,6 +8675,54 @@ export interface components {
         } & {
             [key: string]: unknown;
         };
+        /** DeadlineGroup */
+        DeadlineGroup: {
+            /**
+             * Id
+             * @enum {string}
+             */
+            id: "overdue" | "today" | "this_week" | "next_week" | "later" | "no_date" | "done";
+            /** Items */
+            items: components["schemas"]["DeadlineItem"][];
+            /** Total */
+            total: number;
+        };
+        /** DeadlineItem */
+        DeadlineItem: {
+            /** Assignment Id */
+            assignment_id: number | null;
+            /** Course Id */
+            course_id: number | null;
+            /** Course Name */
+            course_name: string | null;
+            /** Deadline Id */
+            deadline_id: number | null;
+            /** Due At */
+            due_at: string | null;
+            /** Key */
+            key: string;
+            /**
+             * Needs Confirmation
+             * @default false
+             */
+            needs_confirmation: boolean;
+            /** Origin */
+            origin: ("own" | "moodle" | "default") | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "not_started" | "in_progress" | "submitted" | "graded" | "done";
+            /** Title */
+            title: string;
+            /** Url */
+            url: string | null;
+        };
+        /** DeadlineOverview */
+        DeadlineOverview: {
+            /** Groups */
+            groups: components["schemas"]["DeadlineGroup"][];
+        };
         /** DeadlineView */
         DeadlineView: {
             /** Assignment Id */
@@ -11055,6 +11138,8 @@ export interface components {
             source: string;
             /** Title */
             title: string;
+            /** Url */
+            url: string | null;
         };
         /** PhaseImpact */
         PhaseImpact: {
@@ -11312,6 +11397,39 @@ export interface components {
             name: string;
             /** Url */
             url: string;
+        };
+        /** ProgressChange */
+        ProgressChange: {
+            /** Expected Revision */
+            expected_revision: number;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "not_started" | "in_progress" | "submitted" | "graded";
+        };
+        /** ProgressView */
+        ProgressView: {
+            /** Assignment Id */
+            assignment_id: number;
+            /** Moodle Checked At */
+            moodle_checked_at: string | null;
+            /** Moodle Status */
+            moodle_status: string | null;
+            /**
+             * Origin
+             * @enum {string}
+             */
+            origin: "own" | "moodle" | "default";
+            /** Revision */
+            revision: number;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "not_started" | "in_progress" | "submitted" | "graded";
+            /** Updated At */
+            updated_at: string | null;
         };
         /** ProjectAssignmentView */
         ProjectAssignmentView: {
@@ -16135,6 +16253,72 @@ export interface operations {
             };
         };
     };
+    read_progress_api_assignments__assignment_id__progress_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                assignment_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProgressView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    change_progress_api_assignments__assignment_id__progress_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                assignment_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProgressChange"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProgressView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     get_backup_api_backup_get: {
         parameters: {
             query?: never;
@@ -17204,6 +17388,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["DeadlinesView"];
+                };
+            };
+        };
+    };
+    overview_api_deadlines_overview_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeadlineOverview"];
                 };
             };
         };
@@ -24190,6 +24394,7 @@ export interface operations {
         parameters: {
             query: {
                 day: string;
+                days?: number;
             };
             header?: never;
             path?: never;

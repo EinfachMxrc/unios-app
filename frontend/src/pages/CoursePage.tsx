@@ -38,7 +38,7 @@ import { SubmissionCheck } from '@/components/SubmissionCheck'
 import { AssignmentDeadline } from '@/components/AssignmentDeadline'
 import { AssessmentQuestion } from '@/components/AssessmentQuestion'
 import { TaskPeekDrawer } from '@/components/TaskPeekDrawer'
-import { PersonalTaskStatus } from '@/components/PersonalTaskStatus'
+import { SubmissionStatus } from '@/components/status/SubmissionStatus'
 import { LinkedItems } from '@/components/LinkedItems'
 import { EntityProperties } from '@/components/EntityProperties'
 import { EntityActivity } from '@/components/EntityActivity'
@@ -208,9 +208,8 @@ export function CoursePage() {
           detail={
             <div className="course-assignment-detail">
               <h2>{activeAssignment.title}</h2>
-              <PersonalTaskStatus
-                kind="assignment"
-                id={activeAssignment.id}
+              <SubmissionStatus
+                assignmentId={activeAssignment.id}
                 courseId={data.course.id}
                 removed={activeAssignment.removed_upstream}
               />
