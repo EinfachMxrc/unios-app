@@ -46,41 +46,8 @@
   flex-wrap: wrap;
   gap: 10px;
 }
-.jot-row {
-  padding: 16px 0;
-  border-bottom: 1px solid var(--app-border);
-  scroll-margin-top: 90px;
-}
-.jot-row:last-child {
-  border-bottom: 0;
-}
-.jot-row:target {
-  border-radius: var(--ui-radius-panel);
-  background: var(--app-blue-soft);
-  padding-inline: 12px;
-}
-.jot-row-heading {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-.jot-body {
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-  margin: 8px 0;
-}
-.jot-assignment {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 12px;
-}
 @media (max-width: 600px) {
   .jot-capture-fields {
-    flex-direction: column;
-  }
-  .jot-assignment {
     flex-direction: column;
   }
 }
@@ -522,11 +489,6 @@
   margin-bottom: 10px;
   font-size: 0.9rem;
   font-weight: 700;
-}
-@media (max-width: 760px) {
-  .notes-layout {
-    grid-template-columns: 1fr;
-  }
 }
 @media (max-width: 390px) {
   .handoff-dialog {
@@ -978,11 +940,6 @@
 .setup-card {
   border-radius: var(--ui-radius-panel);
 }
-@media (max-width: 620px) {
-  .notes-layout {
-    grid-template-columns: 1fr;
-  }
-}
 
 /* overhaul.css */
 
@@ -1082,10 +1039,6 @@
   }
 }
 @media (max-width: 650px) {
-  .notes-layout {
-    grid-template-columns: 1fr;
-    min-height: 0;
-  }
   .note-document {
     margin-top: 16px;
   }
@@ -1210,67 +1163,8 @@
   padding: 14px 0;
 }
 
-/* A chosen document owns the workspace; its library stays within reach. */
-/* Notes: index as quiet rows beside the page, no boxed cards. */
-.notes-layout {
-  display: grid;
-  grid-template-columns: minmax(200px, 248px) minmax(0, 1fr);
-  align-items: start;
-  gap: 24px;
-  min-height: 0;
-}
-.notes-layout > * {
-  min-width: 0;
-}
-.note-index {
-  position: sticky;
-  top: calc(var(--topbar-height, 56px) + 16px);
-  min-width: 0;
-  padding-right: 16px;
-  border-right: 1px solid var(--app-border);
-}
-.note-index-heading {
-  display: flex;
-  gap: 8px;
-  align-items: baseline;
-  margin-bottom: 10px;
-}
-.note-index-heading strong {
-  font-size: 0.84rem;
-  font-weight: 640;
-}
-.note-index-heading span {
-  color: var(--app-muted);
-  font-size: 0.73rem;
-  font-variant-numeric: tabular-nums;
-}
-.note-index > .course-material-search {
-  width: 100%;
-  min-height: 34px;
-  margin-bottom: 10px;
-  padding: 6px 10px;
-  font-size: 0.82rem;
-}
-/* An empty list is one quiet line; the canvas beside it carries the call to action. */
-/* Actions sit together at the end; switching notes only matters when the index is hidden. */
-@media (max-width: 959px) {
-  .notes-layout {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .note-index {
-    position: static;
-    border-right: 0;
-    padding-right: 0;
-  }
-  .notes-layout.has-document:not(.index-open) > .note-index {
-    display: none;
-  }
-  .notes-layout.index-open > :not(.note-index) {
-    display: none;
-  }
-  /* Under the list the welcome card only repeats "Neue Notiz" from the header. */
-}
 .note-canvas {
+  container: note-page / inline-size;
   min-height: 540px;
   border: 1px solid var(--app-border);
   border-radius: var(--ui-radius-control);
@@ -1560,6 +1454,15 @@
   color: var(--app-muted);
   font-size: 0.76rem;
 }
+/* One property line below the title, not a second form field. */
+.note-form .note-course-picker {
+  display: flex;
+}
+.note-course-picker select {
+  width: auto;
+  min-width: 0;
+  max-width: 100%;
+}
 .note-save-status {
   min-height: 1.25rem;
   font-size: 0.75rem;
@@ -1632,30 +1535,85 @@
   grid-template-columns: minmax(0, 1fr);
   min-height: 490px;
 }
+/* A wide page keeps its facts beside the text; narrow ones (reader, phone) put them below. */
+@container note-page (min-width: 900px) {
+  .note-content-grid {
+    grid-template-columns: minmax(0, 1fr) 288px;
+  }
+  .note-side-panel {
+    border-top: 0;
+    border-left: 1px solid var(--app-border);
+    border-bottom-right-radius: var(--ui-radius-overlay);
+  }
+}
+.note-back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+/* Narrow pages: identity on one line, the actions together below it. */
+@container note-page (max-width: 560px) {
+  .note-identity {
+    flex-basis: 100%;
+  }
+  .note-canvas-toolbar {
+    justify-content: flex-start;
+  }
+  .note-trash-label {
+    display: none;
+  }
+  .note-content-grid {
+    min-height: 0;
+  }
+}
+.note-identity {
+  display: flex;
+  flex: 1 1 12rem;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.note-facts {
+  display: grid;
+  gap: 10px;
+  margin: 8px 0 14px;
+}
+.note-facts > div {
+  display: grid;
+  grid-template-columns: 76px minmax(0, 1fr);
+  gap: 8px;
+  font-size: 0.76rem;
+}
+.note-facts dt {
+  color: var(--app-muted);
+}
+.note-facts dd {
+  min-width: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.note-facts a {
+  color: var(--app-accent);
+}
 .note-main {
   min-width: 0;
 }
 .note-side-panel {
   min-width: 0;
-  padding: 8px 13px 24px;
+  padding: 10px 16px 24px;
   border-top: 1px solid var(--app-border);
   background: var(--app-surface-alt);
+}
+.note-side-panel .note-history-details {
+  width: 100%;
+  margin: 12px 0 0;
 }
 .note-context-details > summary {
   cursor: pointer;
   color: var(--app-muted);
   font-size: 0.85rem;
   padding: 8px 0;
-}
-.note-side-panel .entity-properties {
-  margin-top: 0;
-}
-.note-side-panel .entity-properties-body {
-  padding: 7px 11px 11px;
-}
-.note-side-panel .entity-properties dl > div {
-  grid-template-columns: minmax(65px, 35%) minmax(0, 1fr);
-  gap: 6px;
 }
 .note-side-panel .metadata-editor-fields {
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -2295,8 +2253,4 @@
 
 .search-form {
   align-items: end;
-}
-.note-index .course-material-search {
-  width: 100%;
-  margin-bottom: 12px;
 }

@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { ActionFeedback } from '@/components/ActionFeedback'
-import { FormField } from '@/components/FormField'
 import { SaveIndicator } from '@/components/SaveIndicator'
 import { Failure } from '@/components/State'
 import { NoteEditor } from '@/editor/NoteEditor'
@@ -9,6 +8,7 @@ import { docText, parseBody } from '@/editor/doc'
 import { markdownToBody } from '@/editor/markdownImport'
 import { withDraftBody } from '@/lib/noteBody'
 import { NoteTemplates } from './NoteTemplates'
+import { enterText } from './titleKeys'
 import { rememberPageParentIntent } from '@/lib/notePages'
 import { Button } from '@/components/ui/button'
 import { useWritableHost } from '@/hooks/host'
@@ -45,6 +45,7 @@ export function NewNote({
   initialBody,
   parentId,
   onCreated,
+  focusTitle = false,
 }: {
   data: NotesResponse
   courseId: number | null
@@ -53,14 +54,22 @@ export function NewNote({
   initialBody?: string
   parentId?: string
   onCreated: (id: string) => void
+  /** A page opened to write starts in its title; beside a document the reader keeps the focus. */
+  focusTitle?: boolean
 }) {
   const [selectedCourse, setSelectedCourse] = useState(courseId ?? data.courses[0]?.id ?? 0)
+  // Changing the course rebuilds the form; the focus then stays on the course field.
+  const [courseChanged, setCourseChanged] = useState(false)
   return (
     <NewNoteForm
       key={`${selectedCourse}:${resourceId ?? 'none'}`}
       data={data}
       selectedCourse={selectedCourse}
-      onCourseChange={setSelectedCourse}
+      onCourseChange={(course) => {
+        setCourseChanged(true)
+        setSelectedCourse(course)
+      }}
+      focusTitle={focusTitle && !courseChanged}
       resourceId={resourceId}
       suggestedTitle={suggestedTitle}
       initialBody={initialBody}
@@ -79,6 +88,7 @@ function NewNoteForm({
   initialBody,
   parentId,
   onCreated,
+  focusTitle,
 }: {
   data: NotesResponse
   selectedCourse: number
@@ -88,7 +98,17 @@ function NewNoteForm({
   initialBody?: string
   parentId?: string
   onCreated: (id: string) => void
+  focusTitle: boolean
 }) {
+  const titleField = useRef<HTMLInputElement>(null)
+  useEffect(() => {
+    if (!focusTitle) return
+    titleField.current?.focus()
+    // A suggested title is replaced by simply typing.
+    titleField.current?.select()
+    // Only on opening: later renders must not pull the cursor out of the text.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
   const { t } = useT('notes')
   const { t: material } = useT('material')
   const { t: editorText } = useT('editor')
@@ -222,9 +242,36 @@ function NewNoteForm({
     <article className="note-canvas note-new-canvas">
       <div className="note-canvas-toolbar">
         <span>{t('newNoteLabel')}</span>
+        <Button
+          size="sm"
+          aria-busy={busy}
+          disabled={
+            !canWrite ||
+            !selectedCourse ||
+            !title.trim() ||
+            busy ||
+            title.length > 200 ||
+            textLength(body) > NOTE_BODY_LIMIT
+          }
+          onClick={() => void create()}
+        >
+          {busy && <LoaderCircle className="action-feedback-spinner" aria-hidden="true" />}
+          {busy ? t('saving') : saved ? material('readerContinueNote') : t('createNoteButton')}
+        </Button>
       </div>
       <fieldset className="note-form-fieldset" aria-label={t('newNoteAria')} disabled={busy}>
         <div className="note-form note-canvas-content">
+          <input
+            ref={titleField}
+            className="note-title-input"
+            aria-label={t('noteTitleAria')}
+            required
+            maxLength={200}
+            placeholder={t('noTitlePlaceholder')}
+            value={title}
+            onChange={(event) => changeNewDraft(event.target.value, body)}
+            onKeyDown={enterText}
+          />
           <label className="note-course-picker">
             {t('courseLabel')}
             <select
@@ -240,19 +287,6 @@ function NewNoteForm({
               ))}
             </select>
           </label>
-          <FormField label={t('noteTitleAria')} required>
-            {(control) => (
-              <input
-                {...control}
-                className="note-title-input"
-                aria-label={t('noteTitleAria')}
-                maxLength={200}
-                placeholder={t('noTitlePlaceholder')}
-                value={title}
-                onChange={(event) => changeNewDraft(event.target.value, body)}
-              />
-            )}
-          </FormField>
           {isUntouchedTemplate(body, t('lectureTemplate')) && !saved && (
             <Button
               type="button"
@@ -302,21 +336,6 @@ function NewNoteForm({
               </Button>
             </>
           )}
-          <Button
-            aria-busy={busy}
-            disabled={
-              !canWrite ||
-              !selectedCourse ||
-              !title.trim() ||
-              busy ||
-              title.length > 200 ||
-              textLength(body) > NOTE_BODY_LIMIT
-            }
-            onClick={() => void create()}
-          >
-            {busy && <LoaderCircle className="action-feedback-spinner" aria-hidden="true" />}
-            {busy ? t('saving') : saved ? material('readerContinueNote') : t('createNoteButton')}
-          </Button>
           {busy && <ActionFeedback tone="pending" message={t('creatingNoteMessage')} />}
         </div>
       </fieldset>

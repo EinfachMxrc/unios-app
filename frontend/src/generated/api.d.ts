@@ -10837,11 +10837,8 @@ export interface components {
             current_revision: number;
             /** Id */
             id: string;
-            /**
-             * Preview
-             * @default
-             */
-            preview: string;
+            /** Preview */
+            preview?: string | null;
             /** Resource Id */
             resource_id: number | null;
             /** Title */

@@ -12839,9 +12839,15 @@
             "type": "string"
           },
           "preview": {
-            "default": "",
-            "title": "Preview",
-            "type": "string"
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Preview"
           },
           "resource_id": {
             "anyOf": [

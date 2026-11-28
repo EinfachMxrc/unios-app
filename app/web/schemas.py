@@ -393,7 +393,8 @@ class OfflineSearchIndexView(BaseModel):
 class NoteSummaryView(BaseModel):
     id: str
     code: str | None = None
-    preview: str = ""
+    # Only lists carry the start of the text.
+    preview: str | None = None
     course_id: int
     course_name: str
     resource_id: int | None

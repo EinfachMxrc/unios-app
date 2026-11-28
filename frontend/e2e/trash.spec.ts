@@ -18,7 +18,9 @@ test('a deleted note can be undone, found in the trash and erased for good', asy
   // Undo brings it straight back and opens it again.
   await undo.getByRole('button', { name: 'Rückgängig' }).click()
   await expect(page.getByRole('heading', { name: 'Papierkorb Probe' })).toBeVisible()
+  await page.getByRole('link', { name: 'Alle Notizen' }).click()
   await expect(page.locator('.note-list-item', { hasText: 'Papierkorb Probe' })).toHaveCount(1)
+  await page.getByRole('link', { name: 'Papierkorb Probe' }).first().click()
 
   // Deleted again, it waits in the trash until it is erased.
   await page.getByRole('button', { name: '„Papierkorb Probe“ in den Papierkorb legen' }).click()
