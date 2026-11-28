@@ -13,8 +13,12 @@ test('Moodle file submission needs file preview, statement and explicit confirma
   expect(courseId).toBeDefined()
   await page.goto(`/courses/${courseId}`)
   await page
+    .getByRole('navigation', { name: 'Kursansichten' })
+    .getByRole('link', { name: /Aufgaben/ })
+    .click()
+  await page
+    .locator('#course-tasks')
     .getByRole('button', { name: /Schleifen üben/ })
-    .first()
     .click()
   await page.getByRole('button', { name: 'Dateiabgabe vorbereiten' }).first().click()
   await page

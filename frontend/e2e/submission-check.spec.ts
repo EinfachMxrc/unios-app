@@ -9,8 +9,12 @@ test('draft warning and submitted file archive appear after a manual Moodle chec
   expect(courseId).toBeDefined()
   await page.goto(`/courses/${courseId}`)
   await page
+    .getByRole('navigation', { name: 'Kursansichten' })
+    .getByRole('link', { name: /Aufgaben/ })
+    .click()
+  await page
+    .locator('#course-tasks')
     .getByRole('button', { name: /Schleifen üben/ })
-    .first()
     .click()
   const check = page.getByRole('button', { name: 'Abgabestatus prüfen' }).first()
   await check.click()

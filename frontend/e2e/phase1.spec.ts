@@ -484,14 +484,18 @@ test.describe.serial('Phase 1 dashboard with isolated fake Moodle', () => {
       .getByRole('link', { name: /Programmieren 1/ })
       .first()
       .click()
+    const tabs = page.getByRole('navigation', { name: 'Kursansichten' })
+    await tabs.getByRole('link', { name: /Aufgaben/ }).click()
     await page
+      .locator('#course-tasks')
       .getByRole('button', { name: /Schleifen üben/ })
-      .first()
       .click()
     await expect(page.locator('.course-source-link')).toHaveAttribute(
       'href',
       'https://moodle.example.invalid/mod/assign/view.php?id=701',
     )
+    await page.getByRole('button', { name: 'Schnellansicht schließen' }).click()
+    await tabs.getByRole('link', { name: /Ankündigungen/ }).click()
     await expect(page.getByText('Willkommen')).toBeVisible()
     await expect(page.getByRole('link', { name: 'Willkommen' })).toHaveCount(0)
     const detail = await page.request.get(`/api/courses/${new URL(page.url()).pathname.split('/').pop()}`)
