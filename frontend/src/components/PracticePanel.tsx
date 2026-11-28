@@ -30,11 +30,12 @@ const errorKindKey: Record<string, Keys<'learning'>> = {
   other: 'errorKindOther',
 }
 
+const PAGE_SIZE = 10
+
 export function PracticePanel({
   courseId,
   workspaceKey = 'overview',
-  previewLimit,
-}: { courseId?: number; workspaceKey?: string; previewLimit?: number } = {}) {
+}: { courseId?: number; workspaceKey?: string } = {}) {
   const { t } = useT('learning')
   const scope = courseId ? `?course_id=${courseId}` : ''
   const {
@@ -57,10 +58,7 @@ export function PracticePanel({
         value.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()),
       ),
   )
-  const limit = previewLimit ?? 10
-  const startOffset = previewLimit
-    ? 0
-    : Math.min(offset, Math.max(0, Math.floor((filtered.length - 1) / limit) * limit))
+  const startOffset = Math.min(offset, Math.max(0, Math.floor((filtered.length - 1) / PAGE_SIZE) * PAGE_SIZE))
   const [activeId, setActiveId] = useWorkspaceState<number | null>(`${key}:active`, null, {
     persist: false,
     valid: (value): value is number | null =>
@@ -88,7 +86,7 @@ export function PracticePanel({
   const [message, setMessage] = useState('')
   const answerField = useRef<HTMLTextAreaElement>(null)
   const active = data?.find((item) => item.id === activeId)
-  const pageItems = filtered.slice(startOffset, startOffset + limit)
+  const pageItems = filtered.slice(startOffset, startOffset + PAGE_SIZE)
   const visible = active && !pageItems.some((item) => item.id === active.id) ? [active, ...pageItems] : pageItems
 
   function start(item: PracticeItem) {
@@ -149,20 +147,18 @@ export function PracticePanel({
     <div className="practice-panel mb-5">
       <Panel title={t('practiceTitle')} action={<BookOpenCheck size={20} />}>
         <p className="muted-text mb-4">{t('practiceIntro')}</p>
-        {!previewLimit && (
-          <input
-            type="search"
-            className="course-material-search"
-            value={query}
-            maxLength={200}
-            aria-label={t('practiceSearch')}
-            placeholder={t('practiceSearch')}
-            onChange={(event) => {
-              setOffset(0)
-              setQuery(event.target.value)
-            }}
-          />
-        )}
+        <input
+          type="search"
+          className="course-material-search"
+          value={query}
+          maxLength={200}
+          aria-label={t('practiceSearch')}
+          placeholder={t('practiceSearch')}
+          onChange={(event) => {
+            setOffset(0)
+            setQuery(event.target.value)
+          }}
+        />
         {feedback && (
           <p className="mb-4 text-sm" role={save.error ? 'alert' : 'status'}>
             {feedback}
@@ -320,24 +316,15 @@ export function PracticePanel({
             ))}
           </div>
         )}
-        {!previewLimit && (
-          <ListPagination
-            page={{
-              offset: startOffset,
-              limit,
-              total: filtered.length,
-              has_more: startOffset + limit < filtered.length,
-            }}
-            onPage={setOffset}
-          />
-        )}
-        {previewLimit && (data?.length ?? 0) > previewLimit && (
-          <Button asChild variant="outline" size="sm" className="mt-3">
-            <Link to={`/learning?practice=all${courseId ? `&course_id=${courseId}` : ''}#learning-practice`}>
-              {t('practiceAll')}
-            </Link>
-          </Button>
-        )}
+        <ListPagination
+          page={{
+            offset: startOffset,
+            limit: PAGE_SIZE,
+            total: filtered.length,
+            has_more: startOffset + PAGE_SIZE < filtered.length,
+          }}
+          onPage={setOffset}
+        />
       </Panel>
       {history && history.length > 0 && (
         <div className="mt-5">

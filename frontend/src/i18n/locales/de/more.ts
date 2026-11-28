@@ -2,7 +2,7 @@
 
 export default {
   notifications: 'Benachrichtigungen',
-  practice: 'Üben',
+  practice: 'Übungen',
   coding: 'Programmieren',
   jobs: 'Hintergrundaufgaben',
   marketplace: 'Erweiterungsmarkt',

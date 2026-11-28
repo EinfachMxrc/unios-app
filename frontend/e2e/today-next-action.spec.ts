@@ -82,8 +82,10 @@ test('Today opens real integrated daily cards with a matching explanation', asyn
   await expect(cue).toContainText('Ankis Tagesplanung mit neuen Karten und Lernschritten')
   await page.getByRole('link', { name: 'Karten lernen', exact: true }).click()
   await expect(page).toHaveURL('/study')
-  await expect(page.getByRole('heading', { name: 'Deine Kartenstapel', exact: true })).toBeVisible()
-  await expect(page.locator('.study-deck-link').filter({ hasText: seed.deck_name.replace(/^Uni::/, '') })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Bereit zum Lernen', exact: true })).toBeVisible()
+  await expect(
+    page.locator(`.study-deck-link[href="/study/session/${encodeURIComponent(seed.deck_name)}"]`),
+  ).toBeVisible()
 })
 
 test('Today opens the selected assignment in its course and keeps the recommendation readable', async ({ page }) => {
@@ -160,7 +162,7 @@ test('open exercises lead directly to available course practice and unknown topi
   await expect(cue).toContainText('Übungen ohne gespeicherten Versuch')
   await expect(cue).not.toContainText('Thema mit dem größten Lernbedarf')
   await page.getByRole('link', { name: 'Übung auswählen', exact: true }).click()
-  await expect(page).toHaveURL('/learning?practice=all#learning-practice')
+  await expect(page).toHaveURL('/assessment#learning-practice')
   await expect(page.locator(`#practice-${seed.exercise_id}`)).toBeVisible()
 })
 

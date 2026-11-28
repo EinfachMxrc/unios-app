@@ -12,7 +12,7 @@ export type NextLearningAction =
   | { kind: 'resume'; title: string; to: string }
   | { kind: 'cards'; count: number; to: '/study' }
   | { kind: 'deadline'; deadline: Deadline; courseName: string | null; target: PeekTarget; to?: string }
-  | { kind: 'practice'; count: number; to: '/learning?practice=all#learning-practice' }
+  | { kind: 'practice'; count: number; to: '/assessment#learning-practice' }
   | { kind: 'choose'; to: '/learning' }
 
 type Input = {
@@ -55,7 +55,7 @@ export function nextLearningAction(input: Input, now = Date.now()): NextLearning
     }
   }
   if (positiveId(input.weekly?.open_exercises)) {
-    return { kind: 'practice', count: input.weekly.open_exercises, to: '/learning?practice=all#learning-practice' }
+    return { kind: 'practice', count: input.weekly.open_exercises, to: '/assessment#learning-practice' }
   }
   return { kind: 'choose', to: '/learning' }
 }
