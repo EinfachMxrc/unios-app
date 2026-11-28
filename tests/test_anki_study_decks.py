@@ -7,9 +7,9 @@ from uuid import uuid4
 
 from fastapi.testclient import TestClient
 
-from app.anki.collection import open_collection, write_study_mode
+from app.anki.collection import ensure_notetype, open_collection, write_study_mode
 from app.anki.study_faces import plain_face
-from app.db.models import Course, Exam
+from app.db.models import AnkiCard, AnkiCardQueue, Course, Exam, LearningTopic
 from app.main import create_app
 
 
@@ -75,6 +75,29 @@ def test_summaries_name_the_course_and_its_next_exam(settings, factory, coordina
     assert parent["counts"] == {"new": 2, "learning": 0, "review": 0}
     assert foreign["course"] is None and foreign["exam"] is None
     assert foreign["next_due"] is None and foreign["reviewed_today"] == 0
+
+
+def test_bound_cards_name_their_course_outside_the_uni_folder(settings, factory, coordinator):
+    course_id = _course(factory)
+    with factory() as session:
+        topic = LearningTopic(course_id=course_id, slug="grenzwerte", name="Grenzwerte")
+        session.add(topic)
+        session.flush()
+        queue = AnkiCardQueue(status="pushed", payload="{}", topic_id=topic.id, origin="ai")
+        session.add(queue)
+        session.flush()
+        queue_id = queue.id
+        with open_collection(settings) as col:
+            _add(col, "Verschoben", 1)
+            model = ensure_notetype(col, "basic")
+            note = col.new_note(model)
+            note["Front"], note["Back"], note["UniOSId"] = "Frage", "Antwort", f"unios-{queue_id}"
+            col.add_note(note, col.decks.id("Zugeordnet"))
+            session.add(AnkiCard(queue_id=queue_id, note_id=str(note.id)))
+        session.commit()
+    with _client(settings, coordinator) as client:
+        assert _summary(client, "Zugeordnet")["course"] == {"id": course_id, "name": "Mathematik"}
+        assert _summary(client, "Verschoben")["course"] is None
 
 
 def test_summaries_report_todays_answers_and_the_next_return(settings, factory, coordinator):
@@ -157,7 +180,7 @@ def test_writing_rejects_unknown_decks_bad_names_and_empty_faces(settings, facto
     with _client(settings, coordinator) as client:
         payload = {"mutation_id": str(uuid4()), "front": "Frage", "back": "Antwort"}
         assert client.post("/api/anki/study/decks/987654321/cards", json=payload).status_code == 404
-        for name in ("   ", "Uni::", 'A"B', "x" * 201):
+        for name in ("   ", "Uni::", 'A"B', "x" * 701):
             assert client.post("/api/anki/study/decks", json={"name": name}).status_code == 422, name
         deck = client.post("/api/anki/study/decks", json={"name": "Frei"}).json()
         blank = {**payload, "back": "   "}

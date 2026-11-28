@@ -2,8 +2,11 @@
 
 """Which course and exam a deck prepares for, and idempotent card writing."""
 
+from collections import defaultdict
 from collections.abc import Callable
 from datetime import UTC, datetime
+
+from anki.errors import AnkiException
 
 from app.anki.collection import study_mode
 from app.anki.deck_repository import CourseRow, DeckRepository, ExamRow
@@ -26,6 +29,11 @@ from app.timeutil import as_utc
 _ROOT = "uni"
 
 
+def _segment(name: str) -> str:
+    """A course name as one deck path segment: no separators, quotes or outer spaces."""
+    return name.replace("::", " ").replace('"', "").strip().casefold()
+
+
 def _within(name: str, parent: str) -> bool:
     return name == parent or name.startswith(f"{parent}::")
 
@@ -46,8 +54,8 @@ class DeckService:
         parts = deck.split("::")
         if len(parts) < 2 or parts[0].casefold() != _ROOT:
             return None
-        wanted = parts[1].casefold()
-        matches = [course for course in courses if wanted in {name.casefold() for name in course.names}]
+        wanted = _segment(parts[1])
+        matches = [course for course in courses if wanted in {_segment(name) for name in course.names}]
         active = [course for course in matches if course.active]
         matches = active or matches
         return matches[0] if matches else None
@@ -58,10 +66,13 @@ class DeckService:
         if native is None:
             return {}
         card_courses, _ = attribute_cards(self._focus.card_bindings(), native)
+        deck_owners: defaultdict[int, set[int | None]] = defaultdict(set)
+        for card in native.cards:
+            deck_owners[card.deck_id].add(card_courses.get(card.id))
         found: dict[int, int] = {}
         for deck in unnamed:
-            scope = {item.deck_id for item in decks if _within(item.name, deck.name)}
-            owners = {card_courses.get(card.id) for card in native.cards if card.deck_id in scope}
+            owners = {owner for item in decks if _within(item.name, deck.name)
+                      for owner in deck_owners.get(item.deck_id, ())}
             owner = next(iter(owners)) if len(owners) == 1 else None
             if owner is not None:
                 found[deck.deck_id] = owner
@@ -104,7 +115,10 @@ class DeckService:
 
     def create_deck(self, payload: NewDeckInput, guard: Callable[[], None]) -> NewDeck:
         self._require_integrated()
-        identifier, name = self._repository.create_deck(payload.name, guard)
+        try:
+            identifier, name = self._repository.create_deck(payload.name, guard)
+        except AnkiException as exc:
+            raise StudyError(422, "Anki kann unter diesem Namen keinen Stapel anlegen") from exc
         return NewDeck(deck_id=identifier, name=name)
 
     def write_card(self, deck_id: int, payload: NewCardInput, guard: Callable[[], None]) -> NewCardResponse:

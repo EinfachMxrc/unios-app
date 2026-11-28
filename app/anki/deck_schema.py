@@ -41,7 +41,8 @@ class DeckSummariesResponse(BaseModel):
 class NewDeckInput(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    name: str = Field(min_length=1, max_length=200)
+    # `Uni::<course>::<deck>` carries course names of up to 500 characters.
+    name: str = Field(min_length=1, max_length=700)
 
     @field_validator("name")
     @classmethod
