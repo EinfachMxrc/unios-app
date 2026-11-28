@@ -397,6 +397,53 @@ class Assignment(Base):
     removed_upstream: Mapped[bool] = mapped_column(Boolean, default=False)
 
 
+class AssignmentSubmission(Base):
+    """The learner's own hand-in state as last read from the university. Read only."""
+
+    __tablename__ = "assignment_submissions"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    assignment_id: Mapped[int] = mapped_column(ForeignKey("assignments.id"), unique=True)
+    status: Mapped[str] = mapped_column(String(20))
+    grade: Mapped[str | None] = mapped_column(String(200))
+    feedback: Mapped[str | None] = mapped_column(Text)
+    submitted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    extension_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    checked_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now)
+
+
+class AssignmentAttachment(Base):
+    """A file the task description carries; the file itself is a normal resource."""
+
+    __tablename__ = "assignment_attachments"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    assignment_id: Mapped[int] = mapped_column(ForeignKey("assignments.id"), index=True)
+    resource_id: Mapped[int] = mapped_column(ForeignKey("resources.id"), unique=True)
+
+
+class CourseGradeItem(Base):
+    """One line of a course gradebook, mirrored from the university."""
+
+    __tablename__ = "course_grade_items"
+    __table_args__ = (UniqueConstraint("source", "source_key"),)
+    id: Mapped[int] = mapped_column(primary_key=True)
+    source: Mapped[str] = mapped_column(String(40))
+    source_key: Mapped[str] = mapped_column(String(200))
+    course_id: Mapped[int] = mapped_column(ForeignKey("courses.id"), index=True)
+    assignment_id: Mapped[int | None] = mapped_column(ForeignKey("assignments.id"))
+    item_type: Mapped[str] = mapped_column(String(20))
+    module: Mapped[str | None] = mapped_column(String(40))
+    name: Mapped[str] = mapped_column(String(500), default="")
+    grade: Mapped[str | None] = mapped_column(String(200))
+    grade_range: Mapped[str | None] = mapped_column(String(100))
+    percentage: Mapped[str | None] = mapped_column(String(50))
+    weight: Mapped[str | None] = mapped_column(String(50))
+    feedback: Mapped[str | None] = mapped_column(Text)
+    graded_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    position: Mapped[int] = mapped_column(Integer, default=0)
+    checked_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now)
+    removed_upstream: Mapped[bool] = mapped_column(Boolean, default=False)
+
+
 class Project(Base):
     __tablename__ = "projects"
     id: Mapped[int] = mapped_column(primary_key=True)
@@ -512,6 +559,9 @@ class Announcement(Base):
     body: Mapped[str] = mapped_column(Text, default="")
     url: Mapped[str | None] = mapped_column(Text)
     created_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    forum_name: Mapped[str | None] = mapped_column(String(300))
+    author: Mapped[str | None] = mapped_column(String(200))
+    replies: Mapped[int | None] = mapped_column(Integer)
 
 
 class CalendarEvent(Base):

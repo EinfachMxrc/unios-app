@@ -5,13 +5,14 @@
 import hashlib
 import json
 from datetime import UTC, datetime
-from typing import Any, Literal, NamedTuple
+from typing import Any, Literal, NamedTuple, cast
 
 from pydantic import BaseModel
 
 from app.config import Settings
 from app.connectors.base import RemoteResource
 from app.connectors.moodle.client import MoodleClient, MoodleError
+from app.connectors.moodle.records import feedback_text, submission_status
 from app.db.models import Assignment, Course, Semester
 from app.files.atomic import ensure_directory, write_once
 from app.files.sidecars import safe_external_url
@@ -19,12 +20,13 @@ from app.files.store import safe_name
 from app.submissions.timestamp import timestamp_manifest
 
 MAX_ARCHIVE_BYTES = 100_000_000
+SubmissionState = Literal["none", "draft", "submitted", "graded", "unclear"]
 
 
 class SubmissionCheck(BaseModel):
     assignment_id: int
     checked_at: datetime
-    status: Literal["none", "draft", "submitted", "graded", "unclear"]
+    status: SubmissionState
     due_at: datetime | None = None
     cutoff_at: datetime | None = None
     extension_at: datetime | None = None
@@ -50,37 +52,14 @@ def _dictionary(value: object) -> dict[str, Any]:
     return value if isinstance(value, dict) else {}
 
 
-def _feedback_text(feedback: dict[str, Any]) -> str | None:
-    plugins = feedback.get("plugins")
-    for plugin in plugins if isinstance(plugins, list) else []:
-        if not isinstance(plugin, dict) or plugin.get("type") not in {"comments", "feedbackcomments"}:
-            continue
-        fields = plugin.get("editorfields")
-        for field in fields if isinstance(fields, list) else []:
-            if isinstance(field, dict) and isinstance(field.get("text"), str):
-                return field["text"][:5000]
-    return None
-
-
 def parse_submission(assignment: Assignment, payload: object,
                      metadata: dict[str, Any] | None = None) -> tuple[SubmissionCheck, dict[str, Any]]:
     checked_at = datetime.now(UTC)
     data = _dictionary(payload)
     attempt = _dictionary(data.get("lastattempt") or data.get("status"))
-    submission = _dictionary(attempt.get("submission"))
-    raw_status = submission.get("status")
-    status: Literal["none", "draft", "submitted", "graded", "unclear"]
-    if data.get("warnings") or (raw_status is not None and
-                                (not isinstance(raw_status, str) or raw_status not in {"new", "draft", "submitted"})):
-        status = "unclear"
-    elif raw_status == "submitted":
-        status = "graded" if attempt.get("graded") is True else "submitted"
-    elif raw_status == "draft":
-        status = "draft"
-    elif attempt:
-        status = "none"
-    else:
-        status = "unclear"
+    # Team assignments keep status and files on the group's submission.
+    submission = _dictionary(attempt.get("teamsubmission") or attempt.get("submission"))
+    status = cast(SubmissionState, submission_status(data))
     details = metadata or {}
     due_at = _timestamp(details.get("duedate")) or assignment.due_at
     extension = _timestamp(attempt.get("extensionduedate"))
@@ -99,7 +78,7 @@ def parse_submission(assignment: Assignment, payload: object,
         extension_at=extension, requires_final_submit=final_required,
         group_members_pending=group_pending,
         grade=str(feedback.get("gradefordisplay"))[:500] if feedback.get("gradefordisplay") else None,
-        feedback=_feedback_text(feedback), warning=warning,
+        feedback=feedback_text(feedback), warning=warning,
     ), submission
 
 

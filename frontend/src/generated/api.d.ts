@@ -1865,6 +1865,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/course-overview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Course List */
+        get: operations["course_list_api_course_overview_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/courses": {
         parameters: {
             query?: never;
@@ -2029,6 +2046,23 @@ export interface paths {
         put?: never;
         /** Assign Semester */
         post: operations["assign_semester_api_courses__course_id__semester_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/courses/{course_id}/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Course Summary */
+        get: operations["course_summary_api_courses__course_id__summary_get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -8317,6 +8351,33 @@ export interface components {
             /** Version Id */
             version_id: number;
         };
+        /** CourseCardView */
+        CourseCardView: {
+            /** Display Name */
+            display_name?: string | null;
+            /** Download Other Groups */
+            download_other_groups: boolean;
+            /** Id */
+            id: number;
+            /**
+             * Is Active
+             * @default true
+             */
+            is_active: boolean;
+            /** Name */
+            name: string;
+            next_event: components["schemas"]["CourseEventView"] | null;
+            next_exam: components["schemas"]["CourseExamView"] | null;
+            progress: components["schemas"]["CourseProgressView"];
+            /** Semester Id */
+            semester_id: number | null;
+            /** Short Name */
+            short_name: string | null;
+            /** Source */
+            source: string;
+            /** Source Id */
+            source_id: string;
+        };
         /** CourseCoverageInput */
         CourseCoverageInput: {
             /** Covered */
@@ -8344,6 +8405,72 @@ export interface components {
             versions: {
                 [key: string]: components["schemas"]["ResourceVersionView"][];
             };
+        };
+        /** CourseEventView */
+        CourseEventView: {
+            /** Ends At */
+            ends_at: string | null;
+            /**
+             * Starts At
+             * Format: date-time
+             */
+            starts_at: string;
+            /** Title */
+            title: string;
+            /** Url */
+            url: string | null;
+        };
+        /** CourseExamGradeView */
+        CourseExamGradeView: {
+            /**
+             * Checked At
+             * Format: date-time
+             */
+            checked_at: string;
+            /** Title */
+            title: string;
+            /** Value */
+            value: string;
+        };
+        /** CourseExamView */
+        CourseExamView: {
+            /**
+             * Exam At
+             * Format: date-time
+             */
+            exam_at: string;
+            /** Title */
+            title: string;
+        };
+        /** CourseGradeView */
+        CourseGradeView: {
+            /** Assignment Id */
+            assignment_id: number | null;
+            /** Feedback */
+            feedback: string | null;
+            /** Grade */
+            grade: string | null;
+            /** Grade Range */
+            grade_range: string | null;
+            /** Graded At */
+            graded_at: string | null;
+            /** Id */
+            id: number;
+            /** Item Type */
+            item_type: string;
+            /** Name */
+            name: string;
+            /** Percentage */
+            percentage: string | null;
+            /** Weight */
+            weight: string | null;
+        };
+        /** CourseListView */
+        CourseListView: {
+            /** Courses */
+            courses: components["schemas"]["CourseCardView"][];
+            /** Semesters */
+            semesters: components["schemas"]["SemesterView"][];
         };
         /** CourseMaterialCount */
         CourseMaterialCount: {
@@ -8389,6 +8516,41 @@ export interface components {
             excerpt: string;
             /** Semester Name */
             semester_name: string | null;
+        };
+        /** CoursePostView */
+        CoursePostView: {
+            /** Author */
+            author: string | null;
+            /** Body */
+            body: string;
+            /** Created At */
+            created_at: string | null;
+            /** Forum Name */
+            forum_name: string | null;
+            /** Id */
+            id: number;
+            /** Replies */
+            replies: number | null;
+            /** Title */
+            title: string;
+            /** Url */
+            url: string | null;
+        };
+        /**
+         * CourseProgressView
+         * @description Tasks still on Moodle; "past" are due ones whose hand-in is unknown.
+         */
+        CourseProgressView: {
+            /** Done */
+            done: number;
+            /** Open */
+            open: number;
+            /** Overdue */
+            overdue: number;
+            /** Past */
+            past: number;
+            /** Total */
+            total: number;
         };
         /** CourseQuestionView */
         CourseQuestionView: {
@@ -8437,6 +8599,60 @@ export interface components {
             search_url: string;
             /** Total */
             total: number;
+        };
+        /** CourseSummaryView */
+        CourseSummaryView: {
+            /** Assignments */
+            assignments: components["schemas"]["CourseTaskView"][];
+            course_grade: components["schemas"]["CourseGradeView"] | null;
+            /** Course Id */
+            course_id: number;
+            /** Exam Grades */
+            exam_grades: components["schemas"]["CourseExamGradeView"][];
+            /** Grade Items */
+            grade_items: components["schemas"]["CourseGradeView"][];
+            /** Grades Checked At */
+            grades_checked_at: string | null;
+            /** Moodle Grades Url */
+            moodle_grades_url: string | null;
+            /** Moodle Url */
+            moodle_url: string | null;
+            next_event: components["schemas"]["CourseEventView"] | null;
+            next_exam: components["schemas"]["CourseExamView"] | null;
+            /** Posts */
+            posts: components["schemas"]["CoursePostView"][];
+            progress: components["schemas"]["CourseProgressView"];
+        };
+        /** CourseTaskView */
+        CourseTaskView: {
+            /** Attachments */
+            attachments: components["schemas"]["TaskAttachmentView"][];
+            /** Delivery */
+            delivery: string;
+            /** Description */
+            description: string;
+            /** Due At */
+            due_at: string | null;
+            /** Feedback */
+            feedback: string | null;
+            /** Grade */
+            grade: string | null;
+            /** Id */
+            id: number;
+            /** Personal Status */
+            personal_status: string | null;
+            /** Removed Upstream */
+            removed_upstream: boolean;
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "done" | "open" | "overdue" | "past" | "removed";
+            submission: components["schemas"]["TaskSubmissionView"] | null;
+            /** Title */
+            title: string;
+            /** Url */
+            url: string | null;
         };
         /** CourseView */
         CourseView: {
@@ -12673,6 +12889,21 @@ export interface components {
             snapshot: components["schemas"]["SnapshotHealthView"];
             sync_continuity: components["schemas"]["SyncContinuityView"];
         };
+        /** TaskAttachmentView */
+        TaskAttachmentView: {
+            /** Mime Type */
+            mime_type: string | null;
+            /** Name */
+            name: string;
+            /** Removed Upstream */
+            removed_upstream: boolean;
+            /** Resource Id */
+            resource_id: number;
+            /** Size */
+            size: number | null;
+            /** Version Id */
+            version_id: number | null;
+        };
         /** TaskChange */
         TaskChange: {
             /** Course Id */
@@ -12706,6 +12937,23 @@ export interface components {
             notes: string;
             /** Title */
             title: string;
+        };
+        /** TaskSubmissionView */
+        TaskSubmissionView: {
+            /**
+             * Checked At
+             * Format: date-time
+             */
+            checked_at: string;
+            /** Extension At */
+            extension_at: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "none" | "draft" | "submitted" | "graded" | "unclear";
+            /** Submitted At */
+            submitted_at: string | null;
         };
         /** TaskView */
         TaskView: {
@@ -16760,6 +17008,37 @@ export interface operations {
             };
         };
     };
+    course_list_api_course_overview_get: {
+        parameters: {
+            query?: {
+                include_inactive?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CourseListView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     courses_api_courses_get: {
         parameters: {
             query?: {
@@ -17089,6 +17368,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["OkView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    course_summary_api_courses__course_id__summary_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                course_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CourseSummaryView"];
                 };
             };
             /** @description Validation Error */

@@ -14,6 +14,7 @@ from app.connectors.moodle.client import MoodleError, MoodleTokenError
 from app.db.models import (
     Announcement,
     Assignment,
+    AssignmentAttachment,
     CalendarEvent,
     Change,
     ConnectorHealth,
@@ -50,6 +51,8 @@ from app.notes.templates import TEMPLATE, lecture_title
 from app.notify.links import dashboard_link_or_notice
 from app.notify.service import Notifier
 from app.portals.read_client import PortalLoginRequired, PortalReadError
+from app.submissions.repository import store_submission_state
+from app.sync.course_records import link_attachments, store_grade_items
 from app.sync.groups import suggest_group_status
 from app.timeutil import as_utc
 
@@ -234,7 +237,8 @@ class SyncEngine:
         previous_courses = health.course_count
         previous_resources = health.resource_count
         found_courses = len(snapshot.courses)
-        found_resources = sum(len(course.resources) for course in snapshot.courses)
+        # Task attachments depend on an optional request and must not sway this check.
+        found_resources = sum(item.assignment_key is None for course in snapshot.courses for item in course.resources)
         implausible = snapshot_implausible(previous_courses, previous_resources, found_courses, found_resources)
         health.last_attempt_at = utc_now()
         health.consecutive_failures = 0
@@ -290,10 +294,13 @@ class SyncEngine:
                     new_files_count += 1
             self._upsert_assignments(session, run, connector.name, course, remote)
             seen_assignments.update(item.key for item in remote.assignments)
+            link_attachments(session, connector.name, remote)
+            store_grade_items(session, connector.name, course, remote)
             self._upsert_announcements(session, connector.name, course, remote)
         self._upsert_events(session, connector.name, snapshot.events)
         # Entfernen nur nach vollständig plausibler Momentaufnahme.
-        self._mark_removed_resources(session, run, connector.name, seen_keys)
+        self._mark_removed_resources(session, run, connector.name, seen_keys,
+                                     keep_attachments=not snapshot.assignments_complete)
         if snapshot.assignments_complete:
             self._mark_removed_assignments(session, run, connector.name, seen_assignments)
         if new_files_count:
@@ -323,9 +330,12 @@ class SyncEngine:
             existing.ends_at = from_timestamp(event.ends_timestamp)
             existing.url = event.url
 
-    def _mark_removed_resources(self, session, run: SyncRun, source: str, seen_keys: set[str]) -> None:
+    def _mark_removed_resources(self, session, run: SyncRun, source: str, seen_keys: set[str],
+                                keep_attachments: bool = False) -> None:
+        # Without the full task list an unseen attachment proves nothing.
+        kept = set(session.scalars(select(AssignmentAttachment.resource_id))) if keep_attachments else set()
         for item in session.scalars(select(Resource).where(Resource.source == source, Resource.removed_upstream.is_(False))).all():
-            if item.source_key in seen_keys:
+            if item.source_key in seen_keys or item.id in kept:
                 continue
             item.removed_upstream = True
             self.coordinator.assert_writer()
@@ -561,6 +571,8 @@ class SyncEngine:
                 assignment.due_origin = "moodle" if item.due_timestamp else "text" if context.due_at else "unknown"
             assignment.url = item.url
             assignment.last_seen_at = utc_now()
+            if item.submission is not None:
+                store_submission_state(session, assignment.id, item.submission)
             if is_new:
                 self._change(session, run, None, "assignment", f"Neue Aufgabe: {item.title}",
                              course.id, assignment_id=assignment.id)
@@ -592,6 +604,9 @@ class SyncEngine:
             announcement.body = item.body
             announcement.url = item.url
             announcement.created_at = from_timestamp(item.created_timestamp)
+            announcement.forum_name = item.forum_name
+            announcement.author = item.author
+            announcement.replies = item.replies
 
     def enqueue_deadline_notifications(self, session) -> None:
         today = datetime.now(self.settings.timezone).date()
