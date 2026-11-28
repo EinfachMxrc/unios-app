@@ -244,6 +244,7 @@ test('five recent notes stay ordered and hiding the group survives navigation an
   for (const note of notes) {
     await page.locator('.note-list-item').filter({ hasText: note.title }).click()
     await expect(page.locator('.rendered-note')).toContainText(note.body)
+    await page.getByRole('link', { name: 'Alle Notizen' }).click()
   }
   const sidebar = page.locator('.app-sidebar')
   const recent = sidebar.locator('.sidebar-recents')

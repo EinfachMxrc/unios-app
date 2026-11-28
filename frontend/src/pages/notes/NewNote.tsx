@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { ActionFeedback } from '@/components/ActionFeedback'
+import { FormField } from '@/components/FormField'
 import { SaveIndicator } from '@/components/SaveIndicator'
 import { Failure } from '@/components/State'
 import { NoteEditor } from '@/editor/NoteEditor'
@@ -261,17 +262,21 @@ function NewNoteForm({
       </div>
       <fieldset className="note-form-fieldset" aria-label={t('newNoteAria')} disabled={busy}>
         <div className="note-form note-canvas-content">
-          <input
-            ref={titleField}
-            className="note-title-input"
-            aria-label={t('noteTitleAria')}
-            required
-            maxLength={200}
-            placeholder={t('noTitlePlaceholder')}
-            value={title}
-            onChange={(event) => changeNewDraft(event.target.value, body)}
-            onKeyDown={enterText}
-          />
+          <FormField label={t('noteTitleAria')} required>
+            {(control) => (
+              <input
+                {...control}
+                ref={titleField}
+                className="note-title-input"
+                aria-label={t('noteTitleAria')}
+                maxLength={200}
+                placeholder={t('noTitlePlaceholder')}
+                value={title}
+                onChange={(event) => changeNewDraft(event.target.value, body)}
+                onKeyDown={enterText}
+              />
+            )}
+          </FormField>
           <label className="note-course-picker">
             {t('courseLabel')}
             <select
