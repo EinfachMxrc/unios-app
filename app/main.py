@@ -145,6 +145,9 @@ from app.rules.api import rules_router
 from app.runtime.api import runtime_router
 from app.runtime.repository import RuntimeRepository
 from app.runtime.service import RuntimeService
+from app.search.api import ranked_search_router
+from app.search.ranked_repository import RankedSearchRepository
+from app.search.ranked_service import RankedSearchService
 from app.session_api import (
     session_router,
 )
@@ -323,6 +326,7 @@ def create_app(settings: Settings | None = None, connectors=None, start_schedule
     app.include_router(journal_router(settings, factory, coordinator))
     app.include_router(trash_router(settings, factory, coordinator))
     app.include_router(tasks_router(TaskService(TaskRepository(factory)), coordinator))
+    app.include_router(ranked_search_router(RankedSearchService(RankedSearchRepository(factory, settings))))
     app.include_router(backup_router(settings, coordinator))
     app.include_router(inbox_router(settings, factory, coordinator))
     app.include_router(intake_router(IntakeService(IntakeRepository(factory, settings)), coordinator))
