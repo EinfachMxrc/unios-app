@@ -5,11 +5,12 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
-SourceKind = Literal["topics", "materials", "deadlines", "questions", "notes", "cards"]
-Kind = Literal["all", "topics", "materials", "deadlines", "questions", "notes", "cards"]
+SourceKind = Literal["topics", "materials", "deadlines", "questions", "notes", "cards", "tasks"]
+Kind = Literal["all", "topics", "materials", "deadlines", "questions", "notes", "cards", "tasks"]
 View = Literal["list", "table", "cards", "board", "calendar"]
 Sort = Literal["date", "title", "progress"]
 GroupBy = Literal["status", "course", "kind", "source"]
+TaskDue = Literal["all", "overdue", "today", "week", "undated"]
 SOURCE_KINDS: tuple[SourceKind, ...] = ("topics", "materials", "deadlines", "questions", "notes", "cards")
 VisibleField = Literal["title", "course", "date", "status", "source", "tags"]
 
@@ -53,6 +54,8 @@ class CollectionConfig(BaseModel):
     unread_only: bool = False
     has_questions: bool = False
     submission_filter: Literal["all", "unsubmitted"] = "all"
+    task_due: TaskDue = "all"
+    query: str = Field(default="", max_length=120)
     any_groups: list[AnyGroup] = Field(default_factory=list, max_length=8)
 
     @model_validator(mode="after")
@@ -72,6 +75,11 @@ class CollectionConfig(BaseModel):
             raise ValueError("Gemischte Inhalte können nicht nach Lernstand sortiert werden")
         if self.kind != "materials" and self.own_group_only:
             raise ValueError("Gruppenfilter ist nur für Materialien verfügbar")
+        if self.kind != "tasks" and (self.task_due != "all" or self.query):
+            raise ValueError("Aufgabenfilter passen nur zu Aufgaben")
+        if self.kind == "tasks" and any(value is not None for value in (
+                self.priority, self.exam_relevant, self.difficulty)):
+            raise ValueError("Diese Eigenschaften gibt es bei Aufgaben nicht")
         return self
 
 

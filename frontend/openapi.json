@@ -1115,7 +1115,8 @@
                   "deadlines",
                   "questions",
                   "notes",
-                  "cards"
+                  "cards",
+                  "tasks"
                 ],
                 "type": "string"
               },
@@ -4605,7 +4606,8 @@
               "deadlines",
               "questions",
               "notes",
-              "cards"
+              "cards",
+              "tasks"
             ],
             "title": "Kind",
             "type": "string"
@@ -4643,6 +4645,12 @@
               }
             ],
             "title": "Priority"
+          },
+          "query": {
+            "default": "",
+            "maxLength": 120,
+            "title": "Query",
+            "type": "string"
           },
           "sort": {
             "default": "date",
@@ -4684,6 +4692,18 @@
               }
             ],
             "title": "Tag"
+          },
+          "task_due": {
+            "default": "all",
+            "enum": [
+              "all",
+              "overdue",
+              "today",
+              "week",
+              "undated"
+            ],
+            "title": "Task Due",
+            "type": "string"
           },
           "time_filter": {
             "default": "all",
@@ -4830,7 +4850,8 @@
               "deadlines",
               "questions",
               "notes",
-              "cards"
+              "cards",
+              "tasks"
             ],
             "title": "Kind",
             "type": "string"
@@ -18281,6 +18302,21 @@
             "title": "Expected Revision",
             "type": "integer"
           },
+          "labels": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "maxItems": 50,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Labels"
+          },
           "notes": {
             "anyOf": [
               {
@@ -18360,11 +18396,31 @@
             "title": "Id",
             "type": "string"
           },
+          "labels": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 50,
+            "title": "Labels",
+            "type": "array"
+          },
           "notes": {
             "default": "",
             "maxLength": 20000,
             "title": "Notes",
             "type": "string"
+          },
+          "parent_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Parent Id"
           },
           "title": {
             "maxLength": 300,
@@ -18378,6 +18434,49 @@
           "title"
         ],
         "title": "TaskInput",
+        "type": "object"
+      },
+      "TaskMove": {
+        "properties": {
+          "before_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Before Id"
+          },
+          "expected_revision": {
+            "minimum": 1.0,
+            "title": "Expected Revision",
+            "type": "integer"
+          },
+          "status": {
+            "anyOf": [
+              {
+                "enum": [
+                  "open",
+                  "doing",
+                  "done"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Status"
+          }
+        },
+        "required": [
+          "expected_revision",
+          "before_id"
+        ],
+        "title": "TaskMove",
         "type": "object"
       },
       "TaskView": {
@@ -18437,9 +18536,31 @@
             "title": "Id",
             "type": "string"
           },
+          "labels": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Labels",
+            "type": "array"
+          },
           "notes": {
             "title": "Notes",
             "type": "string"
+          },
+          "parent_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Parent Id"
+          },
+          "position": {
+            "title": "Position",
+            "type": "integer"
           },
           "revision": {
             "title": "Revision",
@@ -18453,6 +18574,14 @@
             ],
             "title": "Status",
             "type": "string"
+          },
+          "subtask_done": {
+            "title": "Subtask Done",
+            "type": "integer"
+          },
+          "subtask_total": {
+            "title": "Subtask Total",
+            "type": "integer"
           },
           "title": {
             "title": "Title",
@@ -18472,6 +18601,11 @@
           "due_on",
           "course_id",
           "course_name",
+          "parent_id",
+          "position",
+          "labels",
+          "subtask_total",
+          "subtask_done",
           "revision",
           "created_at",
           "updated_at",
@@ -19546,7 +19680,7 @@
   },
   "info": {
     "title": "UniOS",
-    "version": "0.1.31"
+    "version": "0.1.32"
   },
   "openapi": "3.1.0",
   "paths": {
@@ -23791,7 +23925,8 @@
                 "deadlines",
                 "questions",
                 "notes",
-                "cards"
+                "cards",
+                "tasks"
               ],
               "title": "Kind",
               "type": "string"
@@ -24089,6 +24224,33 @@
                 "unsubmitted"
               ],
               "title": "Submission Filter",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "task_due",
+            "required": false,
+            "schema": {
+              "default": "all",
+              "enum": [
+                "all",
+                "overdue",
+                "today",
+                "week",
+                "undated"
+              ],
+              "title": "Task Due",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "query",
+            "required": false,
+            "schema": {
+              "default": "",
+              "title": "Query",
               "type": "string"
             }
           }
@@ -34678,6 +34840,56 @@
           }
         },
         "summary": "Change Task"
+      }
+    },
+    "/api/tasks/{task_id}/move": {
+      "post": {
+        "operationId": "move_task_api_tasks__task_id__move_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "task_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Task Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TaskMove"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TaskView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Move Task"
       }
     },
     "/api/tasks/{task_id}/trash": {
