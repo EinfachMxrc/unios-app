@@ -392,6 +392,8 @@ class OfflineSearchIndexView(BaseModel):
 
 class NoteSummaryView(BaseModel):
     id: str
+    code: str | None = None
+    preview: str = ""
     course_id: int
     course_name: str
     resource_id: int | None
@@ -432,6 +434,7 @@ class RelatedNoteView(BaseModel):
 
 class NoteSearchHitView(BaseModel):
     id: str
+    code: str | None = None
     title: str
     course_id: int
     course_name: str
@@ -442,6 +445,9 @@ class NoteSearchHitView(BaseModel):
 
 class JotView(BaseModel):
     id: str
+    code: str | None = None
+    incorporated_at: datetime | None = None
+    incorporated_note_id: str | None = None
     kind: Literal["thought", "question", "todo"]
     body: str
     course_id: int | None
@@ -452,7 +458,15 @@ class JotView(BaseModel):
     task_course_id: int | None = None
 
 
+class JotCountsView(BaseModel):
+    open: int
+    incorporated: int
+    week: int
+    all: int
+
+
 class JotsView(BaseModel):
+    counts: JotCountsView | None = None
     jots: list[JotView]
     courses: list[CourseView]
     notes: list[NoteSummaryView]
@@ -461,6 +475,7 @@ class JotsView(BaseModel):
 
 class JotSearchHitView(BaseModel):
     id: str
+    code: str | None = None
     kind: Literal["thought", "question", "todo"]
     course_id: int | None
     course_name: str | None

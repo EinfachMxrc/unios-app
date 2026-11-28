@@ -4,6 +4,7 @@ from datetime import UTC, datetime
 from uuid import uuid4
 
 from fastapi.testclient import TestClient
+from sqlalchemy import text
 
 from app.db.models import Course, CourseSection, Note, Resource, ResourceVersion
 from app.main import create_app
@@ -11,6 +12,8 @@ from app.main import create_app
 
 def test_lists_filter_before_pagination_and_do_not_load_history(settings, factory, coordinator):
     with factory() as session:
+        # The list reads each preview from the search index a migrated database always has.
+        session.execute(text('CREATE VIRTUAL TABLE notes_fts USING fts5(note_id UNINDEXED, title, body)'))
         course = Course(source='fixture', source_id='catalog', name='Großer Beispielkurs')
         session.add(course)
         session.flush()
