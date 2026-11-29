@@ -7,7 +7,7 @@ from typing import Any, Literal
 from pydantic import BaseModel, Field, model_validator
 from sqlalchemy import inspect
 
-EntityKind = Literal["course", "resource", "jot", "note", "project", "topic", "assignment", "exam", "exercise", "coding_task", "coding_attempt", "assessment_task", "assessment_attempt"]
+EntityKind = Literal["course", "resource", "jot", "note", "project", "topic", "assignment", "exam", "exercise", "coding_task", "coding_attempt", "assessment_task", "assessment_attempt", "task", "deadline", "voice_memo", "clip"]
 RelationKind = Literal["related", "prerequisite", "explains", "exercise_for", "part_of", "duplicate", "prepares_for"]
 Capability = Literal["read", "list", "search", "relate", "unlink"]
 FieldType = Literal["string", "long_text", "integer", "float", "boolean", "date", "datetime", "enum", "entity_ref", "list", "object"]
@@ -81,6 +81,10 @@ _SPECS: tuple[tuple[EntityKind, str, IdType, str, tuple[tuple[str, FieldType, st
     ("assessment_attempt", "Lernantwort", "integer", "title", (("course_id", "integer", "Kurs"),)),
     ("coding_task", "Coding-Aufgabe", "integer", "title", (("course_id", "integer", "Kurs"), ("topic_id", "integer", "Lernthema"))),
     ("coding_attempt", "Coding-Versuch", "integer", "title", (("course_id", "integer", "Kurs"), ("task_id", "integer", "Coding-Aufgabe"))),
+    ("task", "Eigene Aufgabe", "uuid", "title", (("course_id", "integer", "Kurs"), ("due_on", "date", "Frist"), ("status", "enum", "Status"))),
+    ("deadline", "Frist", "integer", "title", (("course_id", "integer", "Kurs"), ("due_at", "datetime", "Termin"))),
+    ("voice_memo", "Sprachnotiz", "uuid", "title", (("course_id", "integer", "Kurs"), ("topic_id", "integer", "Lernthema"))),
+    ("clip", "Eingangsfund", "uuid", "title", (("course_id", "integer", "Kurs"), ("kind", "string", "Art"))),
 )
 
 RELATIONSHIPS = (
@@ -107,6 +111,7 @@ _ENUMS = {
     "group_category": ["general", "own_group", "other_group", "unassigned"],
     "delivery": ["unknown", "in_person", "online"],
     "difficulty": ["easy", "medium", "hard"],
+    "status": ["open", "doing", "done"],
 }
 _REFERENCES: dict[str, EntityKind] = {"course_id": "course", "topic_id": "topic", "task_id": "coding_task"}
 # Flags describe actual domain APIs/actions; they do not grant permissions.
@@ -145,6 +150,10 @@ def catalog() -> SchemaCatalog:
                                      rest_path=f"/api/entities/{kind}",
                                      actions=[item.model_dump() for item in action_definitions(kind)]))
     return SchemaCatalog(entities=entities, relationships=list(RELATIONSHIPS))
+
+
+def title_field(kind: EntityKind) -> str:
+    return next(title for spec_kind, _, _, title, _ in _SPECS if spec_kind == kind)
 
 
 def describe(kind: EntityKind) -> EntitySchema:

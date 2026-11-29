@@ -5451,6 +5451,43 @@
         "title": "Context",
         "type": "object"
       },
+      "ContextItemView": {
+        "description": "A relation the entry already carries itself (its course, its source file, ...).",
+        "properties": {
+          "relation": {
+            "enum": [
+              "course",
+              "resource",
+              "jot",
+              "note",
+              "project",
+              "topic",
+              "assignment",
+              "exam",
+              "exercise",
+              "coding_task",
+              "coding_attempt",
+              "assessment_task",
+              "assessment_attempt",
+              "task",
+              "deadline",
+              "voice_memo",
+              "clip"
+            ],
+            "title": "Relation",
+            "type": "string"
+          },
+          "target": {
+            "$ref": "#/components/schemas/LinkTargetView"
+          }
+        },
+        "required": [
+          "relation",
+          "target"
+        ],
+        "title": "ContextItemView",
+        "type": "object"
+      },
       "CostEstimateView": {
         "properties": {
           "estimated_tokens": {
@@ -7262,7 +7299,11 @@
               "coding_task",
               "coding_attempt",
               "assessment_task",
-              "assessment_attempt"
+              "assessment_attempt",
+              "task",
+              "deadline",
+              "voice_memo",
+              "clip"
             ],
             "title": "Entity Kind",
             "type": "string"
@@ -7359,7 +7400,11 @@
               "coding_task",
               "coding_attempt",
               "assessment_task",
-              "assessment_attempt"
+              "assessment_attempt",
+              "task",
+              "deadline",
+              "voice_memo",
+              "clip"
             ],
             "title": "Kind",
             "type": "string"
@@ -8286,7 +8331,11 @@
                   "coding_task",
                   "coding_attempt",
                   "assessment_task",
-                  "assessment_attempt"
+                  "assessment_attempt",
+                  "task",
+                  "deadline",
+                  "voice_memo",
+                  "clip"
                 ],
                 "type": "string"
               },
@@ -10563,7 +10612,11 @@
               "coding_task",
               "coding_attempt",
               "assessment_task",
-              "assessment_attempt"
+              "assessment_attempt",
+              "task",
+              "deadline",
+              "voice_memo",
+              "clip"
             ],
             "title": "From Type",
             "type": "string"
@@ -10602,7 +10655,11 @@
               "coding_task",
               "coding_attempt",
               "assessment_task",
-              "assessment_attempt"
+              "assessment_attempt",
+              "task",
+              "deadline",
+              "voice_memo",
+              "clip"
             ],
             "title": "To Type",
             "type": "string"
@@ -10675,6 +10732,17 @@
       },
       "LinkTargetView": {
         "properties": {
+          "context": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Context"
+          },
           "id": {
             "maxLength": 36,
             "minLength": 1,
@@ -10699,7 +10767,11 @@
               "coding_task",
               "coding_attempt",
               "assessment_task",
-              "assessment_attempt"
+              "assessment_attempt",
+              "task",
+              "deadline",
+              "voice_memo",
+              "clip"
             ],
             "title": "Type",
             "type": "string"
@@ -19546,7 +19618,7 @@
   },
   "info": {
     "title": "UniOS",
-    "version": "0.1.31"
+    "version": "0.1.32"
   },
   "openapi": "3.1.0",
   "paths": {
@@ -20801,7 +20873,11 @@
                 "coding_task",
                 "coding_attempt",
                 "assessment_task",
-                "assessment_attempt"
+                "assessment_attempt",
+                "task",
+                "deadline",
+                "voice_memo",
+                "clip"
               ],
               "title": "Kind",
               "type": "string"
@@ -25482,7 +25558,11 @@
                 "coding_task",
                 "coding_attempt",
                 "assessment_task",
-                "assessment_attempt"
+                "assessment_attempt",
+                "task",
+                "deadline",
+                "voice_memo",
+                "clip"
               ],
               "title": "Kind",
               "type": "string"
@@ -25582,7 +25662,11 @@
                 "coding_task",
                 "coding_attempt",
                 "assessment_task",
-                "assessment_attempt"
+                "assessment_attempt",
+                "task",
+                "deadline",
+                "voice_memo",
+                "clip"
               ],
               "title": "Kind",
               "type": "string"
@@ -25647,7 +25731,11 @@
                 "coding_task",
                 "coding_attempt",
                 "assessment_task",
-                "assessment_attempt"
+                "assessment_attempt",
+                "task",
+                "deadline",
+                "voice_memo",
+                "clip"
               ],
               "title": "Kind",
               "type": "string"
@@ -25714,7 +25802,11 @@
                 "coding_task",
                 "coding_attempt",
                 "assessment_task",
-                "assessment_attempt"
+                "assessment_attempt",
+                "task",
+                "deadline",
+                "voice_memo",
+                "clip"
               ],
               "title": "Kind",
               "type": "string"
@@ -25786,7 +25878,11 @@
                 "coding_task",
                 "coding_attempt",
                 "assessment_task",
-                "assessment_attempt"
+                "assessment_attempt",
+                "task",
+                "deadline",
+                "voice_memo",
+                "clip"
               ],
               "title": "Kind",
               "type": "string"
@@ -29656,7 +29752,11 @@
                 "coding_task",
                 "coding_attempt",
                 "assessment_task",
-                "assessment_attempt"
+                "assessment_attempt",
+                "task",
+                "deadline",
+                "voice_memo",
+                "clip"
               ],
               "title": "Kind",
               "type": "string"
@@ -29751,7 +29851,11 @@
                 "coding_task",
                 "coding_attempt",
                 "assessment_task",
-                "assessment_attempt"
+                "assessment_attempt",
+                "task",
+                "deadline",
+                "voice_memo",
+                "clip"
               ],
               "title": "Kind",
               "type": "string"
@@ -29794,6 +29898,77 @@
           }
         },
         "summary": "Get Links"
+      }
+    },
+    "/api/links/{kind}/{object_id}/context": {
+      "get": {
+        "operationId": "get_context_api_links__kind___object_id__context_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "kind",
+            "required": true,
+            "schema": {
+              "enum": [
+                "course",
+                "resource",
+                "jot",
+                "note",
+                "project",
+                "topic",
+                "assignment",
+                "exam",
+                "exercise",
+                "coding_task",
+                "coding_attempt",
+                "assessment_task",
+                "assessment_attempt",
+                "task",
+                "deadline",
+                "voice_memo",
+                "clip"
+              ],
+              "title": "Kind",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "object_id",
+            "required": true,
+            "schema": {
+              "title": "Object Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ContextItemView"
+                  },
+                  "title": "Response Get Context Api Links  Kind   Object Id  Context Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Context"
       }
     },
     "/api/local-actions": {
@@ -33458,7 +33633,11 @@
                 "coding_task",
                 "coding_attempt",
                 "assessment_task",
-                "assessment_attempt"
+                "assessment_attempt",
+                "task",
+                "deadline",
+                "voice_memo",
+                "clip"
               ],
               "title": "Kind",
               "type": "string"
