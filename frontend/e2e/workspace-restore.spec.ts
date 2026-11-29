@@ -136,17 +136,24 @@ test('mobile reload preserves the exact source offset after a notes modal stays 
   }
 })
 
-test('back restores the submitted query and filter rather than the newer search', async ({ page }) => {
+test('back restores the typed search, its type tab and its filter after opening a result', async ({ page }) => {
   await page.goto('/search?q=Schleifen&course_id=1')
-  await expect(page.getByRole('textbox', { name: 'Suchbegriff' })).toHaveValue('Schleifen')
-  await page.getByRole('textbox', { name: 'Suchbegriff' }).fill('Rekursion')
-  await page.locator('.search-form button[type="submit"]').click()
-  await expect(page).toHaveURL(/q=Rekursion/)
+  const field = page.getByRole('textbox', { name: 'Suchbegriff' })
+  await expect(field).toHaveValue('Schleifen')
+  await field.fill('Rekursion')
+  // Typing rewrites the address without taking the focus or adding history entries.
+  await expect(page).toHaveURL(/q=Rekursion&course=1$/)
+  await expect(field).toBeFocused()
+  await field.press('Tab')
+  await field.press('Tab')
+  await expect(page).toHaveURL(/tab=material/)
+  await page.locator('.search-result[data-kind="document"] .search-hit-link').first().click()
+  await expect(page).toHaveURL(/\/material\/\d+/)
   await page.goBack()
-  // The unsent input belonged to the earlier entry, while its submitted query remains in the URL.
-  await expect(page).toHaveURL(/q=Schleifen/)
-  await expect(page.getByRole('combobox', { name: 'Kurs filtern' })).toHaveValue('1')
-  await expect(page.getByRole('textbox', { name: 'Suchbegriff' })).toHaveValue('Rekursion')
+  await expect(page).toHaveURL(/q=Rekursion&tab=material&course=1$/)
+  await expect(field).toHaveValue('Rekursion')
+  await expect(page.getByRole('tab', { selected: true })).toContainText('Unterlagen')
+  await expect(page.getByRole('button', { name: /^Filter entfernen: Kurs: / })).toBeVisible()
 })
 
 test('editor returns in editing mode with its content and cursor intact', async ({ page }) => {

@@ -19,7 +19,12 @@ export function useWorkspaceTabNavigation() {
     navigate(tab.to, { state: { ...state, workspaceTabRestoreKey: tab.locationKey, workspaceTabFocus: focusTab } })
   }
   return {
-    open: (to: string) => visit(openWorkspaceTab(to)),
+    /** False when no further tab fits, so the caller can say so. */
+    open: (to: string) => {
+      const tab = openWorkspaceTab(to)
+      visit(tab)
+      return tab !== null
+    },
     select: (id: string, focusTab = false) => visit(selectWorkspaceTab(id), focusTab),
     close: (id: string) => {
       const active = workspaceTabsSnapshot().active === id

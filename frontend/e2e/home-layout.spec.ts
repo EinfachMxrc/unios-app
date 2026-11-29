@@ -21,8 +21,8 @@ test('quiet home shows next steps, new material, and five navigation choices', a
   await page.getByRole('button', { name: 'Befehlspalette öffnen' }).click()
   const palette = page.getByRole('dialog', { name: 'Befehlspalette' })
   await expect(palette).toBeVisible()
-  await palette.getByRole('textbox', { name: 'Befehl suchen' }).fill('Schleifen')
-  await palette.getByRole('textbox', { name: 'Befehl suchen' }).press('Enter')
+  await palette.getByRole('combobox', { name: 'Suchen', exact: true }).fill('Schleifen')
+  await palette.getByRole('combobox', { name: 'Suchen', exact: true }).press('Shift+Enter')
   await expect(page).toHaveURL(/\/search\?q=Schleifen$/)
   await page.goto('/')
 

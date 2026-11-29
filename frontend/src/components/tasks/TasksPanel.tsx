@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 import { useLocation } from 'react-router-dom'
 import { ListChecks } from 'lucide-react'
 import { useApi } from '@/api'
@@ -31,6 +31,16 @@ export function TasksPanel() {
   const location = useLocation()
   const wantsNew = new URLSearchParams(location.search).get('new') === 'task'
   const writable = actions.canWrite
+  // A search result points at one task, which opens for reading and editing.
+  const wanted = new URLSearchParams(location.search).get('task')
+  const found = wanted ? data?.tasks.find((task) => task.id === wanted) : undefined
+  const opened = useRef('')
+  const open = actions.open
+  useEffect(() => {
+    if (!found || opened.current === `${location.key}:${found.id}`) return
+    opened.current = `${location.key}:${found.id}`
+    open(found)
+  }, [found, location.key, open])
   useEffect(() => {
     if (!wantsNew || !writable) return
     // After a navigation the page focuses its heading first; the input takes over right after.

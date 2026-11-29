@@ -5240,6 +5240,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/search/ranked": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Ranked */
+        get: operations["ranked_api_search_ranked_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/semesters": {
         parameters: {
             query?: never;
@@ -11557,6 +11574,64 @@ export interface components {
             source?: components["schemas"]["ManualCardSource"] | components["schemas"]["NoteCardSource"] | null;
             /** Status */
             status: string;
+        };
+        /** RankedHitView */
+        RankedHitView: {
+            /** Course Id */
+            course_id: number | null;
+            /** Course Name */
+            course_name: string | null;
+            /** Date */
+            date: string | null;
+            /** Date Role */
+            date_role: ("updated" | "due" | "starts") | null;
+            /** Done */
+            done: boolean;
+            /** Excerpt */
+            excerpt: string | null;
+            /** External */
+            external: boolean;
+            /**
+             * Group
+             * @enum {string}
+             */
+            group: "notes" | "material" | "tasks" | "dates" | "cards" | "courses" | "other";
+            /** Href */
+            href: string;
+            /** Id */
+            id: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "course" | "note" | "course_note" | "jot" | "document" | "annotation" | "clip" | "task" | "assignment" | "event" | "deadline" | "exam" | "card" | "announcement" | "project" | "exercise" | "coding_task" | "assessment_task" | "mail";
+            /** Page */
+            page: number | null;
+            /** Removed */
+            removed: boolean;
+            /** Semester Name */
+            semester_name: string | null;
+            /** Title */
+            title: string;
+            /** Version Id */
+            version_id: number | null;
+        };
+        /** RankedSearchView */
+        RankedSearchView: {
+            /** Capped */
+            capped: string[];
+            /** Counts */
+            counts: {
+                [key: string]: number;
+            };
+            /** Hits */
+            hits: components["schemas"]["RankedHitView"][];
+            /** Partial */
+            partial: boolean;
+            /** Skipped */
+            skipped: string[];
+            /** Took Ms */
+            took_ms: number;
         };
         /** ReadAllInput */
         ReadAllInput: {
@@ -23240,6 +23315,46 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["OfflineSearchIndexView"];
+                };
+            };
+        };
+    };
+    ranked_api_search_ranked_get: {
+        parameters: {
+            query?: {
+                q?: string;
+                group?: ("notes" | "material" | "tasks" | "dates" | "cards" | "courses" | "other") | null;
+                course_id?: number | null;
+                semester_id?: number | null;
+                label?: string[] | null;
+                questions?: boolean;
+                before?: string | null;
+                titles_only?: boolean;
+                exclude?: ("course" | "note" | "course_note" | "jot" | "document" | "annotation" | "clip" | "task" | "assignment" | "event" | "deadline" | "exam" | "card" | "announcement" | "project" | "exercise" | "coding_task" | "assessment_task" | "mail")[] | null;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RankedSearchView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

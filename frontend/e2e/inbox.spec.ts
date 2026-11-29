@@ -34,8 +34,8 @@ test('Webseite teilen, zuordnen und wiederfinden', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await page.screenshot({ path: screenshotPath('test-results/inbox-mobile.png'), fullPage: true })
   await page.goto('/search?q=Merge%20Sort')
-  await expect(page.getByRole('heading', { name: 'Gesammelte Inhalte' })).toBeVisible()
-  await expect(page.getByRole('link', { name: 'Sortierverfahren' })).toBeVisible()
+  const clipHit = page.locator('.search-result[data-kind="clip"]')
+  await expect(clipHit.getByRole('link', { name: /Sortierverfahren/ })).toBeVisible()
 })
 
 test('Datei direkt in den Eingang aufnehmen', async ({ page }) => {

@@ -87,15 +87,14 @@ test('03 course filter and tab survive return', async ({ page }) => {
 test('04 find a document through search', async ({ page }) => {
   await page.goto('/search')
   await page.getByRole('textbox', { name: 'Suchbegriff' }).fill('Schleifen')
-  await page.locator('.search-form button[type="submit"]').click()
-  await expect(page.locator('.search-result .result-title').first()).toBeVisible()
+  await expect(page.locator('.search-result .hit-text strong').first()).toBeVisible()
   await expect(page.locator('.search-result mark').first()).toBeVisible()
 })
-test('05 preview a source before opening', async ({ page }) => {
+test('05 read the passage before opening a source', async ({ page }) => {
   await page.goto('/search?q=Schleifen')
-  await page.locator('.source-preview summary').first().click()
-  await expect(page.locator('.source-preview[open] p')).toBeVisible()
-  await page.locator('.source-preview[open]').getByRole('link', { name: 'Quelle öffnen' }).click()
+  const source = page.locator('.search-result[data-kind="document"]').first()
+  await expect(source.locator('.hit-excerpt')).toBeVisible()
+  await source.locator('.search-hit-link').click()
   await expect(page.locator('.material-reader')).toBeVisible()
 })
 test('06 PDF page and completed search survive note and back', async ({ page }) => {

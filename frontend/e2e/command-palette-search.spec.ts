@@ -2,153 +2,190 @@
 
 import { expect, test } from './fixtures'
 import type { Page } from '@playwright/test'
-import { paletteSearchFixture } from '../src/components/commandPalette.testFixtures'
+import { hitFixture, rankedFixture } from '../src/components/search/search.testFixtures'
 
-async function openPalette(page: Page) {
+async function openPalette(page: Page, shortcut = 'Control+k', label = 'Suchen') {
   await page.goto('/courses')
   // goto can finish before the asynchronous app shell and its keyboard listener
   // mount. Wait for the rendered screen before sending the shortcut.
   await expect(page.getByRole('heading', { name: 'Kurse', exact: true })).toBeVisible()
-  const trigger = page.getByRole('button', { name: /^Suche in Kursen und Dateien (Strg|⌘) K Befehlspalette öffnen$/ })
-  await expect(trigger).toBeVisible()
-  await trigger.focus()
-  await page.keyboard.press('Control+k')
+  await expect(page.getByRole('button', { name: 'Befehlspalette öffnen' })).toBeVisible()
+  await page.keyboard.press(shortcut)
   const dialog = page.getByRole('dialog', { name: 'Befehlspalette', exact: true })
   await expect(dialog).toBeVisible()
-  return dialog.getByLabel('Befehl suchen', { exact: true })
+  const field = dialog.getByRole('combobox', { name: label, exact: true })
+  await expect(field).toBeFocused()
+  return { dialog, field }
 }
 
-test('Cmd+K includes every content type and opens an own note through keyboard navigation', async ({ page }) => {
-  const created = await page.request.post('/api/notes', {
-    data: { course_id: 1, title: 'synthetic-note-0', body: 'Synthetic keyboard destination.' },
+async function createNote(page: Page, title: string, body: string) {
+  const created = await page.request.post('/api/notes', { data: { course_id: 1, title, body } })
+  expect(created.ok()).toBeTruthy()
+  return (await created.json()).note.id as string
+}
+
+test('Ctrl+K ranks every kind in one list and opens the best hit with Enter', async ({ page }) => {
+  const id = await createNote(page, 'Terminierung der Rekursion', 'Ein Basisfall beendet die Rekursion.')
+  const { dialog, field } = await openPalette(page)
+  await field.fill('Terminierung der Rekursion')
+  const first = dialog.getByRole('option').first()
+  await expect(first).toHaveAccessibleName(/^Terminierung der Rekursion\s*Notiz/)
+  await expect(first).toHaveAttribute('aria-selected', 'true')
+  await field.press('ArrowDown')
+  await expect(first).toHaveAttribute('aria-selected', 'false')
+  await field.press('ArrowUp')
+  await field.press('Enter')
+  await expect(page).toHaveURL(new RegExp(`/notes\\?id=${id}$`))
+  await expect(page.locator('.rendered-note')).toContainText('Basisfall')
+})
+
+test('type tabs, filter chips and Backspace narrow the same list', async ({ page }, info) => {
+  await createNote(page, 'Schleifen im Überblick', 'Zähler und Abbruchbedingung.')
+  const { dialog, field } = await openPalette(page)
+  await field.fill('Schleifen')
+  await expect(dialog.getByRole('option', { name: /04_Schleifen\.pdf/ })).toBeVisible()
+  await field.press('Tab')
+  await expect(dialog.getByRole('tab', { selected: true })).toContainText('Notizen')
+  await expect(dialog.getByRole('option', { name: /Schleifen im Überblick/ })).toBeVisible()
+  await expect(dialog.getByRole('option', { name: /04_Schleifen\.pdf/ })).toHaveCount(0)
+  await field.press('Tab')
+  await expect(dialog.getByRole('tab', { selected: true })).toContainText('Unterlagen')
+  await expect(dialog.getByRole('option', { name: /04_Schleifen\.pdf/ })).toBeVisible()
+  await field.press('Shift+Tab')
+  await field.press('Shift+Tab')
+  await expect(dialog.getByRole('tab', { selected: true })).toContainText('Alle')
+  await expect(field).toBeFocused()
+
+  await field.fill('in:Mathe')
+  await expect(dialog.getByRole('option', { name: 'Kurs: Mathematik' })).toBeVisible()
+  await field.press('Enter')
+  const course = dialog.getByRole('button', { name: 'Filter entfernen: Kurs: Mathematik' })
+  await expect(course).toBeVisible()
+  await field.pressSequentially('Schleifen')
+  await expect(dialog.getByText('Keine Treffer', { exact: true })).toBeVisible()
+  await field.fill('')
+  await field.press('Backspace')
+  await expect(course).toHaveCount(0)
+
+  await field.pressSequentially('#unbekannt Schleifen')
+  await expect(dialog.getByRole('button', { name: 'Filter entfernen: #unbekannt' })).toBeVisible()
+  await expect(dialog.getByText('Keine Treffer', { exact: true })).toBeVisible()
+  await field.fill('')
+  await field.press('Backspace')
+  await field.fill('Schleifen')
+  await expect(dialog.getByRole('option', { name: /04_Schleifen\.pdf/ })).toBeVisible()
+  for (const theme of ['light', 'dark']) {
+    await page.evaluate((value) => {
+      localStorage.setItem('unios-theme', value)
+      dispatchEvent(new StorageEvent('storage', { key: 'unios-theme' }))
+    }, theme)
+    for (const width of [1440, 390]) {
+      await page.setViewportSize({ width, height: 900 })
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+      await page.screenshot({ path: info.outputPath(`palette-${theme}-${width}.png`), animations: 'disabled' })
+    }
+  }
+})
+
+test('Ctrl+Enter opens a hit in a new UniOS tab and Shift+Enter the results page', async ({ page }) => {
+  const id = await createNote(page, 'Tabnotiz zur Rekursion', 'Wird in einem neuen Tab geöffnet.')
+  const { field } = await openPalette(page)
+  await field.fill('Tabnotiz')
+  await expect(page.getByRole('option', { name: /Tabnotiz zur Rekursion/ })).toBeVisible()
+  await field.press('Control+Enter')
+  await expect(page).toHaveURL(new RegExp(`/notes\\?id=${id}$`))
+  const tabs = page.locator('.workspace-tabs-rail [data-workspace-tab]')
+  await expect(tabs).toHaveCount(2)
+  await page.keyboard.press('Control+k')
+  const again = page.getByRole('combobox', { name: 'Suchen', exact: true })
+  await again.fill('Tabnotiz')
+  await again.press('Shift+Enter')
+  await expect(page).toHaveURL(/\/search\?q=Tabnotiz$/)
+  await expect(page.locator('.search-result').filter({ hasText: 'Tabnotiz zur Rekursion' })).toBeVisible()
+})
+
+test('Ctrl+P jumps by title only and Ctrl+Shift+P runs commands', async ({ page }) => {
+  await createNote(page, 'Kurzer Titel', 'Nur im Text steht das Wort Nadelöhr.')
+  const { dialog, field } = await openPalette(page, 'Control+p', 'Titel suchen')
+  await expect(dialog.getByRole('tablist')).toHaveCount(0)
+  await field.fill('Nadelöhr')
+  await expect(dialog.getByText('Keine Treffer', { exact: true })).toBeVisible()
+  await field.fill('Kurzer')
+  await expect(dialog.getByRole('option', { name: /Kurzer Titel/ })).toBeVisible()
+  await page.keyboard.press('Control+Shift+P')
+  const commands = dialog.getByRole('combobox', { name: 'Befehl suchen', exact: true })
+  await expect(commands).toBeFocused()
+  await commands.fill('')
+  await expect(dialog.getByRole('group', { name: 'Anlegen' })).toBeVisible()
+  await commands.fill('neue notiz')
+  await expect(dialog.getByRole('option').first()).toHaveAccessibleName('Neue Notiz')
+  await commands.press('Enter')
+  await expect(page).toHaveURL(/\/notes\?new=1$/)
+})
+
+test('an own task found by search opens for editing', async ({ page }) => {
+  const created = await page.request.post('/api/tasks', {
+    data: { id: crypto.randomUUID(), title: 'Rekursionsblatt nachrechnen' },
   })
   expect(created.ok()).toBeTruthy()
-  const noteId = (await created.json()).note.id as string
-  const response = paletteSearchFixture(50)
-  response.note_results[0].id = noteId
-  await page.route(
-    (url) => url.pathname === '/api/search',
-    (route) => route.fulfill({ json: response }),
-  )
-  const input = await openPalette(page)
-  await input.fill('synthetic')
-  const hits = page.locator('.command-results .command-hit')
-  await expect(hits).toHaveCount(7)
-  await expect(hits.locator('strong')).toHaveText([
-    'synthetic-document-0',
-    'synthetic-annotation-0',
-    'synthetic-announcement-0',
-    'synthetic-course-note-0',
-    'synthetic-note-0',
-    'synthetic-jot-0',
-    'synthetic-clip-0',
-  ])
-  for (let index = 0; index < 5; index += 1) await page.keyboard.press('ArrowDown')
-  await expect(hits.nth(4)).toBeFocused()
-  await page.keyboard.press('Enter')
-  await expect(page).toHaveURL(new RegExp(`/notes\\?id=${noteId}$`))
-  await expect(page.locator('.rendered-note')).toContainText('Synthetic keyboard destination.')
+  const { field } = await openPalette(page)
+  await field.fill('Rekursionsblatt')
+  await expect(page.getByRole('option', { name: /Rekursionsblatt nachrechnen\s*Aufgabe/ })).toBeVisible()
+  await field.press('Enter')
+  await expect(page).toHaveURL(/\/deadlines\?task=[0-9a-f-]+#tasks$/)
+  await expect(page.getByRole('dialog').getByRole('textbox').first()).toHaveValue('Rekursionsblatt nachrechnen')
 })
 
-test('one content type fills seven ranked slots and a forum hit keeps its external destination', async ({ page }) => {
-  const notes = { ...paletteSearchFixture(0), note_results: paletteSearchFixture(15).note_results }
-  const opened: { url: string; target: string; features: string }[] = []
-  await page.exposeFunction('recordPaletteWindowOpen', (url: string, target: string, features: string) => {
-    opened.push({ url, target, features })
-  })
-  await page.addInitScript(() => {
-    window.open = (url, target, features) => {
-      const record = (
-        window as unknown as Window & {
-          recordPaletteWindowOpen: (url: string, target: string, features: string) => Promise<void>
-        }
-      ).recordPaletteWindowOpen
-      void record(String(url), target ?? '', features ?? '')
-      return null
-    }
-  })
-  await page.route(
-    (url) => url.pathname === '/api/search',
-    (route) =>
-      route.fulfill({
-        json: new URL(route.request().url()).searchParams.get('q') === 'notes' ? notes : paletteSearchFixture(50),
-      }),
-  )
-  const input = await openPalette(page)
-  await input.fill('notes')
-  const hits = page.locator('.command-results .command-hit')
-  await expect(hits.locator('strong')).toHaveText(Array.from({ length: 7 }, (_, index) => `synthetic-note-${index}`))
-  await input.fill('forum')
-  await expect(hits).toHaveCount(7)
-  await page.getByRole('button', { name: /synthetic-announcement-0/ }).click()
-  await expect
-    .poll(() => opened)
-    .toEqual([
-      {
-        url: 'https://example.org/forum/0',
-        target: '_blank',
-        features: 'noopener,noreferrer',
-      },
-    ])
-  await expect(page).toHaveURL(/\/courses$/)
-})
-
-test('late old-query responses stay hidden after a change or a shortened input', async ({ page }) => {
+test('late answers to earlier words stay hidden and a foreign page opens outside', async ({ page }) => {
   let releaseOld!: () => void
-  let releaseShortened!: () => void
   let oldHandled!: () => void
-  let shortenedHandled!: () => void
   const oldGate = new Promise<void>((resolve) => {
     releaseOld = resolve
-  })
-  const shortenedGate = new Promise<void>((resolve) => {
-    releaseShortened = resolve
   })
   const oldDone = new Promise<void>((resolve) => {
     oldHandled = resolve
   })
-  const shortenedDone = new Promise<void>((resolve) => {
-    shortenedHandled = resolve
+  const opened: string[] = []
+  await page.exposeFunction('recordPaletteWindowOpen', (url: string) => void opened.push(url))
+  await page.addInitScript(() => {
+    window.open = (url) => {
+      void (window as unknown as { recordPaletteWindowOpen: (url: string) => void }).recordPaletteWindowOpen(
+        String(url),
+      )
+      return null
+    }
   })
   await page.route(
-    (url) => url.pathname === '/api/search',
+    (url) => url.pathname === '/api/search/ranked',
     async (route) => {
       const query = new URL(route.request().url()).searchParams.get('q') ?? ''
       if (query === 'old') await oldGate
-      if (query === 'shortened') await shortenedGate
+      const forum = hitFixture('announcement', `${query}-forum`, {
+        href: 'https://example.org/forum/0',
+        external: true,
+      })
       try {
-        await route.fulfill({ json: paletteSearchFixture(50, query) })
+        await route.fulfill({ json: rankedFixture([forum]) })
       } finally {
         if (query === 'old') oldHandled()
-        if (query === 'shortened') shortenedHandled()
       }
     },
   )
   try {
-    const input = await openPalette(page)
+    const { dialog, field } = await openPalette(page)
     const oldRequest = page.waitForRequest((request) => new URL(request.url()).searchParams.get('q') === 'old')
-    await input.fill('old')
+    await field.fill('old')
     await oldRequest
-    await input.fill('latest')
-    const hits = page.locator('.command-results .command-hit')
-    await expect(hits.locator('strong').nth(4)).toHaveText('latest-note-0')
+    await field.fill('latest')
+    await expect(dialog.getByRole('option', { name: /latest-forum/ })).toBeVisible()
     releaseOld()
     await oldDone
-    await expect(page.getByText('old-document-0', { exact: true })).toHaveCount(0)
-    await expect(hits.locator('strong').nth(4)).toHaveText('latest-note-0')
-    const shortRequest = page.waitForRequest((request) => new URL(request.url()).searchParams.get('q') === 'shortened')
-    await input.fill('shortened')
-    await shortRequest
-    await input.fill('s')
-    releaseShortened()
-    await shortenedDone
-    await expect(hits).toHaveCount(0)
-    await expect(page.getByText('shortened-document-0', { exact: true })).toHaveCount(0)
-    await input.fill('fresh')
-    await expect(hits.locator('strong').nth(4)).toHaveText('fresh-note-0')
+    await expect(dialog.getByRole('option', { name: /old-forum/ })).toHaveCount(0)
+    await dialog.getByRole('option', { name: /latest-forum/ }).click()
+    await expect.poll(() => opened).toEqual(['https://example.org/forum/0'])
+    await expect(page).toHaveURL(/\/courses$/)
   } finally {
     // Always release intercepted requests so the shared fixture can unroute cleanly.
     releaseOld()
-    releaseShortened()
   }
 })

@@ -2,6 +2,20 @@
 
 # Änderungen
 
+## Unveröffentlicht
+
+- Neu: Strg/⌘+K zeigt eine einzige, nach Güte sortierte Trefferliste über Kurse, Notizen, Schnellnotizen, Unterlagen, Markierungen, Eingang, eigene Aufgaben, Abgaben, Termine, Fristen, Prüfungen, Karten, Forenbeiträge, Projekte, Übungen, Programmier- und Prüfungsaufgaben und Uni-Mail. Tab und Umschalt+Tab wechseln die Reiter (Alle, Notizen, Unterlagen, Aufgaben, Termine, Karten, Kurse, Sonstiges).
+- Neu: `in:Kurs`, `#label`, `semester:Name`, `has:question` und `before:JJJJ-MM-TT` werden zu Filter-Chips mit Vorschlägen; die Rücktaste im leeren Feld entfernt den letzten.
+- Neu: Strg/⌘+Enter öffnet einen Treffer in einem neuen UniOS-Tab, Umschalt+Enter die Ergebnisseite.
+- Neu: Strg/⌘+P „Schnell öffnen“ sucht nur in Titeln und antwortet beim Tippen; Strg/⌘+Umschalt+P zeigt alle Befehle. Bei leerem Feld stehen die zuletzt geöffneten Einträge oben.
+- Neu: Gefundene eigene Aufgaben öffnen sich direkt zum Bearbeiten, Karten an ihrer Stelle in der Kartenliste.
+- Neu: Abfrage `GET /api/search/ranked` mit einer gemeinsamen Rangfolge und Zeitbudget. Reicht die Zeit nicht, nennt die Antwort die nicht durchsuchten Arten. Umlaute und angefangene Wörter werden gefunden („uebung“ und „ubung“ finden „Übung“). Keine neue Datenbankmigration.
+- Geändert: Die Suchseite ist eine Ergebnisseite mit derselben Liste, denselben Reitern und Chips; die Adresse bleibt teilbar, ältere Suchlinks funktionieren weiter. Tippen sucht sofort.
+- Geändert: Jede Unterlage erscheint einmal, mit der besten Fundstelle (bisher eine Zeile je Seite mit Treffer).
+- Geändert: In der Befehlspalette bleibt der Cursor im Feld; die Pfeiltasten wählen, Enter öffnet den markierten Treffer (bisher: die Suchseite).
+- Entfallen: Die vier Felder der alten Suchseite (Suchbegriff mit Schaltfläche „Suchen“, Kurs, Semester, Art) und die Filterknöpfe der Palette; dafür gibt es Reiter und Chips. Die aufklappbare Dokumentvorschau entfällt, weil die Fundstelle direkt unter dem Treffer steht.
+- Entfallen: Das ständig sichtbare Erfassungsfeld unten in der Palette. Schnell festhalten ist eine eigene Ansicht (Strg/⌘+Alt+N oder der Eintrag „Schnell festhalten“).
+
 ## 0.1.32 – Neues Design, neue Startseite und eigene Aufgaben (25.11.2026)
 
 - Neu: Komplett neues Design. Titelleiste mit Vor/Zurück, Seitenleiste direkt im Fenster mit Uli und dem heutigen Datum, Tabs und Seite in einem Panel, Schrift Inter, Petrol aus Uli als Markenfarbe und Orange für „jetzt“. Das bisherige globale Stylesheet ist gelöscht; nur die Raster einzelner Seiten wurden ohne alte Optik übernommen.

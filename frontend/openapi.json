@@ -14951,6 +14951,236 @@
         "title": "QueueItem",
         "type": "object"
       },
+      "RankedHitView": {
+        "properties": {
+          "course_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Course Id"
+          },
+          "course_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Course Name"
+          },
+          "date": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Date"
+          },
+          "date_role": {
+            "anyOf": [
+              {
+                "enum": [
+                  "updated",
+                  "due",
+                  "starts"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Date Role"
+          },
+          "done": {
+            "title": "Done",
+            "type": "boolean"
+          },
+          "excerpt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Excerpt"
+          },
+          "external": {
+            "title": "External",
+            "type": "boolean"
+          },
+          "group": {
+            "enum": [
+              "notes",
+              "material",
+              "tasks",
+              "dates",
+              "cards",
+              "courses",
+              "other"
+            ],
+            "title": "Group",
+            "type": "string"
+          },
+          "href": {
+            "title": "Href",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "course",
+              "note",
+              "course_note",
+              "jot",
+              "document",
+              "annotation",
+              "clip",
+              "task",
+              "assignment",
+              "event",
+              "deadline",
+              "exam",
+              "card",
+              "announcement",
+              "project",
+              "exercise",
+              "coding_task",
+              "assessment_task",
+              "mail"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "page": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Page"
+          },
+          "removed": {
+            "title": "Removed",
+            "type": "boolean"
+          },
+          "semester_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Semester Name"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "version_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Version Id"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "group",
+          "title",
+          "href",
+          "external",
+          "excerpt",
+          "course_id",
+          "course_name",
+          "semester_name",
+          "date",
+          "date_role",
+          "page",
+          "version_id",
+          "done",
+          "removed"
+        ],
+        "title": "RankedHitView",
+        "type": "object"
+      },
+      "RankedSearchView": {
+        "properties": {
+          "capped": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Capped",
+            "type": "array"
+          },
+          "counts": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Counts",
+            "type": "object"
+          },
+          "hits": {
+            "items": {
+              "$ref": "#/components/schemas/RankedHitView"
+            },
+            "title": "Hits",
+            "type": "array"
+          },
+          "partial": {
+            "title": "Partial",
+            "type": "boolean"
+          },
+          "skipped": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Skipped",
+            "type": "array"
+          },
+          "took_ms": {
+            "title": "Took Ms",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "hits",
+          "counts",
+          "capped",
+          "partial",
+          "skipped",
+          "took_ms"
+        ],
+        "title": "RankedSearchView",
+        "type": "object"
+      },
       "ReadAllInput": {
         "additionalProperties": false,
         "properties": {
@@ -19546,7 +19776,7 @@
   },
   "info": {
     "title": "UniOS",
-    "version": "0.1.31"
+    "version": "0.1.32"
   },
   "openapi": "3.1.0",
   "paths": {
@@ -33594,6 +33824,215 @@
           }
         },
         "summary": "Search Offline Index"
+      }
+    },
+    "/api/search/ranked": {
+      "get": {
+        "operationId": "ranked_api_search_ranked_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "default": "",
+              "maxLength": 400,
+              "title": "Q",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "group",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "notes",
+                    "material",
+                    "tasks",
+                    "dates",
+                    "cards",
+                    "courses",
+                    "other"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Group"
+            }
+          },
+          {
+            "in": "query",
+            "name": "course_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Course Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "semester_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Semester Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "label",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "items": {
+                    "type": "string"
+                  },
+                  "maxItems": 8,
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Label"
+            }
+          },
+          {
+            "in": "query",
+            "name": "questions",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Questions",
+              "type": "boolean"
+            }
+          },
+          {
+            "in": "query",
+            "name": "before",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Before"
+            }
+          },
+          {
+            "in": "query",
+            "name": "titles_only",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Titles Only",
+              "type": "boolean"
+            }
+          },
+          {
+            "in": "query",
+            "name": "exclude",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "items": {
+                    "enum": [
+                      "course",
+                      "note",
+                      "course_note",
+                      "jot",
+                      "document",
+                      "annotation",
+                      "clip",
+                      "task",
+                      "assignment",
+                      "event",
+                      "deadline",
+                      "exam",
+                      "card",
+                      "announcement",
+                      "project",
+                      "exercise",
+                      "coding_task",
+                      "assessment_task",
+                      "mail"
+                    ],
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Exclude"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RankedSearchView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Ranked"
       }
     },
     "/api/semesters": {

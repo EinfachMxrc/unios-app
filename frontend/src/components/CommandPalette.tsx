@@ -1,213 +1,138 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import './CommandPalette.css'
+import '@/components/search/search.css'
 
 import { useContext, useEffect, useRef, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
 import { useT } from '@/i18n/useT'
-import { ArrowRight, Clock3, FilePlus2, ListPlus, RefreshCw, Search as SearchIcon, type LucideIcon } from 'lucide-react'
+import { Search as SearchIcon } from 'lucide-react'
 import { Dialog } from 'radix-ui'
 import { Button } from '@/components/ui/button'
-import { activeIntlLocale, request, useApi } from '@/api'
-import type { CoursesResponse, SystemResponse } from '@/types'
-import { areaForPath, sidebarCatalog } from '@/components/sidebarCatalog'
-import { clearRecentObjects, useRecentObjects } from '@/lib/recentObjects'
+import { request } from '@/api'
+import type { SystemResponse } from '@/types'
+import { areaForPath } from '@/components/sidebarCatalog'
+import { useRecentObjects } from '@/lib/recentObjects'
 import { useWorkspaceState } from '@/lib/workspaceState'
-import { beginNewFreeNote } from '@/lib/sourceNoteSave'
 import { HostContext } from '@/hooks/host'
 import { JotCapture } from '@/components/JotCapture'
 import { useMoodleRefresh } from '@/hooks/useMoodleRefresh'
 import { useHostOnline } from '@/hostAvailability'
-import { matchesMensa } from '@/lib/mensa'
-import { matchesRooms } from '@/lib/rooms'
 import { usePreferences } from '@/preferences'
 import { RegistryActions } from '@/components/RegistryActions'
-import { selectCommandPaletteHits } from './commandPaletteHits'
-import { useCommandPaletteSearch } from './useCommandPaletteSearch'
-import {
-  EnterHint,
-  HIT_FILTERS,
-  HIT_ICONS,
-  HitFilters,
-  Highlighted,
-  KEYS,
-  PaletteFooter,
-  type HitFilter,
-} from './CommandPaletteParts'
 import { extractApiErrorMessage } from '@/hooks/useApiMutation'
-const NEW_TASK = '/deadlines?new=task#tasks'
+import { SearchField } from '@/components/search/SearchField'
+import { TypeTabs, nextGroup } from '@/components/search/TypeTabs'
+import { useListHighlight } from '@/components/search/useListHighlight'
+import { useOpenTarget } from '@/components/search/useOpenTarget'
+import {
+  useFilterInput,
+  useFilterSources,
+  useHiddenKinds,
+  useOfflineIndex,
+  useSearchResults,
+} from '@/components/search/useSearch'
+import {
+  SEARCH_GROUPS,
+  resultsPageParams,
+  type SearchGroup,
+  type SearchHit,
+  type SearchInput,
+} from '@/components/search/searchModel'
+import { KEYS, PaletteFooter, isMac } from './CommandPaletteParts'
+import { PaletteList } from './palette/PaletteList'
+import { usePaletteCommands } from './palette/usePaletteCommands'
+import { usePaletteSections, type PaletteMode } from './palette/usePaletteSections'
+
+type View = PaletteMode | 'capture'
+type Panel = 'actions' | 'backup' | null
+
+const LIST_ID = 'command-list'
+// Full text waits for a short pause; quick open compares titles only and answers at once.
+const SEARCH_DELAY = 120
+const RESULT_LIMIT = 40
+const EMPTY: SearchInput = { text: '', chips: [] }
+const isGroup = (value: unknown): value is SearchGroup | null =>
+  value === null || SEARCH_GROUPS.includes(value as SearchGroup)
 
 /**
- * Cmd/Ctrl+K: one field to open any page, find a PDF passage or note, run an
- * action, or capture a thought without leaving the current page.
+ * Cmd/Ctrl+K searches everything, Cmd/Ctrl+P jumps by title, Cmd/Ctrl+Shift+P
+ * runs commands; Cmd/Ctrl+Alt+N captures a thought without leaving the page.
  */
 export function CommandPalette() {
-  const navigate = useNavigate()
-  const host = useContext(HostContext)
-  const online = useHostOnline()
   const preferences = usePreferences()
-  const recent = useRecentObjects().filter((item) => {
-    const area = areaForPath(item.to.split('?')[0])
-    return area && (!area.module || preferences.modules[area.module])
-  })
   const { t } = useT('commandPalette')
-  const { t: tShell } = useT('shell')
-  const { t: tMore } = useT('more')
-  const { t: tNav } = useT('nav')
-  const triggerText = t(preferences.modules.search ? 'triggerText' : 'navigationText')
-  const shortcutHint = t(/Mac|iPhone|iPad/i.test(navigator.platform) ? 'shortcutHintMac' : 'shortcutHintOther')
-  const captureShortcut = t(/Mac|iPhone|iPad/i.test(navigator.platform) ? 'captureShortcutMac' : 'captureShortcutOther')
+  const searchable = preferences.modules.search
+  const triggerText = t(searchable ? 'triggerText' : 'navigationText')
+  const shortcutHint = t(isMac() ? 'shortcutHintMac' : 'shortcutHintOther')
   const [open, setOpen] = useWorkspaceState('palette:open', false, { persist: false })
-  const inputRef = useRef<HTMLInputElement>(null)
+  const [view, setView] = useWorkspaceState<View>('palette:view', 'search', { persist: false })
+  // Kept outside the dialog content: a page that finishes loading behind the open
+  // palette rebuilds it, and the typed words must survive that.
+  const [input, setInput] = useWorkspaceState<SearchInput>('palette:input', EMPTY, { persist: false })
+  const [group, setGroup] = useWorkspaceState<SearchGroup | null>('palette:group', null, {
+    persist: false,
+    valid: isGroup,
+  })
+  const [actionsRequested, setActionsRequested] = useState(false)
   const returnFocus = useRef<HTMLElement | null>(null)
-  const [actionsOpen, setActionsOpen] = useState(false)
-  const [backupConfirm, setBackupConfirm] = useState(false)
-  const { data: courses } = useApi<CoursesResponse>('/api/courses')
-  const [query, setQuery] = useState('')
-  const [system, setSystem] = useState<SystemResponse | null>(null)
-  const [loading, setLoading] = useState(false)
-  const [message, setMessage] = useState('')
-  const [kindFilter, setKindFilter] = useState<HitFilter | null>(null)
-  const [courseFilter, setCourseFilter] = useState('')
-  const search = useCommandPaletteSearch(query, preferences.modules.search && open && online)
-  const hits = search?.results
-    ? selectCommandPaletteHits(search.results, {
-        kinds: kindFilter ? HIT_FILTERS[kindFilter] : undefined,
-        course: courseFilter || null,
-      })
-    : []
-  // Ctrl/Cmd+Alt+N opens the palette straight in the capture field and leaves the current page as it is.
-  const [captureFirst, setCaptureFirst] = useState(false)
+  const escape = useRef<() => boolean>(() => false)
+
   useEffect(() => {
-    // Also covers closing through the shortcut or a command, which bypasses onOpenChange.
-    if (!open) setCaptureFirst(false)
-  }, [open])
-  useEffect(() => {
+    function show(next: View) {
+      if (!open) {
+        setInput(EMPTY)
+        setGroup(null)
+      }
+      setView(next)
+      setOpen(true)
+    }
     function onKeyDown(event: KeyboardEvent) {
-      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+      if (!(event.metaKey || event.ctrlKey)) return
+      const key = event.key.toLowerCase()
+      const target: View | null =
+        key === 'k' ? 'search' : key === 'p' && !event.altKey ? (event.shiftKey ? 'commands' : 'quick') : null
+      if (target) {
+        // Also keeps the browser from opening its print dialog.
         event.preventDefault()
-        setOpen((value) => !value)
+        // The same shortcut closes again; another one switches the view.
+        if (open && view === target) setOpen(false)
+        else show(target)
       }
       // event.code, because Option+N on a Mac types a dead key instead of "n".
       // Windows reports AltGr as Ctrl+Alt; a layout that types another character there keeps it.
-      const typesN = event.metaKey || event.key.toLowerCase() === 'n'
-      if ((event.metaKey || event.ctrlKey) && event.altKey && !event.shiftKey && event.code === 'KeyN' && typesN) {
+      const typesN = event.metaKey || key === 'n'
+      if (event.altKey && !event.shiftKey && event.code === 'KeyN' && typesN) {
         event.preventDefault()
-        setCaptureFirst(true)
-        setOpen(true)
+        show('capture')
       }
     }
     const actions = () => {
-      setOpen(true)
-      setActionsOpen(true)
+      setActionsRequested(true)
+      show('commands')
     }
-    const openSearch = () => setOpen(true)
-    window.addEventListener('unios:open-search', openSearch)
+    const search = () => show('search')
+    window.addEventListener('unios:open-search', search)
     window.addEventListener('unios:actions', actions)
     window.addEventListener('keydown', onKeyDown)
     return () => {
       window.removeEventListener('keydown', onKeyDown)
-      window.removeEventListener('unios:open-search', openSearch)
+      window.removeEventListener('unios:open-search', search)
       window.removeEventListener('unios:actions', actions)
     }
-  }, [setOpen])
-  useEffect(() => {
-    if (!open) return
-    const controller = new AbortController()
-    setQuery('')
-    setKindFilter(null)
-    setCourseFilter('')
-    setMessage('')
-    setSyncRequested(false)
-    setSystem(null)
-    setLoading(true)
-    request<SystemResponse>('/api/system', { signal: controller.signal })
-      .then(setSystem)
-      .catch((cause) => {
-        if (!controller.signal.aborted) setMessage(extractApiErrorMessage(cause))
-      })
-      .finally(() => {
-        if (!controller.signal.aborted) setLoading(false)
-      })
-    return () => controller.abort()
-  }, [open])
-  const commands: { label: string; to: string; icon?: LucideIcon }[] = [
-    ...sidebarCatalog(preferences, tNav, tShell, tMore).map((item) => ({
-      label: item.label,
-      to: item.to,
-      icon: item.icon,
-    })),
-    ...(preferences.modules.courses ? [{ label: t('dueCards'), to: '/study' }] : []),
-    { label: t('openQuestions'), to: '/collections?preset=questions' },
-    { label: t('entityActions'), to: 'actions' },
-    { label: t('backup'), to: 'backup' },
-    ...(preferences.modules.courses ? (courses?.courses ?? []) : []).map((item) => ({
-      label: item.name,
-      to: `/courses/${item.id}`,
-    })),
-    { label: t('syncData'), to: 'sync' },
-  ]
-  const create: typeof commands = [
-    { label: t('newNote'), to: '/notes?new=1', icon: FilePlus2 },
-    ...(preferences.modules.deadlines ? [{ label: t('newTask'), to: NEW_TASK, icon: ListPlus }] : []),
-  ]
-  const matching = (label: string) =>
-    label.toLocaleLowerCase(activeIntlLocale()).includes(query.toLocaleLowerCase(activeIntlLocale()))
-  const creating = create.filter((item) => matching(item.label))
-  const destinations = commands.filter(
-    (item) =>
-      (item.to === '/mensa' && matchesMensa(query)) ||
-      (item.to === '/rooms' && matchesRooms(query)) ||
-      matching(item.label),
-  )
-  // Keyboard order and Enter follow what is on screen: creating comes first.
-  const visible = [...creating, ...destinations]
-  const sync = useMoodleRefresh()
-  const [syncRequested, setSyncRequested] = useState(false)
-  useEffect(() => {
-    if (syncRequested && sync.result)
-      setMessage(sync.result === 'success' ? t('syncSuccess') : t('syncFinishedCheckStatus'))
-  }, [syncRequested, sync.result, t])
-  const canSync = online && host?.mode === 'host' && system?.moodle_configured && !sync.busy
-  function runCommand(to: string) {
-    if (to === 'actions') {
-      setActionsOpen(true)
-      return
-    }
-    if (to === 'backup') {
-      setBackupConfirm(true)
-      return
-    }
-    if (to !== 'sync') {
-      setOpen(false)
-      if (/^https:\/\//.test(to)) {
-        window.open(to, '_blank', 'noopener,noreferrer')
-        return
-      }
-      if (to === '/notes?new=1') beginNewFreeNote()
-      navigate(to)
-      return
-    }
-    if (!canSync) return
-    setMessage('')
-    setSyncRequested(true)
-    sync.refresh()
-  }
-  function runSearch() {
-    const value = query.trim()
-    if (!value || !preferences.modules.search) return
-    setOpen(false)
-    navigate(`/search?q=${encodeURIComponent(value)}`)
-  }
-  const typed = query.trim()
-  const exactCommand = visible.find(
-    (item) => item.label.toLocaleLowerCase(activeIntlLocale()) === typed.toLocaleLowerCase(activeIntlLocale()),
-  )
-  // Same order as the Enter handler: an exact command, else a full search, else the first command.
-  const enterTarget = exactCommand?.to ?? (typed && preferences.modules.search ? 'search' : visible[0]?.to)
-  const status = message || (loading ? t('checkingConnection') : !system ? t('connectionUnknown') : '')
+  }, [open, view, setOpen, setView, setInput, setGroup])
+
   return (
-    <Dialog.Root open={open} onOpenChange={setOpen}>
+    <Dialog.Root
+      open={open}
+      onOpenChange={(next) => {
+        if (next) {
+          setView('search')
+          setInput(EMPTY)
+          setGroup(null)
+        } else setActionsRequested(false)
+        setOpen(next)
+      }}
+    >
       <Dialog.Trigger asChild>
         <Button variant="outline" className="top-search-trigger" title={t('openButtonTitle')}>
           <SearchIcon size={17} aria-hidden="true" /> <span>{triggerText}</span> <kbd>{shortcutHint}</kbd>{' '}
@@ -223,8 +148,9 @@ export function CommandPalette() {
             returnFocus.current = document.activeElement instanceof HTMLElement ? document.activeElement : null
             event.preventDefault()
             // The capture field takes over once it is ready; on a read-only device it
-            // never is, so the search field holds the focus until then.
-            inputRef.current?.focus()
+            // never is, so the dialog itself holds the focus until then.
+            const dialog = event.currentTarget as HTMLElement
+            ;(dialog.querySelector<HTMLElement>('[role="combobox"]') ?? dialog).focus()
           }}
           onCloseAutoFocus={(event) => {
             if (returnFocus.current?.isConnected && returnFocus.current.getClientRects().length > 0) {
@@ -232,199 +158,313 @@ export function CommandPalette() {
               returnFocus.current.focus({ preventScroll: true })
             }
           }}
-          onKeyDown={(event) => {
-            if (
-              !['ArrowDown', 'ArrowUp'].includes(event.key) ||
-              (event.target instanceof Element && event.target.closest('select,textarea'))
-            )
-              return
-            const buttons = [
-              ...event.currentTarget.querySelectorAll<HTMLButtonElement>('.command-list .command-item:not(:disabled)'),
-            ]
-            if (!buttons.length) return
-            const index = buttons.indexOf(document.activeElement as HTMLButtonElement)
-            const next =
-              index < 0 ? 0 : (index + (event.key === 'ArrowDown' ? 1 : -1) + buttons.length) % buttons.length
-            event.preventDefault()
-            buttons[next].focus()
+          onEscapeKeyDown={(event) => {
+            // The first Escape closes open filter suggestions, the next one the palette.
+            if (escape.current()) event.preventDefault()
           }}
         >
           <Dialog.Title className="sr-only">{t('title')}</Dialog.Title>
           <Dialog.Description id="command-description" className="sr-only">
             {t('description')}
           </Dialog.Description>
-          <div className="command-search">
-            <SearchIcon size={20} aria-hidden="true" />
-            <input
-              ref={inputRef}
-              className="command-input"
-              aria-label={t('inputLabel')}
-              placeholder={t('inputPlaceholder')}
-              maxLength={400}
-              value={query}
-              onChange={(event) => {
-                setQuery(event.target.value)
-              }}
-              onKeyDown={(event) => {
-                if (event.key === 'Enter') {
-                  if (exactCommand) runCommand(exactCommand.to)
-                  else if (typed) runSearch()
-                  else if (visible[0]) runCommand(visible[0].to)
-                }
-              }}
-            />
-            <Dialog.Close asChild>
-              <button type="button" className="command-close" aria-label={t('closeLabel')}>
-                {KEYS.escape}
-              </button>
-            </Dialog.Close>
-          </div>
-          <div className="command-list" aria-label={t('commandsLabel')}>
-            {!typed && recent.length > 0 && (
-              <section aria-label={t('recentObjects')}>
-                <div className="command-recent-heading">
-                  <p className="command-section-label">{t('recentObjects')}</p>
-                  <button type="button" className="command-clear" onClick={clearRecentObjects}>
-                    {t('clearRecent')}
-                  </button>
-                </div>
-                {recent.slice(0, 5).map((item) => (
-                  <button type="button" key={item.to} className="command-item" onClick={() => runCommand(item.to)}>
-                    <Clock3 size={16} aria-hidden="true" />
-                    <span className="command-label">{item.title}</span>
-                  </button>
-                ))}
-              </section>
-            )}
-            {preferences.modules.search && typed.length >= 2 && (
-              <div className="command-results" aria-label={t('resultsLabel')}>
-                <p className="command-section-label">
-                  {t('contentLabel')} {search?.searching ? t('searching') : ''}
-                </p>
-                <HitFilters
-                  kind={kindFilter}
-                  onKind={setKindFilter}
-                  course={courseFilter}
-                  onCourse={setCourseFilter}
-                  courses={preferences.modules.courses ? (courses?.courses ?? []).map((item) => item.name) : []}
-                />
-                {search?.error && (
-                  <p role="alert" className="command-empty">
-                    {t('searchFailed', { error: search.error })}
-                  </p>
-                )}
-                {hits.map((item) => {
-                  const Icon = HIT_ICONS[item.kind]
-                  return (
-                    <button
-                      type="button"
-                      key={item.key}
-                      className="command-item command-hit"
-                      onClick={() => void runCommand(item.to)}
-                    >
-                      <Icon size={16} aria-hidden="true" />
-                      <span className="command-label">
-                        <strong>
-                          <Highlighted text={item.label} query={typed} />
-                        </strong>
-                        <small>
-                          <Highlighted
-                            query={typed}
-                            text={t(item.detailKey, {
-                              course: item.course ?? t('withoutCourse'),
-                              page: item.page,
-                              excerpt: item.excerpt,
-                            })}
-                          />
-                        </small>
-                      </span>
-                    </button>
-                  )
-                })}
-              </div>
-            )}
-            {preferences.modules.search && typed && (
-              <button type="button" className="command-item" onClick={runSearch}>
-                <SearchIcon size={16} aria-hidden="true" />
-                <span className="command-label">{t('searchAllFor', { query: typed })}</span>
-                {enterTarget === 'search' && <EnterHint />}
-              </button>
-            )}
-            {(
-              [
-                [t('createLabel'), creating],
-                [t('commandsLabel'), destinations],
-              ] as const
-            ).map(([heading, items]) =>
-              items.length ? (
-                <section key={heading} aria-label={heading}>
-                  <p className="command-section-label">{heading}</p>
-                  {items.map((item) => {
-                    const Icon = item.to === 'sync' ? RefreshCw : (item.icon ?? ArrowRight)
-                    return (
-                      <button
-                        type="button"
-                        key={item.to}
-                        className="command-item"
-                        disabled={item.to === 'sync' && !canSync}
-                        onClick={() => void runCommand(item.to)}
-                      >
-                        <Icon
-                          size={16}
-                          aria-hidden="true"
-                          className={item.to === 'sync' && sync.busy ? 'animate-spin' : ''}
-                        />
-                        <span className="command-label">
-                          <Highlighted text={item.label} query={typed} />
-                        </span>
-                        {enterTarget === item.to && <EnterHint />}
-                      </button>
-                    )
-                  })}
-                </section>
-              ) : null,
-            )}
-            {!visible.length && !hits.length && <p className="command-empty">{t('noMatchingCommand')}</p>}
-          </div>
-          {actionsOpen && (
-            <div className="command-panel">
-              <RegistryActions />
-            </div>
-          )}
-          {backupConfirm && (
-            <section className="command-panel">
-              <p>{t('backupConfirm')}</p>
-              <Button
-                disabled={!online || host?.mode !== 'host'}
-                onClick={() => {
-                  void request('/api/jobs', {
-                    method: 'POST',
-                    body: JSON.stringify({ kind: 'backup', confirmed: true }),
-                  })
-                    .then(() => {
-                      setOpen(false)
-                      setBackupConfirm(false)
-                      navigate('/jobs')
-                    })
-                    .catch((error) => setMessage(extractApiErrorMessage(error)))
-                }}
-              >
-                {t('runAction')}
-              </Button>
-              <Button variant="ghost" onClick={() => setBackupConfirm(false)}>
-                {t('closeLabel')}
-              </Button>
-            </section>
-          )}
-          <div className="command-capture">
-            <p className="command-section-label">
-              {t('quickCapture')} <kbd>{captureShortcut}</kbd>
-            </p>
-            <JotCapture compact autoFocus={captureFirst} />
-          </div>
-          <PaletteFooter status={status} />
+          <PaletteBody
+            view={view}
+            onView={setView}
+            input={input}
+            setInput={setInput}
+            group={group}
+            setGroup={setGroup}
+            close={() => setOpen(false)}
+            actionsRequested={actionsRequested}
+            escape={escape}
+          />
         </Dialog.Content>
       </Dialog.Portal>
     </Dialog.Root>
+  )
+}
+
+/** The content of the open palette. */
+function PaletteBody({
+  view,
+  onView,
+  input,
+  setInput,
+  group,
+  setGroup,
+  close,
+  actionsRequested,
+  escape,
+}: {
+  view: View
+  onView: (view: View) => void
+  input: SearchInput
+  setInput: (input: SearchInput) => void
+  group: SearchGroup | null
+  setGroup: (group: SearchGroup | null) => void
+  close: () => void
+  actionsRequested: boolean
+  escape: { current: () => boolean }
+}) {
+  const follow = useOpenTarget()
+  const host = useContext(HostContext)
+  const online = useHostOnline()
+  const preferences = usePreferences()
+  const searchable = preferences.modules.search
+  const { t } = useT('commandPalette')
+  const { t: tSearch } = useT('search')
+  const inputRef = useRef<HTMLInputElement>(null)
+  const [panel, setPanel] = useState<Panel>(actionsRequested ? 'actions' : null)
+  const [system, setSystem] = useState<SystemResponse | null>(null)
+  const [loading, setLoading] = useState(true)
+  const [message, setMessage] = useState('')
+
+  useEffect(() => {
+    if (actionsRequested) setPanel('actions')
+  }, [actionsRequested])
+  useEffect(() => {
+    const controller = new AbortController()
+    request<SystemResponse>('/api/system', { signal: controller.signal })
+      .then(setSystem)
+      .catch((cause) => {
+        if (!controller.signal.aborted) setMessage(extractApiErrorMessage(cause))
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setLoading(false)
+      })
+    return () => controller.abort()
+  }, [])
+  // Only on a view change: on opening, the dialog moves the focus itself, after it
+  // has remembered where to return to.
+  const shownView = useRef(view)
+  useEffect(() => {
+    if (shownView.current === view) return
+    shownView.current = view
+    if (view !== 'capture') inputRef.current?.focus()
+  }, [view])
+
+  const sync = useMoodleRefresh()
+  const [syncRequested, setSyncRequested] = useState(false)
+  useEffect(() => {
+    if (syncRequested && sync.result)
+      setMessage(sync.result === 'success' ? t('syncSuccess') : t('syncFinishedCheckStatus'))
+  }, [syncRequested, sync.result, t])
+  const canSync = Boolean(online && host?.mode === 'host' && system?.moodle_configured && !sync.busy)
+
+  function openTarget(to: string, newTab: boolean) {
+    if (!follow(to, newTab, close)) setMessage(t('tooManyTabs'))
+  }
+
+  const mode: PaletteMode = view === 'capture' ? 'search' : view
+  // The palette only reads the saved text; the results page is what keeps it up to date.
+  const offlineIndex = useOfflineIndex(false)
+  const sources = useFilterSources(offlineIndex.data)
+  const filters = useFilterInput(input, setInput, sources, setGroup)
+  const hidden = useHiddenKinds()
+  const finding = searchable && view !== 'capture' && mode !== 'commands'
+  const asked = finding
+    ? {
+        text: filters.query,
+        chips: input.chips,
+        group: mode === 'search' ? group : null,
+        titlesOnly: mode === 'quick',
+        exclude: hidden,
+        limit: RESULT_LIMIT,
+      }
+    : null
+  const search = useSearchResults(asked, offlineIndex.data, mode === 'quick' ? 0 : SEARCH_DELAY)
+
+  const recents = useRecentObjects().filter((item) => {
+    const area = areaForPath(item.to.split('?')[0])
+    return area && (!area.module || preferences.modules[area.module])
+  })
+  const commands = usePaletteCommands({
+    open: openTarget,
+    showActions: () => setPanel('actions'),
+    confirmBackup: () => setPanel('backup'),
+    capture: () => onView('capture'),
+    sync: () => {
+      if (!canSync) return
+      setMessage('')
+      setSyncRequested(true)
+      sync.refresh()
+    },
+    canSync,
+    syncing: sync.busy,
+    hasRecents: recents.length > 0,
+  })
+  function openResults(newTab: boolean) {
+    const params = resultsPageParams({ text: filters.query.trim(), chips: input.chips, group })
+    openTarget(`/search?${params.toString()}`, newTab)
+  }
+  const sections = usePaletteSections({
+    mode,
+    input,
+    query: filters.query,
+    group,
+    suggestions: filters.suggestions,
+    result: search.data,
+    commands,
+    recents,
+    searchable,
+    open: openTarget,
+    openHit: (hit: SearchHit, newTab) => openTarget(hit.href, newTab),
+    openResults,
+    pick: filters.pick,
+  })
+  const rows = sections.flatMap((section) => section.rows)
+  const highlight = useListHighlight(rows.map((row) => row.id))
+  const [moved, setMoved] = useState(false)
+
+  // Enter pressed before the answer arrived opens the best hit of what was typed, not an older one.
+  const waiting = useRef<{ newTab: boolean } | null>(null)
+  useEffect(() => {
+    if (!waiting.current || !search.fresh) return
+    const { newTab } = waiting.current
+    waiting.current = null
+    rows[0]?.run(newTab)
+  })
+  escape.current = () => {
+    if (!filters.suggestions.length) return false
+    filters.dismiss()
+    return true
+  }
+  function change(next: () => void) {
+    waiting.current = null
+    setMoved(false)
+    next()
+  }
+
+  const status =
+    message ||
+    (search.offline && finding ? tSearch('offlineSearching') : '') ||
+    (loading ? t('checkingConnection') : !system ? t('connectionUnknown') : '')
+  const typed = filters.query.trim()
+  const asking = Boolean(typed) || input.chips.length > 0
+  const nothing = asking && search.fresh && !filters.suggestions.length
+
+  return (
+    <>
+      <div className="command-search">
+        {view === 'capture' ? (
+          <p className="command-heading">
+            {t('quickCapture')} <kbd>{t(isMac() ? 'captureShortcutMac' : 'captureShortcutOther')}</kbd>
+          </p>
+        ) : (
+          <SearchField
+            inputRef={inputRef}
+            label={t(mode === 'commands' ? 'inputLabel' : mode === 'quick' ? 'quickLabel' : 'searchLabel')}
+            placeholder={t(
+              mode === 'commands'
+                ? 'inputPlaceholder'
+                : !searchable
+                  ? 'navigationPlaceholder'
+                  : mode === 'quick'
+                    ? 'quickPlaceholder'
+                    : 'searchPlaceholder',
+            )}
+            value={input.text}
+            chips={mode === 'commands' ? [] : input.chips}
+            list={{ id: LIST_ID, activeId: highlight.active }}
+            onChange={(text) => change(() => (finding ? filters.change(text) : setInput({ text, chips: input.chips })))}
+            onRemove={(chip) => change(() => filters.remove(chip))}
+            onKeyDown={(event) => {
+              if (event.nativeEvent.isComposing) return
+              if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+                event.preventDefault()
+                setMoved(true)
+                highlight.move(event.key === 'ArrowDown' ? 1 : -1)
+              } else if (event.key === 'Tab' && mode === 'search' && searchable && !filters.suggestions.length) {
+                event.preventDefault()
+                // The dialog's focus loop would otherwise still move the focus on Shift+Tab.
+                event.stopPropagation()
+                change(() => setGroup(nextGroup(group, event.shiftKey ? -1 : 1)))
+              } else if (event.key === 'Backspace' && !input.text && input.chips.length) {
+                event.preventDefault()
+                change(filters.removeLast)
+              } else if (event.key === 'Enter') {
+                event.preventDefault()
+                const newTab = event.ctrlKey || event.metaKey
+                if (finding && !filters.suggestions.length && filters.finish()) return
+                if (event.shiftKey && finding) return openResults(newTab)
+                const row = rows.find((item) => item.id === highlight.active)
+                if (!search.fresh && !moved && !row?.immediate) waiting.current = { newTab }
+                else if (row && !row.disabled) row.run(newTab)
+              }
+            }}
+          />
+        )}
+        <Dialog.Close asChild>
+          <button type="button" className="command-close" aria-label={t('closeLabel')}>
+            {KEYS.escape}
+          </button>
+        </Dialog.Close>
+      </div>
+      {view === 'capture' ? (
+        <div className="command-capture">
+          <JotCapture compact autoFocus />
+        </div>
+      ) : (
+        <>
+          {mode === 'search' && searchable && (
+            <TypeTabs
+              group={group}
+              onGroup={(next) => change(() => setGroup(next))}
+              result={asking ? search.data : null}
+              listId={LIST_ID}
+            />
+          )}
+          <PaletteList
+            listId={LIST_ID}
+            label={t(mode === 'commands' ? 'commandsLabel' : 'resultsLabel')}
+            sections={sections}
+            active={highlight.active}
+            busy={!search.fresh}
+            onPoint={(id) => {
+              setMoved(true)
+              highlight.point(id)
+            }}
+          >
+            {search.error && (
+              <p role="alert" className="command-empty">
+                {tSearch('failed', { error: search.error })}
+              </p>
+            )}
+            {finding && !search.fresh && !search.data && <p className="command-empty">{t('searching')}</p>}
+            {nothing && finding && search.data && !search.data.hits.length && (
+              <p className="command-empty" role="status">
+                {tSearch('noResultsTitle')}
+              </p>
+            )}
+            {search.data?.partial && finding && <p className="command-note">{tSearch('partial')}</p>}
+            {!finding && !rows.length && <p className="command-empty">{t('noMatchingCommand')}</p>}
+          </PaletteList>
+        </>
+      )}
+      {panel === 'actions' && (
+        <div className="command-panel">
+          <RegistryActions />
+        </div>
+      )}
+      {panel === 'backup' && (
+        <section className="command-panel">
+          <p>{t('backupConfirm')}</p>
+          <Button
+            disabled={!online || host?.mode !== 'host'}
+            onClick={() => {
+              void request('/api/jobs', { method: 'POST', body: JSON.stringify({ kind: 'backup', confirmed: true }) })
+                .then(() => openTarget('/jobs', false))
+                .catch((error) => setMessage(extractApiErrorMessage(error)))
+            }}
+          >
+            {t('runAction')}
+          </Button>
+          <Button variant="ghost" onClick={() => setPanel(null)}>
+            {t('closeLabel')}
+          </Button>
+        </section>
+      )}
+      <PaletteFooter mode={view} onMode={onView} searchable={searchable} status={status} />
+    </>
   )
 }
