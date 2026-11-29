@@ -248,10 +248,7 @@
   backdrop-filter: blur(2px);
 }
 
-/* ---- Notes: the empty canvas breathes ---- */
+/* ---- Note canvas ---- */
 .note-canvas {
   border-radius: var(--ui-radius-overlay);
-}
-.note-welcome {
-  padding: 28px;
 }

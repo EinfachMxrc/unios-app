@@ -559,60 +559,6 @@ input[type='file'] {
   color: var(--app-text);
 }
 
-/* ---- Notes list ---- */
-.note-list-item {
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  width: 100%;
-  padding: 7px 8px;
-  border-radius: var(--ui-radius-item);
-  color: var(--app-text);
-  text-align: start;
-}
-.note-list-item svg {
-  flex: none;
-  margin-top: 2px;
-  color: var(--app-muted);
-}
-.note-list-item > span {
-  display: grid;
-  min-width: 0;
-}
-.note-list-item strong {
-  overflow: hidden;
-  font-size: 0.84rem;
-  font-weight: 500;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.note-list-item small {
-  overflow: hidden;
-  color: var(--app-muted);
-  font-size: 0.72rem;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.note-list-item:hover {
-  background: var(--nav-hover);
-}
-.note-list-item.is-selected {
-  background: var(--nav-active);
-}
-.note-list-item.is-selected svg {
-  color: var(--app-accent);
-}
-.note-list-empty {
-  display: grid;
-  gap: 4px;
-  padding: 10px 8px;
-  color: var(--app-muted);
-  font-size: 0.8rem;
-}
-.note-list-empty strong {
-  color: var(--app-text);
-}
-
 /* ---- Offline details ---- */
 .offline-capabilities {
   margin-top: 10px;

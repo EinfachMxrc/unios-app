@@ -34,6 +34,11 @@
 .command-search:has(.command-input:focus-visible) {
   box-shadow: inset 0 -2px 0 var(--app-accent);
 }
+/* A note title is the head of its page; focus shows as an underline instead of a box. */
+.note-form .note-title-input:focus-visible {
+  outline: none;
+  box-shadow: 0 2px 0 var(--app-accent);
+}
 html[data-high-contrast='true'] {
   --app-muted: #303030;
   --muted-foreground: #303030;

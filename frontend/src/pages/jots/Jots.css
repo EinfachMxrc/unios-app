@@ -1,0 +1,221 @@
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+.jot-compose {
+  margin-bottom: 24px;
+  padding: 14px;
+  border: 1px solid var(--app-border);
+  border-radius: var(--ui-radius-panel);
+  background: var(--app-surface-alt);
+}
+
+/* ---- Ready-made lists ---- */
+.jot-views {
+  display: flex;
+  gap: 4px;
+  overflow-x: auto;
+  margin-bottom: 8px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--app-border);
+}
+.jot-views button {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 7px;
+  min-height: 32px;
+  padding: 4px 12px;
+  border-radius: var(--ui-radius-item);
+  color: var(--app-muted);
+  font-size: 0.82rem;
+  font-weight: 540;
+}
+.jot-views button:hover {
+  background: var(--nav-hover);
+  color: var(--app-text);
+}
+.jot-views button[aria-pressed='true'] {
+  background: var(--app-blue-soft);
+  color: var(--app-text);
+}
+.jot-views span {
+  color: var(--app-muted);
+  font-size: 0.72rem;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- Rows ---- */
+.jot-row {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 12px;
+  padding: 14px 6px;
+  border-bottom: 1px solid var(--app-border);
+  scroll-margin-top: 90px;
+}
+.jot-row:last-child {
+  border-bottom: 0;
+}
+.jot-row.is-pending {
+  grid-template-columns: minmax(0, 1fr);
+}
+.jot-row:target {
+  border-radius: var(--ui-radius-panel);
+  background: var(--app-blue-soft);
+  padding-inline: 12px;
+}
+.jot-kind {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--warm-soft);
+  color: var(--warm);
+}
+/* Worked-in entries step back; the accent marks what still waits. */
+.jot-row.is-incorporated .jot-kind {
+  background: var(--app-surface-alt);
+  color: var(--app-muted);
+}
+.jot-main {
+  min-width: 0;
+}
+.jot-body {
+  margin: 3px 0 6px;
+  font-size: 0.88rem;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.jot-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  color: var(--app-muted);
+  font-size: 0.74rem;
+}
+.jot-meta a,
+.jot-done a {
+  color: var(--app-accent);
+}
+.jot-done {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin: 8px 0 0;
+  color: var(--app-muted);
+  font-size: 0.78rem;
+}
+.jot-done svg {
+  flex: none;
+  margin-top: 2px;
+  color: var(--positive);
+}
+.jot-done small {
+  margin-inline-start: 6px;
+  color: var(--app-faint);
+}
+.jot-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+}
+.jot-tools {
+  display: flex;
+  gap: 2px;
+}
+.jot-tools button {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: var(--ui-radius-control);
+  color: var(--app-muted);
+}
+.jot-tools button:hover,
+.jot-tools button[aria-expanded='true'] {
+  background: var(--nav-hover);
+  color: var(--app-text);
+}
+.jot-tools .jot-trash:hover {
+  color: var(--destructive);
+}
+.jot-panel {
+  margin-top: 12px;
+  padding: 12px;
+  border: 1px solid var(--app-border);
+  border-radius: var(--ui-radius-panel);
+  background: var(--app-surface-alt);
+}
+.jot-course-choice,
+.jot-assignment {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.jot-assignment {
+  margin-block: 10px;
+}
+.jot-panel select {
+  max-width: 100%;
+}
+
+/* ---- Confirmation ---- */
+.jot-notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+  padding: 8px 12px;
+  border: 1px solid color-mix(in srgb, var(--positive) 40%, var(--app-border));
+  border-radius: var(--ui-radius-panel);
+  font-size: 0.82rem;
+}
+.jot-notice > svg {
+  flex: none;
+  color: var(--positive);
+}
+.jot-notice > span {
+  flex: 1 1 14rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.jot-notice a {
+  color: var(--app-accent);
+}
+
+@media (max-width: 700px) {
+  /* All four lists stay visible on a phone. */
+  .jot-views {
+    gap: 0;
+  }
+  .jot-views button {
+    gap: 4px;
+    padding-inline: 8px;
+    font-size: 0.76rem;
+  }
+  .jot-row {
+    grid-template-columns: 28px minmax(0, 1fr);
+  }
+  .jot-actions {
+    grid-column: 2;
+    justify-content: space-between;
+  }
+  .jot-course-choice,
+  .jot-assignment {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
+@media (pointer: coarse) {
+  .jot-views button,
+  .jot-tools button {
+    min-height: 44px;
+    min-width: 44px;
+  }
+}

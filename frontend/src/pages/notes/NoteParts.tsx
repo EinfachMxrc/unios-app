@@ -7,13 +7,16 @@
 import { docText, parseBody } from '@/editor/doc'
 import { NoteRevisionDiff } from './NoteRevisionDiff'
 import { activeIntlLocale, localDate } from '@/api'
-import { EntityProperties } from '@/components/EntityProperties'
+import { EntityActivity } from '@/components/EntityActivity'
+import { MetadataEditor } from '@/components/MetadataEditor'
 import { LinkedItems } from '@/components/LinkedItems'
 import { NoteReferences } from '@/components/NoteReferences'
 import { Button } from '@/components/ui/button'
 import { useT } from '@/i18n/useT'
 import type { archivedDraftsFor, NoteDraft } from '@/noteDraft'
 import type { NoteDetail } from '@/types'
+import { useState, type ReactNode } from 'react'
+import { Link } from 'react-router-dom'
 
 export type ArchivedDraft = ReturnType<typeof archivedDraftsFor>[number]
 export type ConflictChoice = 'both' | 'local' | 'remote' | 'manual'
@@ -119,25 +122,57 @@ export function NoteHistory({
   )
 }
 
-/** Course, dates, properties, references and links of the note. */
-export function NoteSidePanel({ data, id, onSaved }: { data: NoteDetail; id: string; onSaved: () => void }) {
+/** The facts of a note at a glance; properties, links and versions open on request. */
+export function NoteSidePanel({
+  data,
+  id,
+  onSaved,
+  children,
+}: {
+  data: NoteDetail
+  id: string
+  onSaved: () => void
+  children?: ReactNode
+}) {
   const { t } = useT('notes')
+  const [open, setOpen] = useState(false)
   return (
     <aside className="note-side-panel" aria-label={t('noteDetailsAria')}>
-      <details className="note-context-details">
-        <summary>{t('noteDetailsAria')}</summary>
-        <EntityProperties
-          title={t('contextPropertiesTitle')}
-          rows={[
-            { label: t('courseLabel'), value: data.note.course_name },
-            { label: t('editedLabel'), value: localDate(data.note.updated_at) },
-          ]}
-          metadata={{ kind: 'note', id }}
-          activity={{ kind: 'note', id }}
-        />
+      <dl className="note-facts">
+        {data.note.code && (
+          <div>
+            <dt>{t('codes.label')}</dt>
+            <dd>{data.note.code}</dd>
+          </div>
+        )}
+        <div>
+          <dt>{t('courseLabel')}</dt>
+          <dd>
+            <Link to={`/courses/${data.note.course_id}`}>{data.note.course_name}</Link>
+          </dd>
+        </div>
+        <div>
+          <dt>{t('createdLabel')}</dt>
+          <dd>{localDate(data.note.created_at)}</dd>
+        </div>
+        <div>
+          <dt>{t('editedLabel')}</dt>
+          <dd>{localDate(data.note.updated_at)}</dd>
+        </div>
+      </dl>
+      <details className="note-context-details" onToggle={(event) => setOpen(event.currentTarget.open)}>
+        <summary>{t('contextPropertiesTitle')}</summary>
+        {/* Tags and history are only read once somebody asks for them. */}
+        {open && (
+          <>
+            <MetadataEditor kind="note" id={id} />
+            <EntityActivity kind="note" id={id} />
+          </>
+        )}
         <NoteReferences id={id} onSaved={onSaved} />
         <LinkedItems kind="note" id={id} />
       </details>
+      {children}
     </aside>
   )
 }
