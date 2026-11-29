@@ -51,7 +51,8 @@ import exerciseQueue from './locales/de/exerciseQueue'
 import explanations from './locales/de/explanations'
 import mail from './locales/de/mail'
 import activity from './locales/de/activity'
-import drop from './locales/de/drop'
+import library from './locales/de/library'
+import pins from './locales/de/pins'
 import digest from './locales/de/digest'
 import jots from './locales/de/jots'
 import rules from './locales/de/rules'
@@ -143,7 +144,8 @@ export const deResources = {
   explanations,
   mail,
   activity,
-  drop,
+  library,
+  pins,
   digest,
   jots,
   rules,

@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
+import { PinButton } from '@/components/PinButton'
 import { Clock3 } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { localDate } from '@/api'
@@ -40,6 +41,7 @@ export function CourseTaskDrawer({
       onClose={onClose}
       detail={
         <div className="course-assignment-detail">
+          <PinButton kind="assignment" id={assignment.id} showLabel />
           <h2>{assignment.title}</h2>
           <SubmissionStatus
             assignmentId={assignment.id}

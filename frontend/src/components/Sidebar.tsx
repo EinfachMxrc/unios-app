@@ -14,6 +14,7 @@ import {
   PanelLeftClose,
   PanelLeftOpen,
   PenLine,
+  Pin,
   Plus,
   Search,
   Settings2,
@@ -121,6 +122,15 @@ export function Sidebar({
             <Link to="/notes?new=1" className="sidebar-new-note" onClick={() => beginNewFreeNote()}>
               <Plus size={16} aria-hidden="true" /> {t('newNote')}
             </Link>
+            {/* Pinned entries are one click away unless the student placed that area in a group. */}
+            {![...layout.workspace, ...layout.library].includes('pinned') && (
+              <NavLink
+                to="/pinned"
+                className={({ isActive }) => `sidebar-new-note ${isActive ? 'active' : ''}`}
+              >
+                <Pin size={16} aria-hidden="true" /> {catalog.find((entry) => entry.id === 'pinned')?.label}
+              </NavLink>
+            )}
           </div>
         )}
         {(['workspace', 'library'] as const)

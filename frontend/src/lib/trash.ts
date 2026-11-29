@@ -23,6 +23,7 @@ const AFFECTED = [
   '/api/courses',
   '/api/overview',
   '/api/tasks',
+  '/api/pins',
 ]
 
 export function refreshAfterTrash() {

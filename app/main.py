@@ -114,6 +114,8 @@ from app.learning.focus_api import focus_router
 from app.learning.focus_repository import FocusRepository
 from app.learning.focus_service import FocusService
 from app.learning.practice import practice_router
+from app.library.api import library_router
+from app.library.service import LibraryService
 from app.links.api import links_router
 from app.local_actions.api import local_actions_router
 from app.local_actions.service import LocalActions
@@ -141,6 +143,8 @@ from app.notify.service import Notifier
 from app.peek.api import peek_router as task_peek_router
 from app.peek.repository import PeekRepository
 from app.peek.service import PeekService
+from app.pins.api import pins_router
+from app.pins.service import PinService
 from app.portals.campus_api import campus_import_router
 from app.portals.campus_job_service import CampusImportJob
 from app.portals.mycampus import mycampus_router
@@ -337,6 +341,8 @@ def create_app(settings: Settings | None = None, connectors=None, start_schedule
     app.include_router(entities_router(factory, entity_actions))
     app.include_router(journal_router(settings, factory, coordinator))
     app.include_router(trash_router(settings, factory, coordinator))
+    app.include_router(pins_router(PinService(factory), coordinator))
+    app.include_router(library_router(LibraryService(settings, factory)))
     app.include_router(tasks_router(TaskService(TaskRepository(factory)), coordinator))
     app.include_router(jots_router(JotService(JotRepository(factory)), coordinator))
     app.include_router(entries_router(factory))

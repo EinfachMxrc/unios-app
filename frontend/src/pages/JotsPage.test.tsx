@@ -36,6 +36,7 @@ vi.mock('@/hooks/useJotOutbox', () => ({ useJotOutbox: () => ({ pending: mocks.p
 vi.mock('@/jotQueue', () => ({ flushJots: vi.fn() }))
 vi.mock('@/components/JotCapture', () => ({ JotCapture: () => null }))
 vi.mock('@/components/LinkedItems', () => ({ LinkedItems: () => null }))
+vi.mock('@/components/PinButton', () => ({ PinButton: () => null }))
 vi.mock('@/components/Shell', () => ({ Shell: ({ children }: { children: ReactNode }) => <main>{children}</main> }))
 vi.mock('@/i18n/useT', () => ({
   useT: () => ({

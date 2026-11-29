@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
+import { PinButton } from '@/components/PinButton'
 
 import { useState } from 'react'
 import { localDate, request, useApi } from '@/api'
@@ -228,6 +229,7 @@ export function PrimussPanel({ onGradesSynced }: { onGradesSynced: () => void })
                 metadata={{ kind: 'exam', id: String(exam.id) }}
                 activity={{ kind: 'exam', id: String(exam.id) }}
               />
+              <PinButton kind="exam" id={exam.id} showLabel />
               <LinkedItems kind="exam" id={String(exam.id)} />
             </div>
           ))}

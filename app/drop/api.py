@@ -5,10 +5,11 @@
 import logging
 import os
 import stat
-from datetime import UTC, datetime
+from datetime import datetime
 from pathlib import Path
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, UploadFile
+from fastapi.responses import FileResponse
 from pydantic import BaseModel
 from sqlalchemy import select
 
@@ -21,9 +22,16 @@ from app.db.models import (
     Semester,
     utc_now,
 )
+from app.drop.service import (
+    MAX_DROP_SIZE,
+    DropFolderUnsafe,
+    DropTooLarge,
+    drop_entries,
+    drop_folder,
+    save_upload,
+)
 from app.extract.isolated import prepare_pages
 from app.extract.service import store_pages
-from app.files.localpath import resolve_local
 from app.files.sidecars import (
     metadata_for,
     resource_state_for,
@@ -32,9 +40,9 @@ from app.files.sidecars import (
 )
 from app.files.store import FileStore, content_type
 from app.host.lease import HostCoordinator
+from app.material.viewable import IMAGE_TYPES
 
 log = logging.getLogger(__name__)
-MAX_DROP_SIZE = 512 * 1024 * 1024
 
 
 class DropFileView(BaseModel):
@@ -63,12 +71,10 @@ class DropImportView(BaseModel):
 
 
 def _drop_dir(settings: Settings) -> Path:
-    folder = settings.data_dir / "drop"
-    if folder.is_symlink() or (folder.exists() and not resolve_local(folder).is_relative_to(resolve_local(settings.data_dir))):
-        raise HTTPException(409, "Drop-Ordner ist kein sicherer Ordner")
-    if folder.exists() and not folder.is_dir():
-        raise HTTPException(409, "Drop-Ordner ist kein Ordner")
-    return folder
+    try:
+        return drop_folder(settings)
+    except DropFolderUnsafe as exc:
+        raise HTTPException(409, str(exc)) from None
 
 
 def _filename(name: str) -> str:
@@ -115,25 +121,43 @@ def drop_router(settings: Settings, factory, coordinator: HostCoordinator) -> AP
     @router.get("", response_model=DropView)
     def list_files():
         folder = _drop_dir(settings)
-        if not folder.exists():
-            return DropView(folder=str(folder), files=[])
         files: list[DropFileView] = []
         with factory() as session:
-            for path in sorted(folder.iterdir(), key=lambda item: item.name.casefold()):
-                if path.name.startswith(".") or path.is_symlink() or not path.is_file():
-                    continue
-                try:
-                    details = path.stat()
-                except FileNotFoundError:
-                    continue
+            for entry in drop_entries(settings):
                 resource = session.scalar(select(Resource).where(Resource.source == "manual",
-                                                                  Resource.source_key == path.name))
-                imported = bool(resource and resource.upstream_modified == details.st_mtime_ns
-                                and resource.upstream_size == details.st_size)
-                files.append(DropFileView(name=path.name, size=details.st_size,
-                                          modified_at=datetime.fromtimestamp(details.st_mtime, UTC),
-                                          imported=imported, course_id=resource.course_id if resource else None))
+                                                                  Resource.source_key == entry.name))
+                files.append(DropFileView(name=entry.name, size=entry.size, modified_at=entry.modified_at,
+                                          imported=entry.matches(resource),
+                                          course_id=resource.course_id if resource else None))
         return DropView(folder=str(folder), files=files)
+
+    @router.post("/upload", response_model=DropFileView, status_code=201)
+    def upload_file(file: UploadFile):
+        coordinator.assert_writer()
+        try:
+            entry = save_upload(settings, file.filename or "", file.file)
+        except DropTooLarge as exc:
+            raise HTTPException(413, str(exc)) from None
+        except DropFolderUnsafe as exc:
+            raise HTTPException(409, str(exc)) from None
+        finally:
+            file.file.close()
+        return DropFileView(name=entry.name, size=entry.size, modified_at=entry.modified_at,
+                            imported=False, course_id=None)
+
+    @router.get("/{name}/preview")
+    def preview_file(name: str):
+        """A picture waiting in the folder, for its tile. Nothing a browser could run is served."""
+        path = _drop_dir(settings) / _filename(name)
+        media_type = IMAGE_TYPES.get(path.suffix.casefold())
+        if path.is_symlink() or not path.is_file():
+            raise HTTPException(404, "Datei nicht gefunden")
+        if media_type is None or path.suffix.casefold() == ".svg":
+            raise HTTPException(415, "Für diese Datei gibt es keine Vorschau")
+        return FileResponse(path, media_type=media_type, content_disposition_type="inline", headers={
+            "Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff",
+            "Content-Security-Policy": "default-src 'none'; sandbox",
+        })
 
     @router.post("/{name}/assign", response_model=DropImportView)
     def assign_file(name: str, payload: DropAssignment):

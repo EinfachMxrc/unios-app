@@ -61,6 +61,9 @@ const ActivityPage = lazyArea('activity', () =>
   import('@/pages/ActivityPage').then((module) => ({ default: module.ActivityPage })),
 )
 const TrashPage = lazyArea('trash', () => import('@/pages/TrashPage').then((module) => ({ default: module.TrashPage })))
+const PinnedPage = lazyArea('pinned', () =>
+  import('@/pages/PinnedPage').then((module) => ({ default: module.PinnedPage })),
+)
 import { NotFound } from '@/pages/NotFound'
 import { MorePage } from '@/pages/MorePage'
 import { SettingsPage } from '@/pages/SettingsPage'
@@ -186,6 +189,7 @@ const pageElements: Record<string, ReactNode> = {
   system: <SystemPage />,
   activity: <ActivityPage />,
   trash: <TrashPage />,
+  pinned: <PinnedPage />,
   settings: <SettingsPage />,
   more: <MorePage />,
   course: <CoursePage />,

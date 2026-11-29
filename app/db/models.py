@@ -276,6 +276,17 @@ class Task(Base):
     deleted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), index=True)
 
 
+class Pin(Base):
+    """One entry the student pinned. The entry itself stays where it lives."""
+
+    __tablename__ = "pins"
+    __table_args__ = (UniqueConstraint("object_type", "object_id"),)
+    id: Mapped[int] = mapped_column(primary_key=True)
+    object_type: Mapped[str] = mapped_column(String(30))
+    object_id: Mapped[str] = mapped_column(String(80))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now)
+
+
 class StudyJournalDay(Base):
     __tablename__ = "study_journal_days"
     day: Mapped[date] = mapped_column(Date, primary_key=True)

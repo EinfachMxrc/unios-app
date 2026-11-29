@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
+import { PinButton } from '@/components/PinButton'
 
 import { useRef, useState, type KeyboardEvent } from 'react'
 import { ArrowLeft, ChevronDown, ChevronUp, Trash2 } from 'lucide-react'
@@ -268,6 +269,7 @@ export function TaskDrawer({
             </p>
           )}
           <div className="task-dialog-actions task-field-wide">
+            <PinButton kind="task" id={opened.id} showLabel />
             <Button type="button" variant="ghost" disabled={disabled || busy} onClick={() => onDelete(opened)}>
               {t('delete')}
             </Button>

@@ -16,6 +16,7 @@ import { LinkedItems } from '@/components/LinkedItems'
 import { AssessmentInline, AssessmentQuestion } from '@/components/AssessmentQuestion'
 import { useWorkspaceState, workspaceValue } from '@/lib/workspaceState'
 import { ListPagination } from '@/components/ListPagination'
+import { PinButton } from '@/components/PinButton'
 import './PracticePanel.css'
 
 const difficultyKey: Record<PracticeItem['difficulty'], Keys<'learning'>> = {
@@ -200,7 +201,12 @@ export function PracticePanel({
                   </Button>
                 ) : (
                   <div className="mt-4 grid gap-3">
-                    {item.exercise_id && <LinkedItems kind="exercise" id={String(item.exercise_id)} />}
+                    {item.exercise_id && (
+                      <>
+                        <PinButton kind="exercise" id={item.exercise_id} showLabel className="justify-self-start" />
+                        <LinkedItems kind="exercise" id={String(item.exercise_id)} />
+                      </>
+                    )}
                     {item.choices ? (
                       <fieldset className="grid gap-2 text-sm" disabled={revealed || busy}>
                         <legend className="mb-2">{t('practiceChooseAnswer')}</legend>

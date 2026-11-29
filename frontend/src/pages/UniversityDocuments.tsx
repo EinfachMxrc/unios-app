@@ -1,111 +1,117 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
+
 import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { FileText } from 'lucide-react'
+import { FileText, SearchX } from 'lucide-react'
 import { useApi } from '@/api'
-import type { CourseDetail, CoursesResponse } from '@/types'
+import { FileGrid, FileTable } from '@/components/library/FileEntries'
+import { FileToolbar, LayoutSwitch, useFileLayout } from '@/components/library/FileToolbar'
+import { ListPagination } from '@/components/ListPagination'
 import { Shell } from '@/components/Shell'
-import { Loading, Failure } from '@/components/State'
+import { Empty, Failure, Loading } from '@/components/State'
+import { Button } from '@/components/ui/button'
+import { useDebouncedValue } from '@/hooks/useDebouncedValue'
 import { useT } from '@/i18n/useT'
-import { Input } from '@/components/ui/input'
-import { hasPdfView } from '@/lib/materialView'
+import type { Documents } from '@/lib/library'
+import '@/components/library/Library.css'
 
+/** Documents about the degree programme from the university portals, one area at a time. */
 export function UniversityDocuments() {
-  const { t } = useT('courses')
+  const { t } = useT('library')
+  const { t: courses } = useT('courses')
+  const { t: shell } = useT('shell')
   const [params, setParams] = useSearchParams()
-  const [filter, setFilter] = useState('')
-  const { data, error, loading } = useApi<CoursesResponse>(
-    '/api/courses?documents=true&all_semesters=true&include_inactive=true',
+  const [layout, setLayout] = useFileLayout()
+  const [search, setSearch] = useState('')
+  const [sort, setSort] = useState<'date' | 'name'>('date')
+  const [offset, setOffset] = useState(0)
+  const term = useDebouncedValue(search).trim()
+  const requested = /^[1-9]\d{0,15}$/.test(params.get('collection') ?? '') ? params.get('collection') : null
+  const query = new URLSearchParams()
+  if (requested) query.set('collection', requested)
+  if (term) query.set('q', term)
+  if (sort !== 'date') query.set('sort', sort)
+  if (offset) query.set('offset', String(offset))
+  const { data, error, loading, updatedAt, reload } = useApi<Documents>(
+    `/api/library/documents${query.size ? `?${query}` : ''}`,
+    { retainScope: `documents:${requested ?? ''}` },
   )
-  const chosen = data?.courses.find((item) => String(item.id) === params.get('collection')) ?? data?.courses[0]
-  const {
-    data: detail,
-    error: detailError,
-    loading: detailLoading,
-  } = useApi<CourseDetail>(`/api/courses/${chosen?.id}`, { enabled: Boolean(chosen) })
+  const Entries = layout === 'grid' ? FileGrid : FileTable
+  const collections = data?.collections ?? []
+
   return (
-    <Shell title={t('universityDocuments')}>
-      <p className="muted-text mb-4">{t('universityDocumentsIntro')}</p>
-      {loading ? (
+    <Shell
+      title={shell('universityDocuments')}
+      description={courses('universityDocumentsIntro')}
+      cachedAt={updatedAt}
+      actions={<LayoutSwitch layout={layout} onChange={setLayout} />}
+    >
+      <FileToolbar
+        search={search}
+        onSearch={(value) => {
+          setSearch(value)
+          setOffset(0)
+        }}
+      >
+        {collections.length > 0 && (
+          <select
+            className="native-select"
+            aria-label={t('collectionLabel')}
+            value={data?.collection_id ?? ''}
+            onChange={(event) => {
+              setParams({ collection: event.target.value })
+              setSearch('')
+              setOffset(0)
+            }}
+          >
+            {collections.map((item) => (
+              <option value={item.id} key={item.id}>
+                {item.name} ({item.count})
+              </option>
+            ))}
+          </select>
+        )}
+        <select
+          className="native-select"
+          aria-label={t('sortLabel')}
+          value={sort}
+          onChange={(event) => {
+            setSort(event.target.value === 'name' ? 'name' : 'date')
+            setOffset(0)
+          }}
+        >
+          <option value="date">{t('sortDate')}</option>
+          <option value="name">{t('sortName')}</option>
+        </select>
+      </FileToolbar>
+      {loading && !data ? (
         <Loading />
-      ) : error ? (
-        <Failure message={error} />
-      ) : !chosen ? (
-        <p>{t('noUniversityDocuments')}</p>
+      ) : error && !data ? (
+        <Failure message={error} retry={reload} />
+      ) : !data || !collections.length ? (
+        <Empty
+          icon={FileText}
+          title={t('documentsEmptyTitle')}
+          text={t('documentsEmptyText')}
+          action={
+            <Button asChild variant="outline">
+              <Link to="/system">{t('documentsEmptyAction')}</Link>
+            </Button>
+          }
+        />
+      ) : !data.files.length ? (
+        term ? (
+          <Empty icon={SearchX} title={t('noMatchTitle')} text={t('noMatchText')} />
+        ) : (
+          <Empty icon={FileText} title={t('documentsEmptyTitle')} text={t('documentsEmptyText')} />
+        )
       ) : (
         <>
-          <div className="flex flex-wrap gap-2 mb-5">
-            <select
-              className="native-select"
-              aria-label={t('documentCollection')}
-              value={chosen.id}
-              onChange={(event) => {
-                setParams({ collection: event.target.value })
-                setFilter('')
-              }}
-            >
-              {data?.courses.map((item) => (
-                <option value={item.id} key={item.id}>
-                  {item.name}
-                </option>
-              ))}
-            </select>
-            <Input
-              className="min-w-0 flex-1"
-              aria-label={t('searchMaterials')}
-              placeholder={t('searchMaterials')}
-              value={filter}
-              onChange={(event) => setFilter(event.target.value)}
-            />
-          </div>
-          {detailLoading ? (
-            <Loading />
-          ) : detailError ? (
-            <Failure message={detailError} />
-          ) : (
-            detail &&
-            detail.course.id === chosen.id && (
-              <>
-                <h2>{chosen.name}</h2>
-                {detail.resources
-                  .filter((item) => item.name.toLocaleLowerCase().includes(filter.toLocaleLowerCase()))
-                  .map((resource) => {
-                    const version = detail.versions[resource.id]?.[0]
-                    const isPdf = hasPdfView(resource.filename ?? resource.name, version?.mime_type)
-                    return (
-                      <div className="border-b border-border py-3" key={resource.id}>
-                        {version && isPdf ? (
-                          <Link className="flex gap-3 items-center" to={`/material/${version.id}`}>
-                            <FileText size={18} />
-                            <strong>{resource.name}</strong>
-                          </Link>
-                        ) : (
-                          <p className="flex gap-3 items-center">
-                            <FileText size={18} />
-                            <strong>{resource.name}</strong>
-                          </p>
-                        )}
-                        <p className="muted-text ml-7">
-                          {detail.sections.find((item) => item.id === resource.section_id)?.name}
-                        </p>
-                        <div className="ml-7 flex gap-3 mt-1">
-                          {version && (
-                            <a className="subtle-link" href={`/files/${version.id}`} download>
-                              {t('downloadFile')}
-                            </a>
-                          )}
-                          {resource.url && (
-                            <a className="subtle-link" href={resource.url} target="_blank" rel="noopener noreferrer">
-                              {t('openLink')}
-                            </a>
-                          )}
-                        </div>
-                      </div>
-                    )
-                  })}
-              </>
-            )
-          )}
+          <Entries files={data.files} />
+          <ListPagination
+            page={{ ...data.page, has_more: data.page.offset + data.page.limit < data.page.total }}
+            onPage={setOffset}
+          />
         </>
       )}
     </Shell>

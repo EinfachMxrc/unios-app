@@ -148,6 +148,7 @@ export function CoursePage() {
           {data && (
             <div className="course-header-actions">
               <MoodleLink url={course?.moodle_url} className="course-banner-link" />
+              <PinButton kind="course" id={data.course.id} showLabel />
               {tab !== 'materials' && (
                 <Button asChild variant="ghost">
                   <Link to={focusPath({ kind: 'course', id: data.course.id })}>

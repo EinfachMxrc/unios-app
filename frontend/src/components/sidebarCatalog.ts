@@ -26,6 +26,7 @@ import {
   MessageCircleQuestion,
   Mic,
   MoreHorizontal,
+  Pin,
   Puzzle,
   Search,
   Settings2,
@@ -93,6 +94,7 @@ export const areaDefinitions: AreaDefinition[] = [
     module: 'deadlines',
   },
   { id: 'inbox', to: '/inbox', icon: Inbox, group: 'quick', label: ({ nav }) => nav('inbox') },
+  { id: 'pinned', to: '/pinned', icon: Pin, group: 'quick', label: ({ more }) => more('pinned') },
   {
     id: 'search',
     to: '/search',

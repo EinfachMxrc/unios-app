@@ -10,6 +10,7 @@ import { LinkedItems } from '@/components/LinkedItems'
 import { PersonalTaskStatus } from '@/components/PersonalTaskStatus'
 import { MetadataEditor } from '@/components/MetadataEditor'
 import { SubmissionStatus } from '@/components/status/SubmissionStatus'
+import { PinButton } from '@/components/PinButton'
 import { motionDuration } from '@/lib/motion'
 import './TaskPeekDrawer.css'
 
@@ -116,6 +117,7 @@ export function TaskPeekDrawer({
             data && (
               <>
                 <h2>{data.title}</h2>
+                <PinButton kind={data.assignment_id ? 'assignment' : 'deadline'} id={data.assignment_id ?? target.id} showLabel />
                 {data.assignment_id ? (
                   <SubmissionStatus
                     key={data.assignment_id}

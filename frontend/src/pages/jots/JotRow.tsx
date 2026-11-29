@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
+import { PinButton } from '@/components/PinButton'
 
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
@@ -189,6 +190,7 @@ export function JotRow({
             onIncorporated={onIncorporated}
           />
         )}
+        <PinButton kind="jot" id={jot.id} />
         {showLinks && <LinkedItems kind="jot" id={jot.id} />}
       </div>
       <div className="jot-actions">
