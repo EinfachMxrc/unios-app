@@ -2,6 +2,15 @@
 
 # Änderungen
 
+## Unveröffentlicht
+
+- Neu: Seite „Prüfungen“ (`/exams`) als Zeitstrahl. Vergangene Prüfungen stehen gedimmt über der Heute-Markierung, die nächste offene ist eine hervorgehobene Karte mit „Als Nächstes“, Kurs-Chip und den Tagen bis zum Termin. Prüfungen lassen sich selbst eintragen (Taste C), bearbeiten, archivieren und wiederherstellen.
+- Neu: Status je Prüfung (Anstehend, Lernen, Erledigt), Raum und Kurs; verknüpfte Kartenstapel mit offenen Karten; Lernblöcke direkt an der Prüfung planen, übernehmen, starten und entfernen. Erledigte Prüfungen bekommen keine Lernblock-Vorschläge mehr. Anmeldestand und Nachweisbild aus PRIMUSS stehen an der Prüfung; Titel und Termin solcher Prüfungen bleiben beim Portal.
+- Neu: Noten als Bericht mit Gesamtschnitt und aktuellem Semester als großen Zahlen, ECTS-Fortschritt, aufklappbaren Semesterbändern und einer Karte je Modul. Module lassen sich einem Kurs zuordnen (auch PRIMUSS-Module); Kurse ohne Modul stehen im Semester zum Erfassen.
+- Neu: Teilleistungen je Modul mit Gewicht in Prozent und Ergebnis, direkt in der Karte bearbeitbar, auf Wunsch aus einer Prüfung übernommen. Ein Balken zeigt die Anteile; der Zwischenstand wird nie als Modulnote gespeichert. Entfernte Teilleistungen lassen sich zurückholen, frühere Werte bleiben im Verlauf.
+- Geändert: Die Bereiche „Fortschritt“, „Semestermatrix“ und die flache Modulliste auf der Notenseite sind durch die Kennzahlen und Semesterbänder ersetzt. Verknüpfungen auf Prüfungen führen auf den Zeitstrahl statt auf die Notenseite.
+- Geändert: Der Datenexport enthält zusätzlich Module, Teilleistungen, Prüfungsstapel und Lernblöcke. Neue Datenbankmigration `a7c3e1f5b9d2`.
+
 ## 0.1.32 – Neues Design, neue Startseite und eigene Aufgaben (25.11.2026)
 
 - Neu: Komplett neues Design. Titelleiste mit Vor/Zurück, Seitenleiste direkt im Fenster mit Uli und dem heutigen Datum, Tabs und Seite in einem Panel, Schrift Inter, Petrol aus Uli als Markenfarbe und Orange für „jetzt“. Das bisherige globale Stylesheet ist gelöscht; nur die Raster einzelner Seiten wurden ohne alte Optik übernommen.

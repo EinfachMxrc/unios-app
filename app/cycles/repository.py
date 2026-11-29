@@ -6,7 +6,7 @@ from collections.abc import Callable
 from contextlib import contextmanager
 from datetime import datetime
 
-from sqlalchemy import func, select
+from sqlalchemy import func, or_, select
 
 from app.config import Settings
 from app.cycles.impact import ExamImpactView, ExamPlanState
@@ -82,7 +82,8 @@ class CycleRepository:
     def exams(self, now: datetime, horizon: datetime) -> list[tuple[Exam, Course]]:
         with self.factory() as session:
             return list(session.execute(select(Exam, Course).join(Course, Course.id == Exam.course_id).where(
-                Exam.exam_at.is_not(None), Exam.exam_at > now, Exam.exam_at <= horizon)).all())
+                Exam.exam_at.is_not(None), Exam.exam_at > now, Exam.exam_at <= horizon,
+                Exam.status != "done")).all())
 
     def topics(self, settings: Settings, course_id: int) -> list[TopicProgress]:
         with self.factory() as session:
@@ -136,7 +137,8 @@ class CycleRepository:
             return list(session.execute(select(StudyCycle, Exam, Course)
                 .join(Exam, Exam.id == StudyCycle.exam_id)
                 .join(Course, Course.id == Exam.course_id)
-                .where(StudyCycle.status != "rejected")
+                .where(StudyCycle.status != "rejected",
+                       or_(Exam.status != "done", StudyCycle.status == "accepted"))
                 .order_by(StudyCycle.starts_at)).all())
 
     def completed(self, cycle: StudyCycle) -> tuple[int, int]:

@@ -19,6 +19,9 @@ export function LearningTabs() {
       <NavLink to="/coding" className={({ isActive }) => (isActive ? 'active' : '')}>
         {t('tabCoding')}
       </NavLink>
+      <NavLink to="/exams" className={({ isActive }) => (isActive ? 'active' : '')}>
+        {t('tabExams')}
+      </NavLink>
     </ScrollTabs>
   )
 }

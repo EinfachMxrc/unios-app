@@ -839,47 +839,6 @@
     font-size: 0.6rem;
   }
 }
-.semester-matrix {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-  gap: 14px;
-  margin-top: 16px;
-}
-.semester-matrix section {
-  padding: 13px;
-  border: 1px solid var(--app-border);
-  border-radius: var(--ui-radius-control);
-}
-.semester-matrix h3 {
-  display: flex;
-  justify-content: space-between;
-  gap: 10px;
-  margin: 0 0 10px;
-  font-size: 0.85rem;
-}
-.semester-matrix h3 small {
-  color: var(--app-muted);
-  font-weight: 450;
-  white-space: nowrap;
-}
-.semester-matrix-row {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto auto;
-  gap: 9px;
-  align-items: baseline;
-  padding: 9px 0;
-  border-top: 1px solid var(--app-border);
-  font-size: 0.78rem;
-}
-.semester-matrix-row strong {
-  min-width: 0;
-  overflow-wrap: anywhere;
-  font-weight: 560;
-}
-.semester-matrix-row span {
-  color: var(--app-muted);
-  white-space: nowrap;
-}
 .budget-fields {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));

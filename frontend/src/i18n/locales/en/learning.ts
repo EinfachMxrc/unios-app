@@ -50,6 +50,7 @@ export default {
   focusReturnToSource: 'Return to source work',
   tabAssessment: 'Practice',
   tabCoding: 'Coding',
+  tabExams: 'Exams',
   tabsAriaLabel: 'Learning',
   tabOverview: 'Overview & exercises',
   tabFlashcards: 'Flashcards',
