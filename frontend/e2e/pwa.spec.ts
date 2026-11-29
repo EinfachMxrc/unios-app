@@ -99,7 +99,6 @@ test('the private read cache keeps study pages available offline without saving 
   await expectPersisted(page, 'api:/api/deadlines')
   await page.goto('/search?q=Rekursionstiefe')
   await expect(page.locator('.search-result').first()).toBeVisible()
-  await expectPersisted(page, 'api:/api/search?q=Rekursionstiefe')
   await expectPersisted(page, 'api:/api/search/offline-index')
   await page.goto('/system')
   await expect(page.getByRole('heading', { name: 'System', exact: true })).toBeVisible()
@@ -128,7 +127,6 @@ test('the private read cache keeps study pages available offline without saving 
         'api:/api/courses?all_semesters=false&include_inactive=false',
         'api:/api/courses/1',
         'api:/api/deadlines',
-        'api:/api/search?q=Rekursionstiefe',
         'api:/api/search/offline-index',
       ]),
     )
@@ -168,11 +166,13 @@ test('the private read cache keeps study pages available offline without saving 
   await expect(page.locator('.search-result').first()).toBeVisible()
   await expect(page.getByText(/Offline – Stand: \d{2}\.\d{2}\.\d{4}/)).toBeVisible()
   await page.goto('/search?q=Funktionsaufrufe')
-  await expect(page.getByText(/Treffer in gespeicherten Inhalten/)).toBeVisible()
+  await expect(page.getByText(/Ohne Verbindung: gesucht wird/)).toBeVisible()
   await expect(page.locator('.search-result').first()).toContainText('Rekursionstiefe und Funktionsaufrufe')
   await expect(page.locator('.search-result').first()).toContainText('Seite 2')
-  await page.getByLabel('Kurs filtern').selectOption({ label: 'Mathematik' })
-  await expect(page.getByText('Keine gespeicherten Treffer')).toBeVisible()
+  const field = page.getByRole('textbox', { name: 'Suchbegriff' })
+  await field.fill('Funktionsaufrufe in:Mathematik ')
+  await expect(page.getByRole('button', { name: 'Filter entfernen: Kurs: Mathematik' })).toBeVisible()
+  await expect(page.getByText('Keine Treffer', { exact: true })).toBeVisible()
   await page.goto('/deadlines')
   await expect(page.getByRole('button', { name: 'Abgaben', exact: true })).toHaveAttribute('aria-pressed', 'true')
   await expect(

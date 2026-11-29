@@ -6,15 +6,16 @@ import { expect, test } from './fixtures'
 import { mkdir } from 'node:fs/promises'
 import path from 'node:path'
 
-test('full-text search finds the right PDF page and respects course filters', async ({ page }) => {
+test('full-text search finds the right PDF page and respects the course chip', async ({ page }) => {
   await page.goto('/search')
-  await page.getByRole('textbox', { name: 'Suchbegriff' }).fill('Rekursionstiefe')
-  await page.getByRole('button', { name: 'Suchen' }).click()
+  const field = page.getByRole('textbox', { name: 'Suchbegriff' })
+  await field.fill('Rekursionstiefe')
   await expect(page).toHaveURL(/q=Rekursionstiefe/)
+  await expect(field).toBeFocused()
 
-  const result = page.locator('.search-result').filter({ hasText: '04_Schleifen.pdf' }).filter({ hasText: 'Version 1' })
+  const result = page.locator('.search-result').filter({ hasText: '04_Schleifen.pdf' })
   await expect(result).toHaveCount(1)
-  await expect(result).toContainText('Seite/Folie 2')
+  await expect(result).toContainText('Seite 2')
   await expect(result).toContainText('Rekursionstiefe')
   const markdownLink = result.getByRole('link', { name: /Markdown öffnen/ })
   const markdownPath = await markdownLink.getAttribute('href')
@@ -23,9 +24,12 @@ test('full-text search finds the right PDF page and respects course filters', as
   expect(markdown.ok()).toBeTruthy()
   expect(await markdown.text()).toContain('## Seite 2')
 
-  await page.getByLabel('Kurs filtern').selectOption({ label: 'Mathematik' })
-  await expect(page.getByText('Keine Treffer')).toBeVisible()
-  await page.getByLabel('Kurs filtern').selectOption({ label: 'Alle Kurse' })
+  await field.pressSequentially(' in:Mathematik ')
+  await expect(page.getByRole('button', { name: 'Filter entfernen: Kurs: Mathematik' })).toBeVisible()
+  await expect(page.getByText('Keine Treffer', { exact: true })).toBeVisible()
+  await field.fill('')
+  await field.press('Backspace')
+  await field.fill('Rekursionstiefe')
   await expect(result).toHaveCount(1)
 
   const output = path.resolve(import.meta.dirname, '../test-results/screenshots/phase2')
@@ -35,7 +39,7 @@ test('full-text search finds the right PDF page and respects course filters', as
     for (const width of [1280, 390]) {
       await page.setViewportSize({ width, height: 850 })
       await page.reload()
-      await expect(result).toContainText('Seite/Folie 2')
+      await expect(result).toContainText('Seite 2')
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)
       await page.screenshot({
         path: screenshotPath(path.join(output, `search-results-${theme}-${width}.png`)),
@@ -45,7 +49,7 @@ test('full-text search finds the right PDF page and respects course filters', as
   }
 })
 
-test('search finds a question and course text with type filters', async ({ page }) => {
+test('the results page finds a question and course text and narrows by type tab', async ({ page }) => {
   await page.goto('/courses/1')
   const href = await page
     .locator('.resource-row')
@@ -71,28 +75,48 @@ test('search finds a question and course text with type filters', async ({ page 
     },
   })
   expect(saved.ok()).toBeTruthy()
-  const indexed = await (await page.request.get('/api/search?q=Sprechstundenfrage')).json()
-  expect(indexed.course_note_results).toHaveLength(1)
 
   await page.goto('/search?q=Nuancenfrage')
-  await expect(page.getByRole('heading', { name: 'Markierungen und Fragen' })).toBeVisible()
-  const result = page.locator('.search-result').filter({ hasText: 'Nuancenfrage' })
+  const result = page.locator('.search-result[data-kind="annotation"]')
   await expect(result).toContainText('04_Schleifen.pdf')
-  await expect(result).toContainText('Seite 1')
-  await page.getByLabel('Art filtern').selectOption('annotation')
-  await expect(page).toHaveURL(/type=annotation/)
+  await expect(result).toContainText('Markierung · Seite 1')
+  const field = page.getByRole('textbox', { name: 'Suchbegriff' })
+  await field.focus()
+  await field.press('Tab')
+  await expect(page.getByRole('tab', { selected: true })).toContainText('Notizen')
+  await expect(result).toHaveCount(0)
+  await field.press('Tab')
+  await expect(page).toHaveURL(/tab=material/)
   await expect(result).toHaveCount(1)
-  await page.getByLabel('Kurs filtern').selectOption({ label: 'Mathematik' })
-  await expect(page.getByText('Keine Treffer')).toBeVisible()
-  await page.getByLabel('Kurs filtern').selectOption({ label: 'Alle Kurse' })
-  await expect(page).not.toHaveURL(/course_id=/)
 
-  await page.getByRole('textbox', { name: 'Suchbegriff' }).fill('Sprechstundenfrage')
-  await page.getByRole('button', { name: 'Suchen' }).click()
-  await expect(page).toHaveURL(/q=Sprechstundenfrage/)
-  await page.getByLabel('Art filtern').selectOption('course_note')
-  await expect(page.getByRole('heading', { name: 'Kursnotizen' })).toBeVisible()
-  await expect(page.locator('.search-result').filter({ hasText: 'Sprechstundenfrage' })).toContainText(
-    'Programmieren 1',
-  )
+  await field.fill('Sprechstundenfrage')
+  await page.getByRole('tab', { name: /Notizen/ }).click()
+  const courseNote = page.locator('.search-result[data-kind="course_note"]')
+  await expect(courseNote).toContainText('Programmieren 1')
+  await expect(courseNote).toContainText('Sprechstundenfrage')
+})
+
+test('the keyboard walks from the field through the results and opens one in a new tab', async ({ page }) => {
+  await page.goto('/search?q=Schleifen')
+  const field = page.getByRole('textbox', { name: 'Suchbegriff' })
+  const links = page.locator('.search-hit-link')
+  await expect(links.first()).toBeVisible()
+  await field.focus()
+  await field.press('ArrowDown')
+  await expect(links.first()).toBeFocused()
+  await page.keyboard.press('ArrowDown')
+  await expect(links.nth(1)).toBeFocused()
+  await page.keyboard.press('ArrowUp')
+  await page.keyboard.press('ArrowUp')
+  await expect(field).toBeFocused()
+  // Escape leaves the field, so Tab moves on again instead of switching the type.
+  await field.press('Escape')
+  await expect(field).not.toBeFocused()
+
+  await field.focus()
+  await field.press('ArrowDown')
+  const target = await links.first().getAttribute('href')
+  await page.keyboard.press('Control+Enter')
+  await expect(page.locator('.workspace-tabs-rail [data-workspace-tab]')).toHaveCount(2)
+  expect(new URL(page.url()).pathname).toBe(new URL(target!, page.url()).pathname)
 })

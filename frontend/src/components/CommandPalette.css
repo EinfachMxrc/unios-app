@@ -4,7 +4,7 @@
   /*
  * A Spotlight-style overlay: it opens high on the screen so results grow
  * downwards, is roomier than the dense work surfaces, and keeps everything
- * reachable by keyboard. One accent colour marks the focused row and the
+ * reachable by keyboard. One accent colour marks the chosen row and the
  * matched characters; everything else is neutral.
  */
   .command-overlay {
@@ -18,12 +18,12 @@
   .command-dialog {
     position: fixed;
     z-index: 91;
-    top: 12vh;
+    top: 9vh;
     left: 50%;
     display: flex;
     flex-direction: column;
-    width: min(40rem, calc(100vw - 2rem));
-    max-height: calc(100dvh - 18vh);
+    width: min(46rem, calc(100vw - 2rem));
+    max-height: calc(100dvh - 13vh);
     transform: translateX(-50%);
     overflow: hidden;
     border: 1px solid var(--app-border);
@@ -52,24 +52,24 @@
     flex: none;
     align-items: center;
     gap: 12px;
-    padding-inline: 20px 14px;
+    min-height: 58px;
+    padding-right: 14px;
     border-bottom: 1px solid var(--app-border);
-    color: var(--app-muted);
   }
-  .command-input {
+  /* With tabs below, the field and the tabs read as one head. */
+  .command-search:has(+ .search-tabs) {
+    border-bottom: 0;
+  }
+  .command-search .search-field {
+    align-self: stretch;
+    padding-left: 20px;
+  }
+  .command-heading {
     flex: 1;
-    min-width: 0;
-    height: 60px;
-    border: 0;
-    outline: none;
-    background: transparent;
-    color: var(--app-text);
-    font: inherit;
-    font-size: 1.08rem;
-  }
-  .command-input::placeholder {
-    color: var(--app-muted);
-    opacity: 0.75;
+    margin: 0;
+    padding-left: 20px;
+    font-size: 1rem;
+    font-weight: 620;
   }
   .command-close,
   .command-dialog kbd {
@@ -91,6 +91,7 @@
       monospace;
   }
   .command-close {
+    flex: none;
     cursor: pointer;
     transition:
       color var(--ui-color-duration) var(--ui-color-ease),
@@ -103,11 +104,15 @@
 
   .command-list {
     flex: 1 1 auto;
-    min-height: 0;
+    min-height: 120px;
     overflow-y: auto;
     overscroll-behavior: contain;
     scroll-padding-block: 8px;
     padding: 6px 8px 8px;
+  }
+  /* Results of the previous keystroke stay readable while the next ones load. */
+  .command-list[data-busy] [id^='row-hit-'] {
+    opacity: 0.6;
   }
   .command-section-label {
     margin: 10px 10px 4px;
@@ -116,144 +121,49 @@
     font-weight: 600;
     letter-spacing: 0.01em;
   }
-  .command-filters {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 6px;
-    margin: 2px 10px 6px;
-  }
-  .command-filters > button {
-    height: 26px;
-    padding: 0 10px;
-    border: 1px solid var(--app-border);
-    border-radius: 999px;
-    background: transparent;
-    color: var(--app-muted);
-    font: inherit;
-    font-size: 0.75rem;
-    cursor: pointer;
-    transition:
-      background-color var(--ui-color-duration) var(--ui-color-ease),
-      color var(--ui-color-duration) var(--ui-color-ease),
-      border-color var(--ui-color-duration) var(--ui-color-ease);
-  }
-  .command-filters > button:hover {
-    color: var(--app-text);
-    border-color: color-mix(in srgb, var(--app-text) 25%, var(--app-border));
-  }
-  .command-filters > button[aria-pressed='true'] {
-    border-color: transparent;
-    background: var(--app-blue-soft);
-    color: var(--app-text);
-    font-weight: 600;
-  }
-  .command-filters .native-select {
-    height: 26px;
-    max-width: 170px;
-    margin-left: auto;
-    border-radius: 999px;
-    font-size: 0.75rem;
-  }
-  .command-recent-heading {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding-right: 6px;
-  }
-  .command-recent-heading .command-section-label {
-    margin-bottom: 4px;
-  }
-  .command-clear {
-    border: 0;
-    background: none;
-    color: var(--app-muted);
-    font-size: 0.72rem;
-    cursor: pointer;
-  }
-  .command-clear:hover {
-    color: var(--app-text);
-    text-decoration: underline;
-  }
-
   .command-item {
+    position: relative;
     display: flex;
     width: 100%;
-    min-height: 36px;
+    min-height: 42px;
     align-items: center;
     gap: 11px;
-    padding: 7px 10px;
-    border: 0;
+    padding: 6px 10px;
     border-radius: var(--ui-radius-item);
-    background: transparent;
     color: var(--app-text);
-    font: inherit;
-    font-size: 0.88rem;
-    text-align: left;
+    scroll-margin-block: 8px;
     cursor: pointer;
-    transition: background-color var(--ui-color-duration) var(--ui-color-ease);
+    user-select: none;
   }
-  .command-item > svg {
-    flex: none;
-    color: var(--app-muted);
-  }
-  .command-item:hover {
-    background: var(--accent);
-  }
-  .command-item:focus-visible {
-    outline: none;
+  .command-item[aria-selected='true'] {
     background: var(--app-blue-soft);
-    box-shadow: inset 2px 0 0 var(--app-accent);
   }
-  .command-item:focus-visible > svg {
-    color: var(--app-accent);
+  .command-item[aria-selected='true']::before {
+    content: '';
+    position: absolute;
+    inset: 8px auto 8px 0;
+    width: 3px;
+    border-radius: 999px;
+    background: var(--app-accent);
   }
-  .command-item:disabled {
+  .command-item[aria-selected='true'] .hit-icon {
+    background: var(--app-surface);
+  }
+  .command-item[aria-disabled='true'] {
     cursor: default;
     opacity: 0.5;
-    background: transparent;
   }
-  .command-label {
-    display: grid;
-    flex: 1;
-    min-width: 0;
-  }
-  .command-label,
-  .command-hit strong {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-  .command-hit {
-    align-items: flex-start;
-  }
-  .command-hit > svg {
-    margin-top: 2px;
-  }
-  .command-hit strong {
-    font-weight: 600;
-  }
-  .command-hit small {
-    overflow: hidden;
-    color: var(--app-muted);
-    font-size: 0.78rem;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-  .command-mark {
-    border-radius: 3px;
-    background: color-mix(in srgb, var(--app-accent) 18%, transparent);
-    color: inherit;
-  }
-  .command-enter {
-    margin-left: auto;
-    flex: none;
-  }
-  .command-empty {
+  .command-empty,
+  .command-note {
+    margin: 0;
     padding: 18px 10px;
     color: var(--app-muted);
     font-size: 0.85rem;
     text-align: center;
+  }
+  .command-note {
+    padding-block: 8px;
+    font-size: 0.75rem;
   }
 
   .command-panel {
@@ -265,41 +175,17 @@
   }
   .command-capture {
     flex: none;
-    padding: 2px 16px 12px;
-    border-top: 1px solid var(--app-border);
-  }
-  .command-capture .command-section-label {
-    margin-inline: 2px;
-  }
-  .command-capture .jot-capture {
-    gap: 8px;
+    padding: 14px 18px 18px;
   }
   .command-capture .jot-capture-fields {
-    gap: 8px;
+    align-items: flex-start;
   }
   .command-capture .jot-capture-fields .native-select {
-    width: 120px;
+    width: 8.5rem;
     height: 38px;
   }
   .command-capture .jot-textarea {
-    min-height: 38px;
-    height: 38px;
-    padding: 8px 11px;
-    resize: none;
-  }
-  .command-capture .jot-capture-actions:not(:has(> span)) {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-  }
-  .command-capture .jot-capture:has(.jot-textarea:not(:placeholder-shown)) .jot-capture-actions {
-    position: static;
-    width: auto;
-    height: auto;
-    overflow: visible;
-    clip-path: none;
+    min-height: 96px;
   }
 
   .command-footer {
@@ -308,17 +194,54 @@
     flex: none;
     flex-wrap: wrap;
     align-items: center;
-    gap: 6px 16px;
-    padding: 9px 16px;
+    gap: 6px 14px;
+    padding: 7px 12px;
     border-top: 1px solid var(--app-border);
     background: var(--app-surface-alt);
     color: var(--app-muted);
-    font-size: 0.74rem;
+    font-size: 0.72rem;
   }
-  .command-footer > span {
+  .command-modes {
+    display: flex;
+    gap: 2px;
+  }
+  .command-modes > button {
     display: inline-flex;
     align-items: center;
-    gap: 5px;
+    gap: 6px;
+    height: 28px;
+    padding: 0 8px;
+    border: 0;
+    border-radius: var(--ui-radius-item);
+    background: transparent;
+    color: var(--app-muted);
+    font: inherit;
+    cursor: pointer;
+    transition:
+      background-color var(--ui-color-duration) var(--ui-color-ease),
+      color var(--ui-color-duration) var(--ui-color-ease);
+  }
+  .command-modes > button:hover {
+    color: var(--app-text);
+  }
+  .command-modes > button[aria-pressed='true'] {
+    background: var(--nav-active);
+    box-shadow: var(--nav-active-shadow);
+    color: var(--app-text);
+    font-weight: 600;
+  }
+  .command-keys {
+    display: flex;
+    flex: 1 1 100%;
+    flex-wrap: wrap;
+    gap: 4px 14px;
+    order: 3;
+    padding-inline: 4px;
+  }
+  .command-keys > span {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
   }
   .command-footer-status {
     min-width: 0;
@@ -341,7 +264,9 @@
     position: absolute;
     right: 12px;
     bottom: calc(100% + 6px);
+    z-index: 1;
     width: min(26rem, calc(100% - 24px));
+    margin: 0;
     padding: 10px 12px;
     border: 1px solid var(--app-border);
     border-radius: var(--ui-radius-panel);
@@ -355,16 +280,28 @@
     .command-dialog {
       top: 8px;
       width: calc(100vw - 16px);
+      height: calc(100dvh - 16px);
       max-height: calc(100dvh - 16px);
     }
-    .command-input {
-      height: 54px;
+    .command-capture {
+      flex: 1;
     }
-    .command-footer > span:not(.command-footer-status) {
+    .command-item {
+      min-height: 48px;
+    }
+    .command-keys,
+    .command-modes kbd,
+    .command-dialog .command-modes kbd,
+    .command-shortcuts {
       display: none;
     }
-    .command-capture .jot-capture-fields {
-      flex-direction: row;
+    .command-modes {
+      width: 100%;
+    }
+    .command-modes > button {
+      flex: 1;
+      justify-content: center;
+      height: 40px;
     }
   }
   @media (prefers-reduced-motion: reduce) {

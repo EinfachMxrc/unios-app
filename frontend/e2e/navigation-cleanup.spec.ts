@@ -53,12 +53,12 @@ test('palette finds all enabled areas and hides disabled modules even on direct 
   await page.getByRole('button', { name: 'Befehlspalette öffnen' }).click()
   const dialog = page.getByRole('dialog', { name: 'Befehlspalette' })
   for (const area of ['Notizen', 'Eingang', 'Lernanalyse', 'Noten und ECTS', 'Projekte', 'Sprachnotizen', 'myCampus']) {
-    await dialog.getByRole('textbox', { name: 'Befehl suchen' }).fill(area)
-    await expect(dialog.getByRole('button', { name: area, exact: true })).toBeVisible()
+    await dialog.getByRole('combobox', { name: 'Suchen', exact: true }).fill(area)
+    await expect(dialog.getByRole('option', { name: area, exact: true })).toBeVisible()
   }
   for (const area of ['Marketplace', 'Uni-Mail']) {
-    await dialog.getByRole('textbox', { name: 'Befehl suchen' }).fill(area)
-    await expect(dialog.getByRole('button', { name: area, exact: true })).toHaveCount(0)
+    await dialog.getByRole('combobox', { name: 'Suchen', exact: true }).fill(area)
+    await expect(dialog.getByRole('option', { name: area, exact: true })).toHaveCount(0)
   }
   await page.keyboard.press('Escape')
   for (const route of ['/mail', '/addons', '/marketplace']) {

@@ -15,8 +15,8 @@ test('deadline views share the same records and palette opens an exact PDF page'
   await expect(views.getByRole('button', { name: 'Kalender', exact: true })).toHaveAttribute('aria-pressed', 'true')
 
   await page.keyboard.press('Control+k')
-  await page.getByRole('textbox', { name: 'Befehl suchen' }).fill('Rekursionstiefe')
-  const hit = page.getByRole('button', { name: /04_Schleifen.pdf.*Folie\/Seite 2/ })
+  await page.getByRole('combobox', { name: 'Suchen', exact: true }).fill('Rekursionstiefe')
+  const hit = page.getByRole('option', { name: /04_Schleifen.pdf.*Seite 2/ })
   await expect(hit).toBeVisible()
   await hit.click()
   await expect(page).toHaveURL(/\/material\/\d+\?page=2/)
