@@ -12,6 +12,7 @@ import { useWorkspaceTabNavigation } from '@/hooks/useWorkspaceTabNavigation'
 import { useT } from '@/i18n/useT'
 import { entryAt, entryFromPath, type EntryTarget, type TrashableEntry } from '@/lib/entryRef'
 import { moveToTrash } from '@/lib/trash'
+import { workingNoteDraftFor } from '@/noteDraft'
 import { closeWorkspaceTab, workspaceTabsSnapshot } from '@/lib/workspaceTabs'
 import './EntryContextMenu.css'
 
@@ -130,6 +131,11 @@ export function EntryContextMenu() {
     close(true)
     setNotice(null)
     setTrashed(null)
+    // The note page holds this button back too: unsaved text has to reach the host first.
+    if (entry.kind === 'note' && workingNoteDraftFor(entry.id)) {
+      setNotice({ tone: 'error', message: t('unsavedNote') })
+      return
+    }
     try {
       await moveToTrash(entry.kind, entry.id)
     } catch (cause) {

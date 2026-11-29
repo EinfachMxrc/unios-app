@@ -52,9 +52,17 @@ function label(element: HTMLElement): string {
   return text.replace(/\s+/g, ' ').trim().slice(0, 120)
 }
 
+/** A modal dialog would cover the menu or swallow its clicks. */
+function insideModal(target: Element): boolean {
+  if (target.closest('dialog')) return true
+  return document.body.style.pointerEvents === 'none' && !!target.closest('[role="dialog"], [role="alertdialog"]')
+}
+
 /** Fields and selected text keep the browser's own menu, so copy and paste still work. */
 function keepsNativeMenu(target: Element): boolean {
   if (target.closest('input, textarea, select, [contenteditable="true"]')) return true
+  // macOS selects the word under a right click, so on controls a selection says nothing.
+  if (target.closest('a, button')) return false
   const selection = window.getSelection()
   return !!selection && !selection.isCollapsed && selection.getRangeAt(0).intersectsNode(target)
 }
@@ -65,6 +73,7 @@ function keepsNativeMenu(target: Element): boolean {
  * The innermost of these wins.
  */
 export function entryAt(target: Element, origin: string): EntryTarget | null {
+  if (insideModal(target)) return null
   const tab = target.closest<HTMLElement>('[data-workspace-tab-id]')
   if (tab) {
     const item = workspaceTabsSnapshot().items.find((row) => row.id === tab.dataset.workspaceTabId)

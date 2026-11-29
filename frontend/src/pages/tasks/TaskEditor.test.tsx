@@ -41,6 +41,20 @@ it('sends only the edited field with the revision it was typed against', async (
   expect(screen.getByText('taskSaved')).toBeTruthy()
 })
 
+it('bases text typed during a save on what was just saved', async () => {
+  let finish!: (saved: Task) => void
+  mocks.changeTask.mockReturnValueOnce(new Promise<Task>((resolve) => (finish = resolve)))
+  const view = render(<TaskEditor task={task} disabled={false} />)
+  fireEvent.change(notes(), { target: { value: 'erst' } })
+  await save()
+  fireEvent.change(notes(), { target: { value: 'erst und dann' } })
+  const saved = { ...task, notes: 'erst', revision: 4 }
+  await act(async () => finish(saved))
+  view.rerender(<TaskEditor task={saved} disabled={false} />)
+  await save()
+  expect(mocks.changeTask.mock.lastCall).toEqual([{ id: 't1', revision: 4 }, { notes: 'erst und dann' }])
+})
+
 it('keeps unsaved text when the page is left and opened again', () => {
   const view = render(<TaskEditor task={task} disabled={false} />)
   fireEvent.change(title(), { target: { value: 'Blatt 5' } })

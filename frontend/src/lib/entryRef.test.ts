@@ -50,6 +50,15 @@ it('leaves other sites, server files, fields and bad markers to the browser', ()
   expect(at('<p>Text</p>', 'p')).toBeNull()
 })
 
+it('stays out of modal dialogs', () => {
+  expect(at('<dialog open><a href="/courses/3">Analysis</a></dialog>', 'a')).toBeNull()
+  const beside = '<div role="dialog"><a href="/courses/3">Analysis</a></div>'
+  expect(at(beside, 'a')).not.toBeNull()
+  document.body.style.pointerEvents = 'none'
+  expect(at(beside, 'a')).toBeNull()
+  document.body.style.pointerEvents = ''
+})
+
 it('keeps the browser menu on selected text', () => {
   document.body.innerHTML = `<li data-entry="task:${ID}"><span>Blatt 4</span></li>`
   const span = document.querySelector('span')!

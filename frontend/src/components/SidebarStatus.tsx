@@ -7,7 +7,7 @@ import { useCampusDay } from '@/hooks/useCampusDay'
 import { useT } from '@/i18n/useT'
 import { isoWeek } from '@/lib/isoWeek'
 import { groupTasks, TASKS_PATH, type TasksResponse } from '@/lib/tasks'
-import type { Preferences } from '@/preferences'
+import { usePreferences, type Preferences } from '@/preferences'
 import { useTodayAppointments } from '@/pages/today/useTodayAppointments'
 import { Mascot } from '@/components/Mascot'
 import { dayLines, deadlinesWithinWeek } from '@/lib/dayLines'
@@ -28,13 +28,17 @@ export function SidebarDayCard({ enabled }: { enabled: boolean }) {
   const { appointments, subscribed } = useTodayAppointments(day, enabled)
   const tasks = useApi<TasksResponse>(TASKS_PATH, { enabled })
   const overview = useApi<Overview>('/api/overview', { enabled })
-  const cards = useApi<{ mode: string; due: number }>('/api/anki/study/status', { enabled })
+  // Learning has its own switch; a hidden area must not be advertised here.
+  const { modules } = usePreferences()
+  const cards = useApi<{ mode: string; due: number }>('/api/anki/study/status', {
+    enabled: enabled && modules.courses,
+  })
   const open = groupTasks(tasks.data?.tasks ?? [], day)
   const lines = dayLines({
     dueTasks: open.overdue.length + open.today.length,
     deadlines: deadlinesWithinWeek(overview.data?.deadlines ?? [], now),
     sessions: appointments.length,
-    dueCards: cards.data?.mode === 'integrated' ? cards.data.due : 0,
+    dueCards: modules.courses && cards.data?.mode === 'integrated' ? cards.data.due : 0,
     subscribed,
   })
   const [step, setStep] = useState(0)

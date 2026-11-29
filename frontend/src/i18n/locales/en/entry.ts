@@ -8,6 +8,7 @@ export default {
   closeTab: 'Close tab',
   closeOtherTabs: 'Close other tabs',
   dismissNotice: 'Dismiss message',
+  unsavedNote: 'This note has unsaved changes. It stays until they are saved.',
   details: 'Details',
   showDetails: 'Show details',
   hideDetails: 'Collapse details',

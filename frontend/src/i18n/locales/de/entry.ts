@@ -8,6 +8,7 @@ export default {
   closeTab: 'Tab schließen',
   closeOtherTabs: 'Andere Tabs schließen',
   dismissNotice: 'Hinweis schließen',
+  unsavedNote: 'Diese Notiz hat noch nicht gespeicherte Änderungen. Sie bleibt, bis sie gespeichert sind.',
   details: 'Details',
   showDetails: 'Details einblenden',
   hideDetails: 'Details einklappen',

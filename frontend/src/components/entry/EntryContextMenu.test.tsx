@@ -5,6 +5,7 @@ import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter, useLocation } from 'react-router-dom'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { clearWorkspaceTabs, openWorkspaceTab, workspaceTabsSnapshot } from '@/lib/workspaceTabs'
+import { keepDraft } from '@/noteDraft'
 import { EntryContextMenu } from './EntryContextMenu'
 
 const ID = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'
@@ -52,6 +53,7 @@ beforeEach(() => {
   mocks.writeText.mockClear()
   Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: mocks.writeText } })
   clearWorkspaceTabs()
+  localStorage.clear()
 })
 afterEach(cleanup)
 
@@ -90,6 +92,15 @@ it('copies the full link of the entry', async () => {
   await act(async () => fireEvent.click(screen.getByRole('menuitem', { name: 'copyLink' })))
   expect(mocks.writeText).toHaveBeenCalledWith(`${window.location.origin}/notes?id=${ID}`)
   expect(screen.getByText('linkCopied')).toBeTruthy()
+})
+
+it('keeps a note with unsaved text out of the trash', async () => {
+  keepDraft({ noteId: ID, baseRevision: 1, baseTitle: 'Alt', baseBody: '', title: 'Neu', body: '' })
+  renderMenu()
+  rightClick('Zeile')
+  await act(async () => fireEvent.click(screen.getByRole('menuitem', { name: 'moveToTrash' })))
+  expect(mocks.moveToTrash).not.toHaveBeenCalled()
+  expect(screen.getByText('unsavedNote')).toBeTruthy()
 })
 
 it('moves the open entry to the trash, leaves its page and offers undo', async () => {

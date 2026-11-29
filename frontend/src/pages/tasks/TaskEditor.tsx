@@ -56,9 +56,13 @@ export function TaskEditor({ task, disabled }: { task: Task; disabled: boolean }
       // A change of status or date since the draft began only moved the revision on.
       const revision =
         task.title === draft.base.title && task.notes === draft.base.notes ? task.revision : draft.revision
-      await changeTask({ id: task.id, revision }, changes)
-      // Text typed while the request ran stays as the next draft.
-      setDraft((current) => (current === draft ? null : current))
+      const stored = await changeTask({ id: task.id, revision }, changes)
+      // Text typed while the request ran stays as the next draft, now based on what was just saved.
+      setDraft((current) =>
+        current === draft || !current
+          ? null
+          : { ...current, revision: stored.revision, base: { title: stored.title, notes: stored.notes } },
+      )
       setSaved(true)
     } catch (cause) {
       const reason = tasks('failed', { reason: extractApiErrorMessage(cause) })
