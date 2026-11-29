@@ -143,12 +143,14 @@ h4 {
   display: none;
 }
 .topbar-search {
-  flex: none;
+  flex: 0 1 auto;
+  min-width: 0;
 }
 .top-search-trigger {
   display: inline-flex;
   align-items: center;
   gap: 8px;
+  max-width: 100%;
   height: 30px;
   padding: 0 6px 0 10px;
   border: 0;
@@ -158,6 +160,11 @@ h4 {
   color: var(--app-muted);
   font-size: 0.8rem;
   font-weight: 500;
+}
+.top-search-trigger > span:not(.sr-only) {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .top-search-trigger:hover {
   background: var(--nav-hover);

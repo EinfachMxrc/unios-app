@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 /* The shared state of a search surface: filter names, hidden areas and the answer. */
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { request, useApi } from '@/api'
 import { useHostOnline } from '@/hostAvailability'
@@ -83,6 +83,13 @@ export function useFilterInput(
   const [dismissed, setDismissed] = useState('')
   // Escape closes the suggestions until the filter word changes.
   const suggesting = pending !== null && dismissed !== value.text && suggestions.length > 0
+  useEffect(() => {
+    // A complete filter may have been pasted before the course catalog loaded.
+    const taken = takeFilters(value, sources)
+    if (taken.text === value.text && taken.chips === value.chips && !taken.group) return
+    onChange({ text: taken.text.trimEnd(), chips: taken.chips })
+    if (taken.group) onGroup(taken.group)
+  }, [onChange, onGroup, sources, value])
   return {
     suggestions: suggesting ? suggestions : [],
     change(text: string) {

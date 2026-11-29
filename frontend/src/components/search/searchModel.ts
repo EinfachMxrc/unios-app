@@ -145,8 +145,8 @@ const TYPE_GROUPS: Record<string, SearchGroup> = {
   mail: 'other',
 }
 
-// A filter word is finished once a space follows it.
-const FINISHED = /(^|\s)((?:in|course|semester|type|has|before):(?:"[^"]*"|[^\s"]+)|#[\p{L}\p{N}_-]{1,40})(?=\s)/giu
+// A filter word ends at a space or a closing quote.
+const FINISHED = /(^|\s)((?:in|course|semester|type|has|before):(?:"[^"]*"|[^\s"]+)|#[\p{L}\p{N}_-]{1,40})(?=\s|$)/giu
 
 interface Taken {
   chip?: SearchChip
@@ -185,7 +185,9 @@ export function takeFilters(
 ): SearchInput & { group: SearchGroup | undefined } {
   let chips = input.chips
   let group: SearchGroup | undefined
-  const text = input.text.replace(FINISHED, (match, lead: string, word: string) => {
+  const text = input.text.replace(FINISHED, (match, lead: string, word: string, offset: number) => {
+    // A closing quote completes a filter, even if it is the last token.
+    if (offset + match.length === input.text.length && !word.endsWith('"')) return match
     const taken = readFilter(word, sources)
     if (!taken) return match
     if (taken.chip) chips = withChip(chips, taken.chip)

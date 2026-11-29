@@ -3,10 +3,17 @@
 import { expect, test } from './fixtures'
 
 test('strukturierte Suche findet die tatsächliche PDF-Seite', async ({ page }) => {
+  let deliverCatalog!: () => void
+  const catalogReady = new Promise<void>((resolve) => { deliverCatalog = resolve })
+  await page.route(/\/api\/(courses(?:\?|$)|search\/offline-index)/, async (route) => {
+    await catalogReady
+    await route.continue()
+  })
   await page.goto('/search')
   const field = page.getByRole('textbox', { name: 'Suchbegriff' })
   await field.fill('Rekursionstiefe course:"Programmieren 1" type:document')
   await field.press('Enter')
+  deliverCatalog()
   await expect(page.getByRole('button', { name: 'Filter entfernen: Kurs: Programmieren 1' })).toBeVisible()
   await expect(page.getByRole('tab', { selected: true })).toContainText('Unterlagen')
   await expect(field).toHaveValue('Rekursionstiefe')

@@ -89,11 +89,11 @@ test.describe.serial('Phase 1 dashboard with isolated fake Moodle', () => {
 
   test('calendar feed, activity filter and manual sync work', async ({ page }) => {
     await page.goto('/deadlines')
-    await page.locator('.deadline-page-switch').getByRole('button', { name: 'Abgaben', exact: true }).click()
     await expect(
-      page.getByRole('table', { name: 'Fristen als Tabelle' }).getByText('Schleifen üben', { exact: true }),
+      page.locator('.deadline-list').getByText('Schleifen üben', { exact: true }),
     ).toBeVisible()
-    await page.locator('.deadline-page-switch').getByRole('button', { name: 'Kalender', exact: true }).click()
+    await page.goto('/calendar')
+    await page.getByText('Weitere Hochschultermine', { exact: true }).click()
     // The fixture event lies in the past, so it waits behind the past-events disclosure.
     await page.getByText(/^Vergangene Termine/).click()
     await expect(page.getByText('Semesterstart')).toBeVisible()
@@ -122,7 +122,7 @@ test.describe.serial('Phase 1 dashboard with isolated fake Moodle', () => {
     await page.keyboard.press('ControlOrMeta+k')
     const palette = page.getByRole('dialog', { name: 'Befehlspalette' })
     await expect(palette).toBeVisible()
-    await palette.getByRole('combobox', { name: 'Suchen', exact: true }).fill('Termine')
+    await palette.getByRole('combobox', { name: 'Suchen', exact: true }).fill('Fristen')
     await palette.getByRole('combobox', { name: 'Suchen', exact: true }).press('Enter')
     await expect(page).toHaveURL(/\/deadlines$/)
     await expect(palette).toHaveCount(0)
@@ -248,9 +248,8 @@ test.describe.serial('Phase 1 dashboard with isolated fake Moodle', () => {
       ]),
     )
     await page.goto('/deadlines')
-    await page.locator('.deadline-page-switch').getByRole('button', { name: 'Abgaben', exact: true }).click()
     await expect(
-      page.getByRole('table', { name: 'Fristen als Tabelle' }).getByText('Abgabe aus Fake-Server', { exact: true }),
+      page.locator('.deadline-list').getByText('Abgabe aus Fake-Server', { exact: true }),
     ).toBeVisible()
   })
 

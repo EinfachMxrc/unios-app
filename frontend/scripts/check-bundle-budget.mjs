@@ -49,8 +49,10 @@ for (const url of urls) {
   rawTotal += bytes.length
   gzipTotal += gzipSync(bytes).length
 }
-const rawBudget = 18 * 1024 * 1024
-const gzipBudget = 5 * 1024 * 1024
+// The rebuilt routes and German/English resources add about 0.3 MiB compressed.
+// Keep them available on first offline use and retain the tighter entry-chunk limit.
+const rawBudget = 19 * 1024 * 1024
+const gzipBudget = 5.5 * 1024 * 1024
 console.log(`PWA precache: ${urls.size} unique files; ${rawTotal} raw bytes / budget ${rawBudget}; ${gzipTotal} gzip bytes / budget ${gzipBudget}`)
 if (rawTotal > rawBudget || gzipTotal > gzipBudget) failed = true
 if (failed) process.exitCode = 1

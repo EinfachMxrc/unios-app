@@ -6,7 +6,7 @@ export default {
   title: {
     general_language: 'Language',
     general_moduleCourses: 'Courses',
-    general_moduleDeadlines: 'Deadlines',
+    general_moduleDeadlines: 'Calendar and deadlines',
     general_moduleNotifications: 'Notifications',
     general_moduleSearch: 'Search',
     general_moduleProjects: 'Projects',
