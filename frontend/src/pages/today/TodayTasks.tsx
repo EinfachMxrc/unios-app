@@ -27,14 +27,15 @@ export function TodayTasks({
 }) {
   const { t } = useT('today')
   const { t: tasksT } = useT('tasks')
-  const actions = useTaskActions()
+  const actions = useTaskActions(tasks)
   const [range, setRange] = useWorkspaceState<Range>('today:task-range', 'open', { valid: isRange })
   const groups = groupTasks(tasks, day)
   const lists = {
     today: [...groups.overdue, ...groups.today],
-    open: [...groups.overdue, ...groups.today, ...groups.upcoming, ...groups.undated],
+    open: [...groups.overdue, ...groups.today, ...groups.week, ...groups.later, ...groups.undated],
     done: groups.done,
   }
+  const order = lists[range].slice(0, SHOWN).map((node) => node.task.id)
   return (
     <TodaySection
       id="tasks"
@@ -56,14 +57,16 @@ export function TodayTasks({
         <>
           {lists[range].length > 0 && (
             <ul className="task-list">
-              {lists[range].slice(0, SHOWN).map((task) => (
+              {lists[range].slice(0, SHOWN).map(({ task, due }) => (
                 <TaskRow
                   key={task.id}
                   task={task}
                   today={day}
+                  due={due}
+                  compact
                   disabled={!actions.canWrite || actions.isBusy(task.id)}
                   onStatus={actions.setStatus}
-                  onOpen={actions.open}
+                  onOpen={(item) => actions.show(item.id, order)}
                 />
               ))}
             </ul>

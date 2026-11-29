@@ -134,13 +134,21 @@ def erase_jot(session: Session, jot_id: str) -> None:
 
 
 def trash_task(session: Session, task_id: str) -> Task:
+    """Subtasks go along; the shared timestamp marks what belongs together."""
     task = session.get(Task, task_id)
     if task is None:
         raise TrashMissing("Aufgabe nicht gefunden")
-    task.deleted_at = utc_now()
-    task.revision += 1
+    now = utc_now()
+    for item in [task, *session.scalars(select(Task).where(Task.parent_id == task_id))]:
+        item.deleted_at = now
+        item.revision += 1
     session.commit()
     return task
+
+
+def _subtasks(session: Session, task_id: str) -> list[Task]:
+    return list(session.scalars(select(Task).where(Task.parent_id == task_id)
+                                .execution_options(**INCLUDE_TRASHED)))
 
 
 def _trashed_task(session: Session, task_id: str) -> Task:
@@ -152,14 +160,29 @@ def _trashed_task(session: Session, task_id: str) -> Task:
 
 def restore_task(session: Session, task_id: str) -> Task:
     task = _trashed_task(session, task_id)
-    task.deleted_at = None
-    task.revision += 1
+    if task.parent_id is not None:
+        parent = session.get(Task, task.parent_id, execution_options=INCLUDE_TRASHED)
+        if parent is None or parent.deleted_at is not None:
+            # Its parent stays in the trash, so the subtask comes back on its own.
+            task.parent_id = None
+    together = [item for item in _subtasks(session, task_id) if item.deleted_at == task.deleted_at]
+    for item in [task, *together]:
+        item.deleted_at = None
+        item.revision += 1
     session.commit()
     return task
 
 
 def erase_task(session: Session, task_id: str) -> None:
-    session.delete(_trashed_task(session, task_id))
+    task = _trashed_task(session, task_id)
+    for item in _subtasks(session, task_id):
+        if item.deleted_at == task.deleted_at:
+            session.delete(item)
+        else:
+            # Deleted earlier on its own: it keeps its place in the trash.
+            item.parent_id = None
+    session.flush()
+    session.delete(task)
     session.commit()
 
 
@@ -180,9 +203,13 @@ def trash_items(session: Session) -> list[dict]:
                                        "course_id": jot.course_id,
                                        "course_name": courses.get(jot.course_id) if jot.course_id else None,
                                        "deleted_at": jot.deleted_at}))
-    for task in session.scalars(select(Task).where(Task.deleted_at.is_not(None))
-                                .execution_options(**INCLUDE_TRASHED)):
+    tasks = session.scalars(select(Task).where(Task.deleted_at.is_not(None))
+                            .execution_options(**INCLUDE_TRASHED)).all()
+    removed_at = {task.id: task.deleted_at for task in tasks}
+    for task in tasks:
         assert task.deleted_at is not None  # the query selects trashed tasks only
+        if task.parent_id is not None and removed_at.get(task.parent_id) == task.deleted_at:
+            continue  # listed and restored with its parent
         items.append((task.deleted_at, {"kind": "task", "id": task.id, "title": task.title,
                                         "course_id": task.course_id,
                                         "course_name": courses.get(task.course_id) if task.course_id else None,

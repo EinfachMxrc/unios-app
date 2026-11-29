@@ -15,6 +15,7 @@ from app.db.models import (
     Resource,
     ResourceVersion,
     SmartCollection,
+    Task,
 )
 
 
@@ -49,7 +50,12 @@ def metadata(session, kind):
     return session.scalars(select(ObjectMetadata).where(ObjectMetadata.object_type == kind)).all()
 
 def view_rows(session, config, now):
-    if config.kind == "topics":
+    if config.kind == "tasks":
+        task_query = select(Task, Course).outerjoin(Course, Task.course_id == Course.id)
+        if config.course_id is not None:
+            task_query = task_query.where(Task.course_id == config.course_id)
+        return session.execute(task_query.order_by(Task.position, Task.created_at)).all()
+    elif config.kind == "topics":
         topic_query = select(LearningTopic, Course).join(Course, Course.id == LearningTopic.course_id)
         if config.course_id is not None:
             topic_query = topic_query.where(Course.id == config.course_id)

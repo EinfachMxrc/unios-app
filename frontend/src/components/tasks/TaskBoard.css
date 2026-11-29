@@ -1,0 +1,221 @@
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+.task-board-help {
+  color: var(--app-muted);
+  font-size: 0.74rem;
+}
+.task-board {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: start;
+  gap: 12px;
+}
+.task-board[data-dragging] {
+  cursor: grabbing;
+  user-select: none;
+}
+.task-column {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  min-width: 0;
+  min-height: 160px;
+  padding: 10px;
+  border: 1px solid var(--app-border);
+  border-radius: var(--ui-radius-panel);
+  background: var(--app-surface-alt);
+  transition: border-color var(--ui-color-duration) var(--ui-color-ease);
+}
+.task-column[data-over] {
+  border-color: var(--app-accent);
+  background: var(--app-blue-soft);
+}
+.task-column h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-inline: 2px;
+  color: var(--app-text);
+  font-size: 0.78rem;
+  font-weight: 650;
+}
+.task-column h3 i {
+  width: 9px;
+  height: 9px;
+  border: 1.5px solid var(--app-muted);
+  border-radius: 50%;
+}
+.task-column[data-column='doing'] h3 i {
+  border-color: var(--app-accent);
+  background: linear-gradient(90deg, transparent 50%, var(--app-accent) 50%);
+}
+.task-column[data-column='done'] h3 i {
+  border-color: var(--positive);
+  background: var(--positive);
+}
+.task-column h3 span {
+  margin-inline-start: auto;
+  color: var(--app-muted);
+  font-size: 0.72rem;
+  font-weight: 500;
+}
+.task-column ul {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.task-column ul:empty {
+  display: none;
+}
+.task-column[data-over]:not(:has([data-drop-before])) ul::after {
+  content: '';
+  height: 3px;
+  border-radius: 999px;
+  background: var(--app-accent);
+}
+.task-card {
+  position: relative;
+  display: grid;
+  min-width: 0;
+  border: 1px solid var(--app-border);
+  border-radius: var(--ui-radius-item);
+  background: var(--app-surface-strong);
+  box-shadow: var(--ui-panel-shadow);
+  cursor: grab;
+}
+.task-card:hover {
+  border-color: var(--app-border-strong);
+}
+.task-card[data-lifted] {
+  opacity: 0.35;
+}
+.task-card[data-drop-before]::before {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  top: -6px;
+  height: 3px;
+  border-radius: 999px;
+  background: var(--app-accent);
+}
+.task-card-open {
+  display: grid;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+  padding: 10px 12px;
+  border-radius: inherit;
+  cursor: inherit;
+  text-align: start;
+}
+.task-card strong {
+  color: var(--app-text);
+  font-size: 0.84rem;
+  font-weight: 550;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.task-column[data-column='done'] .task-card strong {
+  color: var(--app-muted);
+  text-decoration: line-through;
+}
+.task-card-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.task-card-meta:empty {
+  display: none;
+}
+.task-card-meta .course-chip {
+  max-width: 100%;
+}
+.task-card-meta .task-due {
+  margin-inline-start: auto;
+}
+/* Touch screens get a grip to drag and a list to choose from. */
+.task-grip,
+.task-card-move {
+  display: none;
+}
+.task-card-move:focus-visible {
+  display: block;
+  margin: 0 12px 10px;
+}
+.task-column-empty {
+  padding: 18px 8px;
+  border: 1px dashed var(--app-border-strong);
+  border-radius: var(--ui-radius-item);
+  color: var(--app-muted);
+  font-size: 0.76rem;
+  text-align: center;
+}
+.task-column-more {
+  min-height: 32px;
+  color: var(--app-accent);
+  font-size: 0.78rem;
+  font-weight: 550;
+}
+.task-card-ghost {
+  position: fixed;
+  z-index: 130;
+  top: 0;
+  left: 0;
+  gap: 8px;
+  padding: 10px 12px;
+  border-color: var(--app-accent);
+  box-shadow: var(--ui-overlay-shadow);
+  pointer-events: none;
+  rotate: 1.5deg;
+}
+
+@media (pointer: coarse) {
+  .task-grip {
+    position: absolute;
+    top: 0;
+    right: 0;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    color: var(--app-faint);
+    touch-action: none;
+  }
+  .task-card strong {
+    padding-inline-end: 34px;
+  }
+  .task-card-move {
+    display: block;
+    min-height: 44px;
+    margin: 0 10px 10px;
+    padding-inline: 10px;
+    border: 1px solid var(--input);
+    border-radius: var(--ui-radius-control);
+    background: var(--app-surface-alt);
+    color: var(--app-text);
+    font-size: 0.8rem;
+  }
+}
+/* Narrow screens page through the columns sideways. */
+@media (max-width: 760px) {
+  .task-board {
+    grid-auto-columns: 82%;
+    grid-auto-flow: column;
+    grid-template-columns: none;
+    overflow-x: auto;
+    padding-bottom: 8px;
+    scroll-snap-type: x mandatory;
+  }
+  .task-board[data-dragging] {
+    scroll-snap-type: none;
+  }
+  .task-column {
+    scroll-snap-align: start;
+  }
+  .task-board-help {
+    display: none;
+  }
+}

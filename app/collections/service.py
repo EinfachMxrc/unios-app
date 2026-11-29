@@ -14,6 +14,7 @@ from app.collections.schema import (
     CollectionResult,
     CollectionView,
 )
+from app.collections.task_items import task_items
 from app.config import Settings
 from app.db.models import (
     SmartCollection,
@@ -59,7 +60,8 @@ def _apply(item: SmartCollection, name: str, config: CollectionConfig) -> None:
     item.group_by = config.group_by
     item.any_groups = [group.model_dump(exclude_none=True) for group in config.any_groups]
     item.options = config.model_dump(include={"sort_direction", "visible_fields", "time_filter",
-                                             "unread_only", "has_questions", "submission_filter"})
+                                             "unread_only", "has_questions", "submission_filter",
+                                             "task_due", "query"})
     item.updated_at = utc_now()
 
 
@@ -84,6 +86,14 @@ def _results(session, settings: Settings, config: CollectionConfig, limit: int |
         _sort_items(combined, config)
         return CollectionResult(items=combined[:limit] if limit is not None else combined, total=len(combined))
     items: list[CollectionItem] = []
+    if config.kind == "tasks":
+        # Tasks carry their own labels and status, so the shared object properties below do not apply.
+        items = task_items(repository.view_rows(session, config, now), config,
+                           now.astimezone(settings.timezone).date(), settings.timezone)
+        if config.any_groups:
+            items = [item for item in items if any(_matches(item, group) for group in config.any_groups)]
+        _sort_items(items, config)
+        return CollectionResult(items=items[:limit] if limit is not None else items, total=len(items))
     if config.kind == "topics":
         rows = repository.view_rows(session, config, now)
         progresses = progress_for_topics(session, settings, [topic for topic, _ in rows])
@@ -205,7 +215,7 @@ def _sort_items(items: list[CollectionItem], config: CollectionConfig) -> None:
         items.sort(key=lambda item: (item.score is None, item.score if item.score is not None else 101,
                                      item.title.casefold()))
     else:
-        direction = (1 if config.kind == "deadlines" else -1) if config.sort_direction == "auto" else (1 if config.sort_direction == "asc" else -1)
+        direction = (1 if config.kind in ("deadlines", "tasks") else -1) if config.sort_direction == "auto" else (1 if config.sort_direction == "asc" else -1)
         items.sort(key=lambda item: (item.date is None, direction * (item.date.timestamp() if item.date else 0),
                                      item.title.casefold()))
     if config.sort != "date" and config.sort_direction == "desc":

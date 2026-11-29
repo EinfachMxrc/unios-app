@@ -220,6 +220,11 @@ class Task(Base):
     status: Mapped[str] = mapped_column(String(10), default="open", index=True)
     due_on: Mapped[date | None] = mapped_column(Date)
     course_id: Mapped[int | None] = mapped_column(ForeignKey("courses.id"), index=True)
+    # A subtask points at its parent; subtasks do not have subtasks of their own.
+    parent_id: Mapped[str | None] = mapped_column(ForeignKey("tasks.id"), index=True)
+    # Manual order among the tasks that share a parent.
+    position: Mapped[int] = mapped_column(Integer, default=0)
+    labels: Mapped[list[str]] = mapped_column(JSON, default=list)
     revision: Mapped[int] = mapped_column(Integer, default=1)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now)
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now)
