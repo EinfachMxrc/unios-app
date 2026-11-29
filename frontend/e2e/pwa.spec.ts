@@ -87,7 +87,7 @@ test('the private read cache keeps study pages available offline without saving 
   await expectPersisted(page, 'api:/api/overview')
   await page.goto('/courses')
   await expect(page.getByRole('link', { name: /Programmieren 1/ }).first()).toBeVisible()
-  await expectPersisted(page, 'api:/api/courses?all_semesters=false&include_inactive=false')
+  await expectPersisted(page, 'api:/api/course-overview')
   await page.goto('/courses/1')
   await expect(page.getByRole('heading', { name: 'Programmieren 1' })).toBeVisible()
   await expectPersisted(page, 'api:/api/courses/1')
@@ -122,7 +122,7 @@ test('the private read cache keeps study pages available offline without saving 
     .toEqual(
       expect.arrayContaining([
         'api:/api/overview',
-        'api:/api/courses?all_semesters=false&include_inactive=false',
+        'api:/api/course-overview',
         'api:/api/courses/1',
         'api:/api/deadlines/overview',
         'api:/api/search?q=Rekursionstiefe',
@@ -200,7 +200,7 @@ test('the private read cache keeps study pages available offline without saving 
 test('cached courses remain visible when the browser is online but the host cannot be reached', async ({ page }) => {
   await page.goto('/courses')
   await expect(page.getByRole('link', { name: /Programmieren 1/ }).first()).toBeVisible()
-  await expectPersisted(page, 'api:/api/courses?all_semesters=false&include_inactive=false')
+  await expectPersisted(page, 'api:/api/course-overview')
   await page.route('**/api/**', (route) => route.abort('failed'))
   await page.reload()
   await expect(page.getByRole('link', { name: /Programmieren 1/ }).first()).toBeVisible()

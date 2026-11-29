@@ -26,6 +26,7 @@ from app.anki.collection import (
 from app.config import Settings
 from app.db.models import Note
 from app.db.session import make_engine, make_session_factory
+from app.demo.course_repository import EARLIER_COURSES, DemoCourseRepository
 from app.demo.repository import DemoRepository
 from app.files.atomic import ensure_directory, write_once
 from app.host.lease import HostCoordinator, HostLeaseError
@@ -221,6 +222,10 @@ def create_demo(directory: Path) -> dict[str, object]:
                     repo.exercise(topic.id, question, solution)
                 repo.project(programming, now + timedelta(days=14))
                 repo.timeline(programming, first_resource)
+                life = DemoCourseRepository(session)
+                life.earlier_semester(now)
+                life.classes(course_ids, {key: name for key, name, _subject in COURSES}, now)
+                life.programming(programming, now)
                 repo.commit()
             with factory() as session:
                 if not session.scalar(select(Note.id).where(Note.course_id == programming,
@@ -241,7 +246,7 @@ def create_demo(directory: Path) -> dict[str, object]:
             if not marker.exists():
                 write_once(marker, json.dumps({"kind": "marc-uni-os-demo", "version": 1}, indent=2).encode())
             return {"directory": str(root), "data_dir": str(settings.data_dir),
-                    "local_dir": str(settings.local_dir), "courses": len(COURSES),
+                    "local_dir": str(settings.local_dir), "courses": len(COURSES) + len(EARLIER_COURSES),
                     "database": str(settings.local_dir / "uni_os.sqlite3"),
                     "next": "unios demo serve --directory \"" + str(root) + "\""}
         finally:

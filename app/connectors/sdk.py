@@ -17,8 +17,10 @@ from app.connectors.base import (  # re-exported as the public v1 contracts
     RemoteAssignment,
     RemoteCourse,
     RemoteEvent,
+    RemoteGradeItem,
     RemoteResource,
     RemoteSection,
+    RemoteSubmission,
     Snapshot,
 )
 from app.connectors.manifest import CONNECTOR_API_VERSION, Capability, ConnectorManifest
@@ -92,6 +94,11 @@ class PermissionedConnector:
                 raise ValueError("Connector lieferte nicht freigegebene Aufgaben")
             if course.announcements and "announcements.read" not in self.manifest.capabilities:
                 raise ValueError("Connector lieferte nicht freigegebene Ankündigungen")
+            if course.grades and "grades.read" not in self.manifest.capabilities:
+                raise ValueError("Connector lieferte nicht freigegebene Noten")
+            if "submissions.read" not in self.manifest.capabilities and any(
+                    assignment.submission for assignment in course.assignments):
+                raise ValueError("Connector lieferte nicht freigegebene Abgabestände")
             for resource in course.resources:
                 self._url(resource.url)
             for assignment in course.assignments:
@@ -147,7 +154,9 @@ __all__ = [
     "RemoteAssignment",
     "RemoteCourse",
     "RemoteEvent",
+    "RemoteGradeItem",
     "RemoteResource",
     "RemoteSection",
+    "RemoteSubmission",
     "Snapshot",
 ]

@@ -3,6 +3,7 @@
 import json
 import logging
 import time
+from dataclasses import replace
 from io import BytesIO
 from urllib.parse import parse_qsl, urlencode, urljoin, urlparse, urlunparse
 
@@ -22,6 +23,7 @@ from app.connectors.base import (
     RemoteEvent,
     RemoteResource,
     RemoteSection,
+    RemoteSubmission,
     Snapshot,
 )
 from app.connectors.moodle.diagnostics import (
@@ -29,10 +31,19 @@ from app.connectors.moodle.diagnostics import (
     expected_assignment_restrictions,
     positive_id,
 )
+from app.connectors.moodle.records import (
+    parse_grade_items,
+    parse_remote_submission,
+)
 from app.files.sidecars import safe_external_url, without_sensitive_query
 
 log = logging.getLogger(__name__)
 MAX_DOWNLOAD_BYTES = 512 * 1024 * 1024
+# One request per task: bounded so a sync stays gentle on the university system.
+MAX_SUBMISSION_CHECKS = 60
+SUBMISSION_LOOKBACK_SECONDS = 180 * 86_400
+MAX_SUBMISSION_FAILURES = 3
+MAX_ATTACHMENTS_PER_ASSIGNMENT = 20
 
 
 class MoodleError(RuntimeError):
@@ -258,6 +269,7 @@ class MoodleClient:
         elif courses and "mod_url_get_urls_by_courses" in self.functions and url_data is not None:
             self._warnings.append("Ungültige Moodle-Linkliste")
         assignment_urls: dict[tuple[str, str], str | None] = {}
+        assignment_sections: dict[tuple[str, str], str] = {}
         assignment_module_courses: dict[str, str] = {}
         visible_assignment_modules: dict[str, set[str]] = {course.key: set() for course in courses}
         assignment_visibility_known = True
@@ -297,6 +309,7 @@ class MoodleClient:
                     module_title = BeautifulSoup(str(module.get("name") or ""), "html.parser").get_text(" ", strip=True)
                     if module.get("modname") == "assign" and module.get("instance"):
                         assignment_urls[(course.key, str(module["instance"]))] = safe_external_url(module.get("url"))
+                        assignment_sections[(course.key, str(module["instance"]))] = section_key
                     if module.get("modname") == "quiz":
                         quiz_url = safe_external_url(without_sensitive_query(str(module.get("url") or "")))
                         if quiz_url:
@@ -349,10 +362,15 @@ class MoodleClient:
                                 if markup is not None:
                                     for tag in markup(["script", "style"]):
                                         tag.decompose()
+                                replies = discussion.get("numreplies")
+                                author = " ".join(str(discussion.get("userfullname") or "").split())
                                 course.announcements.append(RemoteAnnouncement(
                                     f"{course_id}:{discussion_id}", str(discussion.get("name") or "Ankündigung"),
-                                    discussion.get("timemodified"), safe_external_url(discussion.get("url")),
+                                    discussion.get("timemodified"), self._discussion_url(discussion),
                                     markup.get_text(" ", strip=True)[:10_000] if markup is not None else "",
+                                    forum_name=module_title[:300] or None,
+                                    author=author[:200] or None,
+                                    replies=replies if isinstance(replies, int) and replies >= 0 else None,
                                 ))
                         elif discussions is not None:
                             self._warnings.append(f"Ungültige Ankündigungsliste in Kurs {course_id}")
@@ -365,19 +383,26 @@ class MoodleClient:
                 assignment_course = by_id.get(str(group.get("id")))
                 if assignment_course:
                     for item in group.get("assignments", []):
+                        assignment_key = f"{assignment_course.key}:{item['id']}"
                         assignment_course.assignments.append(RemoteAssignment(
-                            f"{assignment_course.key}:{item['id']}", str(item.get("name") or "Aufgabe"),
+                            assignment_key, str(item.get("name") or "Aufgabe"),
                             item.get("duedate") or None,
                             self._assignment_url(item, assignment_urls.get((assignment_course.key, str(item['id'])))),
                             BeautifulSoup(str(item.get("intro") or ""), "html.parser").get_text(" ", strip=True)[:30_000],
                             item.get("allowsubmissionsfromdate") or None,
                         ))
+                        section = assignment_sections.get((assignment_course.key, str(item['id'])))
+                        # An assignment hidden from this account keeps its files hidden too.
+                        if section is not None:
+                            assignment_course.resources.extend(self._attachments(item, assignment_key, section))
         elif assignments is not None:
             self._warnings.append("Ungültige Moodle-Aufgabenliste")
+        notices: list[str] = []
+        self._read_submissions(courses, set(assignment_sections), notices)
+        self._read_grades(courses, auth.account_id, notices)
         events = self._calendar_events()
         assignments_complete = (isinstance(assignments, dict) and isinstance(assignments.get("courses"), list)
                                 and not assignments.get("warnings"))
-        notices: list[str] = []
         if isinstance(assignments, dict) and assignments.get("warnings"):
             expected_restrictions = assignment_visibility_known and expected_assignment_restrictions(
                 assignments, {course.key for course in courses}, visible_assignment_modules,
@@ -395,6 +420,94 @@ class MoodleClient:
         # Build the warning list after completeness checks as well.
         warnings = warnings + self._warnings
         return Snapshot(courses, events, warnings, assignments_complete, notices=notices)
+
+    def _discussion_url(self, discussion: dict) -> str | None:
+        explicit = safe_external_url(discussion.get("url"))
+        if explicit or discussion.get("url"):
+            return explicit
+        # The standard web service names the discussion but sends no address.
+        identifier = positive_id(discussion.get("discussion"))
+        if identifier is None:
+            return None
+        return urljoin(self.settings.moodle_base_url.rstrip("/") + "/", f"mod/forum/discuss.php?d={identifier}")
+
+    def _attachments(self, item: dict, assignment_key: str, section_key: str) -> list[RemoteResource]:
+        files = item.get("introattachments")
+        result: list[RemoteResource] = []
+        for content in (files if isinstance(files, list) else [])[:MAX_ATTACHMENTS_PER_ASSIGNMENT]:
+            if not isinstance(content, dict) or not content.get("fileurl") or not content.get("filename"):
+                continue
+            clean_url = without_sensitive_query(str(content["fileurl"]))
+            if not self._same_origin(clean_url):
+                self._warnings.append("Anhang außerhalb der Moodle-Adresse wurde ausgelassen")
+                continue
+            filename = str(content["filename"])
+            modified, size = content.get("timemodified"), content.get("filesize")
+            result.append(RemoteResource(
+                f"{assignment_key}:attachment:{clean_url}", filename, clean_url, "file", section_key,
+                modified if isinstance(modified, int) else None, size if isinstance(size, int) else None,
+                filename=filename, assignment_key=assignment_key,
+            ))
+        return result
+
+    def _read_submissions(self, courses: list[RemoteCourse], visible: set[tuple[str, str]],
+                          notices: list[str]) -> None:
+        """Read the learner's own hand-in state, grade and feedback. Nothing is changed."""
+        if "mod_assign_get_submission_status" not in self.functions:
+            return
+        now = int(time.time())
+        candidates: list[tuple[int, RemoteCourse, int]] = []
+        for course in courses:
+            for index, assignment in enumerate(course.assignments):
+                course_key, _, instance = assignment.key.partition(":")
+                due = assignment.due_timestamp
+                if (course_key, instance) not in visible or not instance.isdigit():
+                    continue
+                if due and due < now - SUBMISSION_LOOKBACK_SECONDS:
+                    continue
+                # Closest dates first, so the cap never drops this week's work.
+                candidates.append((abs(due - now) if due else SUBMISSION_LOOKBACK_SECONDS, course, index))
+        candidates.sort(key=lambda entry: entry[0])
+        failures = unread = 0
+        for position, (_distance, course, index) in enumerate(candidates):
+            if position >= MAX_SUBMISSION_CHECKS or failures >= MAX_SUBMISSION_FAILURES:
+                unread += len(candidates) - position
+                break
+            assignment = course.assignments[index]
+            try:
+                payload = self.call("mod_assign_get_submission_status",
+                                    assignid=int(assignment.key.partition(":")[2]))
+            except MoodleError as exc:
+                # Includes "accessexception" for one hidden task: earlier requests
+                # already proved the token, so this must not stop the whole sync.
+                log.warning("Abgabestatus nicht lesbar: %s", type(exc).__name__)
+                failures += 1
+                unread += 1
+                continue
+            failures = 0
+            state: RemoteSubmission = parse_remote_submission(payload)
+            course.assignments[index] = replace(assignment, submission=state)
+        if unread:
+            notices.append(f"Abgabestatus für {unread} Aufgaben nicht gelesen; der bekannte Stand bleibt erhalten")
+
+    def _read_grades(self, courses: list[RemoteCourse], account_id: str, notices: list[str]) -> None:
+        if "gradereport_user_get_grade_items" not in self.functions:
+            return
+        unread = 0
+        for course in courses:
+            try:
+                payload = self.call("gradereport_user_get_grade_items",
+                                    courseid=int(course.key), userid=account_id)
+            except MoodleError as exc:
+                # Moodle answers a hidden gradebook with "accessexception"; the
+                # token itself was already proven by the requests before.
+                log.warning("Noten nicht lesbar: %s", type(exc).__name__)
+                unread += 1
+                continue
+            course.grades = parse_grade_items(payload, course.key)
+            unread += course.grades is None
+        if unread:
+            notices.append(f"Noten in {unread} Kursen nicht lesbar; der bekannte Stand bleibt erhalten")
 
     def _calendar_events(self) -> list[RemoteEvent]:
         events: list[RemoteEvent] = []

@@ -865,3 +865,12 @@ Medien lesbar sind. Beim ersten Speichern entsteht eine neue Revision; die alte 
 muss unter „Versionen“ weiter lesbar sein. Danach Slash-Menü (`/`), `[[`-Verlinkung,
 Block-Griff (ziehen, duplizieren), Diktat/IME und Bild per Zwischenablage ausprobieren.
 Vorher einen geprüften Snapshot des Datenordners anlegen.
+
+## Kurse: Noten, Abgabestand und Anhänge
+
+Mit echtem Konto zu prüfen, die automatisierten Tests nutzen nur den lokalen Fake-Moodle. Nach einem regulären Abgleich:
+
+- Unter System darf höchstens der Hinweis „Abgabestatus … nicht gelesen“ oder „Noten … nicht lesbar“ stehen, kein Verbindungsfehler.
+- Im Kurs unter „Noten“ stimmen Kursnote und einzelne Bewertungen mit dem Moodle-Notenbuch überein. Fehlt `gradereport_user_get_grade_items` in der Freigabe, bleibt der Reiter leer.
+- Unter „Aufgaben“ stimmen Abgabestatus, Note, Feedback und Anhänge mit Moodle überein; „Überfällig“ erscheint nie bei Aufgaben mit unbekanntem Stand.
+- „In Moodle öffnen“ führt für Kurs, Aufgabe, Notenbuch und Forenbeitrag auf die richtige Seite.

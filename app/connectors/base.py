@@ -15,6 +15,8 @@ class RemoteResource:
     size: int | None = None
     force_check: bool = False
     filename: str | None = None
+    # Set when the file belongs to an assignment's description.
+    assignment_key: str | None = None
 
 
 @dataclass(frozen=True)
@@ -25,6 +27,31 @@ class RemoteSection:
 
 
 @dataclass(frozen=True)
+class RemoteSubmission:
+    status: str
+    grade: str | None = None
+    feedback: str | None = None
+    submitted_timestamp: int | None = None
+    extension_timestamp: int | None = None
+
+
+@dataclass(frozen=True)
+class RemoteGradeItem:
+    key: str
+    name: str
+    item_type: str
+    module: str | None = None
+    assignment_key: str | None = None
+    grade: str | None = None
+    grade_range: str | None = None
+    percentage: str | None = None
+    weight: str | None = None
+    feedback: str | None = None
+    graded_timestamp: int | None = None
+    position: int = 0
+
+
+@dataclass(frozen=True)
 class RemoteAssignment:
     key: str
     title: str
@@ -32,6 +59,8 @@ class RemoteAssignment:
     url: str | None
     description: str = ""
     opens_timestamp: int | None = None
+    # None: this run did not read the state; keep what is already known.
+    submission: RemoteSubmission | None = None
 
 
 @dataclass(frozen=True)
@@ -41,6 +70,9 @@ class RemoteAnnouncement:
     created_timestamp: int | None
     url: str | None
     body: str = ""
+    forum_name: str | None = None
+    author: str | None = None
+    replies: int | None = None
 
 
 @dataclass(frozen=True)
@@ -63,6 +95,8 @@ class RemoteCourse:
     resources: list[RemoteResource] = field(default_factory=list)
     assignments: list[RemoteAssignment] = field(default_factory=list)
     announcements: list[RemoteAnnouncement] = field(default_factory=list)
+    # None: the gradebook was not read; an empty list means it is empty.
+    grades: list[RemoteGradeItem] | None = None
 
 
 @dataclass

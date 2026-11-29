@@ -5,7 +5,7 @@ test('an exact source link remains visible despite a saved material filter', asy
   await page.goto('/courses/1')
   await page
     .getByRole('navigation', { name: 'Kursansichten' })
-    .getByRole('link', { name: /Unterlagen/ })
+    .getByRole('link', { name: /Inhalte/ })
     .click()
   await page.getByRole('searchbox').fill('Kein passendes Dokument')
   await expect(page.locator('.resource-row')).toHaveCount(0)

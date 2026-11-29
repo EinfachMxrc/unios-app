@@ -21,6 +21,7 @@ from app.db.models import (
     SubmissionControl,
 )
 from app.host.lease import HostCoordinator
+from app.submissions.repository import store_check
 from app.submissions.service import (
     SubmissionCheck,
     archive_submission,
@@ -247,6 +248,7 @@ def submission_router(settings: Settings, factory, coordinator: HostCoordinator)
                     check_result.archive_files = archived.file_count
                     check_result.timestamp_status = archived.timestamp_status
                 save_check(settings, check_result)
+                store_check(session, check_result)
                 attempt.state = "completed"
                 attempt.result_status = check_result.status
             except Exception as exc:  # noqa: BLE001 - after an external write, any failure must be recorded as uncertain
@@ -311,6 +313,8 @@ def submission_router(settings: Settings, factory, coordinator: HostCoordinator)
                         log.warning("Abgabe-Archiv fehlgeschlagen: %s", type(exc).__name__)
                         check_result.warning = "Abgabe erkannt, Archiv unvollständig – bitte erneut prüfen"
                 save_check(settings, check_result)
+                store_check(session, check_result)
+                session.commit()
                 return check_result
             except MoodleTokenError:
                 raise HTTPException(503, "Moodle-Token erneuern") from None

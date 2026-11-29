@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react'
 import { persistQueryClientSave } from '@tanstack/react-query-persist-client'
 import { request, requestResponse } from '@/api'
 import { queryClient, persistOptions, persister } from '@/offlineCache'
-import type { CourseDetail, Material, NoteDetail, NotesResponse } from '@/types'
+import type { CourseDetail, CourseSummary, Material, NoteDetail, NotesResponse } from '@/types'
 import { readManualWorkspace } from './manualDraftPersistence'
 import { subscribeManualChanges } from './manualDraftCoordination'
 import { preloadRoute } from './routeLoading'
@@ -310,6 +310,14 @@ export async function prepareCourseOffline(
       break
     }
   } while (offset < MAX_ITEMS)
+  // Hand-in states, grades and posts of the course page.
+  await assertBinding()
+  try {
+    await saveRead<CourseSummary>(`/api/courses/${courseId}/summary`, signal)
+  } catch (cause) {
+    if (signal.aborted) throw cause
+    complete = false
+  }
   const allNotes: NotesResponse['notes'] = []
   offset = 0
   do {

@@ -6,7 +6,7 @@ import hashlib
 import json
 import logging
 from datetime import UTC, datetime
-from typing import Any, Literal, NamedTuple
+from typing import Any, Literal, NamedTuple, cast
 
 from pydantic import BaseModel
 
@@ -21,6 +21,7 @@ from app.submissions.timestamp import timestamp_manifest
 
 MAX_ARCHIVE_BYTES = 100_000_000
 log = logging.getLogger(__name__)
+SubmissionState = Literal["none", "draft", "submitted", "graded", "unclear"]
 
 
 class SubmissionCheck(BaseModel):

@@ -21,7 +21,8 @@ TABLES = {
     "captures": "jots", "tasks": "tasks", "journal": "study_journal_days", "journal_courses": "study_journal_courses",
     "card_proposals": "anki_card_queue", "card_links": "anki_cards", "card_reviews": "anki_reviews",
     "views": "smart_collections", "properties": "object_metadata", "calendar_events": "calendar_events", "calendar_series_rules": "calendar_series_rules",
-    "grades": "grades", "mail": "mail_items", "inbox": "inbox_clips", "voice": "voice_memos",
+    "grades": "grades", "course_grades": "course_grade_items", "submission_states": "assignment_submissions",
+    "assignment_attachments": "assignment_attachments", "mail": "mail_items", "inbox": "inbox_clips", "voice": "voice_memos",
 }
 
 
