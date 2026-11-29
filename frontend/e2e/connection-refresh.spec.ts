@@ -68,12 +68,40 @@ test('University documents have their own page and old course links redirect the
   )
   const details = await (await page.request.get(`/api/courses/${originals.courses[0].id}`)).json()
   await page.route('**/api/courses/400', (route) => route.fulfill({ json: { ...details, course: archive } }))
+  await page.route('**/api/library/documents**', (route) =>
+    route.fulfill({
+      json: {
+        collections: [{ id: 400, name: archive.name, count: 1 }],
+        collection_id: 400,
+        page: { offset: 0, limit: 60, total: 1 },
+        files: [
+          {
+            key: 'resource:9001',
+            type: 'file',
+            name: 'Studienbescheid',
+            filename: 'Studienbescheid.pdf',
+            modified_at: '2026-10-01T08:00:00Z',
+            course_id: 400,
+            course_name: archive.name,
+            resource_id: 9001,
+            imported: true,
+            removed_upstream: false,
+            open_url: '/material/1',
+            download_url: '/files/1',
+          },
+        ],
+      },
+    }),
+  )
   await page.goto('/courses/400')
   await expect(page).toHaveURL(/university-documents\?collection=400/)
   await expect(page.getByRole('heading', { name: 'Hochschulunterlagen', exact: true })).toBeVisible()
   await expect(page.getByRole('navigation', { name: 'Kursansichten' })).toHaveCount(0)
   await expect(page.getByRole('link', { name: 'Blatt_01.pptx', exact: true })).toHaveCount(0)
-  await expect(page.getByRole('link', { name: 'Herunterladen', exact: true })).toBeVisible()
+  await expect(page.getByRole('link', { name: /Studienbescheid/ })).toHaveAttribute('href', '/material/1')
+  await page.getByRole('button', { name: 'Aktionen für „Studienbescheid“' }).click()
+  await expect(page.getByRole('menuitem', { name: 'Herunterladen', exact: true })).toHaveAttribute('href', '/files/1')
+  await page.keyboard.press('Escape')
   await expect(page.locator('.sidebar-course-group').filter({ hasText: 'Bachelor Beispielstudiengang' })).toHaveCount(0)
   await page.screenshot({ path: screenshotPath('../build/university-documents-desktop.png'), fullPage: true })
 })

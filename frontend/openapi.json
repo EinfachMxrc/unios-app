@@ -2593,6 +2593,20 @@
         "title": "Body_upload_api_note_assets_post",
         "type": "object"
       },
+      "Body_upload_file_api_drop_upload_post": {
+        "properties": {
+          "file": {
+            "contentMediaType": "application/octet-stream",
+            "title": "File",
+            "type": "string"
+          }
+        },
+        "required": [
+          "file"
+        ],
+        "title": "Body_upload_file_api_drop_upload_post",
+        "type": "object"
+      },
       "Body_upload_file_api_inbox_upload_post": {
         "properties": {
           "file": {
@@ -6828,6 +6842,52 @@
         "title": "DoctorView",
         "type": "object"
       },
+      "DocumentCollection": {
+        "properties": {
+          "count": {
+            "title": "Count",
+            "type": "integer"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "count"
+        ],
+        "title": "DocumentCollection",
+        "type": "object"
+      },
+      "DocumentPage": {
+        "properties": {
+          "limit": {
+            "title": "Limit",
+            "type": "integer"
+          },
+          "offset": {
+            "title": "Offset",
+            "type": "integer"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "offset",
+          "limit",
+          "total"
+        ],
+        "title": "DocumentPage",
+        "type": "object"
+      },
       "DocumentView": {
         "description": "Any stored file as readable text: Moodle pages, HTML, Markdown and other non-PDF material.",
         "properties": {
@@ -6886,6 +6946,46 @@
           "markdown"
         ],
         "title": "DocumentView",
+        "type": "object"
+      },
+      "Documents": {
+        "properties": {
+          "collection_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Collection Id"
+          },
+          "collections": {
+            "items": {
+              "$ref": "#/components/schemas/DocumentCollection"
+            },
+            "title": "Collections",
+            "type": "array"
+          },
+          "files": {
+            "items": {
+              "$ref": "#/components/schemas/LibraryFile"
+            },
+            "title": "Files",
+            "type": "array"
+          },
+          "page": {
+            "$ref": "#/components/schemas/DocumentPage"
+          }
+        },
+        "required": [
+          "collections",
+          "collection_id",
+          "files",
+          "page"
+        ],
+        "title": "Documents",
         "type": "object"
       },
       "Draft": {
@@ -8330,6 +8430,28 @@
           "description"
         ],
         "title": "FieldDefinition",
+        "type": "object"
+      },
+      "FilePreview": {
+        "properties": {
+          "kind": {
+            "enum": [
+              "image",
+              "pdf"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "url": {
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "url"
+        ],
+        "title": "FilePreview",
         "type": "object"
       },
       "FingerprintRequest": {
@@ -10539,6 +10661,180 @@
           "questions"
         ],
         "title": "LearningQuestionsView",
+        "type": "object"
+      },
+      "LibraryFile": {
+        "properties": {
+          "clip_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Clip Id"
+          },
+          "clip_revision": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Clip Revision"
+          },
+          "course_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Course Id"
+          },
+          "course_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Course Name"
+          },
+          "download_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Download Url"
+          },
+          "drop_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Drop Name"
+          },
+          "filename": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Filename"
+          },
+          "imported": {
+            "default": true,
+            "title": "Imported",
+            "type": "boolean"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "modified_at": {
+            "format": "date-time",
+            "title": "Modified At",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "open_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Open Url"
+          },
+          "preview": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FilePreview"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "removed_upstream": {
+            "default": false,
+            "title": "Removed Upstream",
+            "type": "boolean"
+          },
+          "resource_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Resource Id"
+          },
+          "size": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Size"
+          },
+          "type": {
+            "enum": [
+              "file",
+              "link"
+            ],
+            "title": "Type",
+            "type": "string"
+          },
+          "url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Url"
+          }
+        },
+        "required": [
+          "key",
+          "type",
+          "name",
+          "modified_at"
+        ],
+        "title": "LibraryFile",
         "type": "object"
       },
       "LinkInput": {
@@ -13269,6 +13565,27 @@
         "title": "OwaImportReport",
         "type": "object"
       },
+      "OwnFiles": {
+        "properties": {
+          "files": {
+            "items": {
+              "$ref": "#/components/schemas/LibraryFile"
+            },
+            "title": "Files",
+            "type": "array"
+          },
+          "folder": {
+            "title": "Folder",
+            "type": "string"
+          }
+        },
+        "required": [
+          "folder",
+          "files"
+        ],
+        "title": "OwnFiles",
+        "type": "object"
+      },
       "PackageResource": {
         "properties": {
           "course_id": {
@@ -13544,6 +13861,140 @@
           "new_ends_at"
         ],
         "title": "PhaseImpact",
+        "type": "object"
+      },
+      "PinView": {
+        "properties": {
+          "course_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Course Id"
+          },
+          "course_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Course Name"
+          },
+          "done": {
+            "default": false,
+            "title": "Done",
+            "type": "boolean"
+          },
+          "due_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Due At"
+          },
+          "due_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Due On"
+          },
+          "filename": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Filename"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "course",
+              "resource",
+              "note",
+              "jot",
+              "task",
+              "assignment",
+              "deadline",
+              "exam",
+              "project",
+              "topic",
+              "exercise",
+              "assessment_task",
+              "assessment_attempt",
+              "coding_task",
+              "coding_attempt",
+              "collection",
+              "voice",
+              "clip"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "pinned_at": {
+            "format": "date-time",
+            "title": "Pinned At",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "url": {
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "id",
+          "title",
+          "course_id",
+          "course_name",
+          "url",
+          "pinned_at"
+        ],
+        "title": "PinView",
+        "type": "object"
+      },
+      "PinsView": {
+        "properties": {
+          "pins": {
+            "items": {
+              "$ref": "#/components/schemas/PinView"
+            },
+            "title": "Pins",
+            "type": "array"
+          }
+        },
+        "required": [
+          "pins"
+        ],
+        "title": "PinsView",
         "type": "object"
       },
       "PortalCapture": {
@@ -19546,7 +19997,7 @@
   },
   "info": {
     "title": "UniOS",
-    "version": "0.1.31"
+    "version": "0.1.32"
   },
   "openapi": "3.1.0",
   "paths": {
@@ -25411,6 +25862,44 @@
         "summary": "List Files"
       }
     },
+    "/api/drop/upload": {
+      "post": {
+        "operationId": "upload_file_api_drop_upload_post",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_upload_file_api_drop_upload_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DropFileView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Upload File"
+      }
+    },
     "/api/drop/{name}/assign": {
       "post": {
         "operationId": "assign_file_api_drop__name__assign_post",
@@ -25458,6 +25947,44 @@
           }
         },
         "summary": "Assign File"
+      }
+    },
+    "/api/drop/{name}/preview": {
+      "get": {
+        "description": "A picture waiting in the folder, for its tile. Nothing a browser could run is served.",
+        "operationId": "preview_file_api_drop__name__preview_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "name",
+            "required": true,
+            "schema": {
+              "title": "Name",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Preview File"
       }
     },
     "/api/entities/{kind}": {
@@ -29551,6 +30078,119 @@
         "summary": "Weekly"
       }
     },
+    "/api/library/documents": {
+      "get": {
+        "operationId": "documents_api_library_documents_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "collection",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Collection"
+            }
+          },
+          {
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "default": "",
+              "maxLength": 200,
+              "title": "Q",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "sort",
+            "required": false,
+            "schema": {
+              "default": "date",
+              "enum": [
+                "date",
+                "name"
+              ],
+              "title": "Sort",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "minimum": 0,
+              "title": "Offset",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 60,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Documents"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Documents"
+      }
+    },
+    "/api/library/own": {
+      "get": {
+        "operationId": "own_files_api_library_own_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OwnFiles"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Own Files"
+      }
+    },
     "/api/links": {
       "post": {
         "operationId": "create_link_api_links_post",
@@ -32168,6 +32808,153 @@
           }
         },
         "summary": "Deadline"
+      }
+    },
+    "/api/pins": {
+      "get": {
+        "operationId": "list_pins_api_pins_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PinsView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "List Pins"
+      }
+    },
+    "/api/pins/{kind}/{object_id}": {
+      "delete": {
+        "operationId": "unpin_api_pins__kind___object_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "kind",
+            "required": true,
+            "schema": {
+              "enum": [
+                "course",
+                "resource",
+                "note",
+                "jot",
+                "task",
+                "assignment",
+                "deadline",
+                "exam",
+                "project",
+                "topic",
+                "exercise",
+                "assessment_task",
+                "assessment_attempt",
+                "coding_task",
+                "coding_attempt",
+                "collection",
+                "voice",
+                "clip"
+              ],
+              "title": "Kind",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "object_id",
+            "required": true,
+            "schema": {
+              "maxLength": 80,
+              "title": "Object Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Unpin"
+      },
+      "put": {
+        "operationId": "pin_api_pins__kind___object_id__put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "kind",
+            "required": true,
+            "schema": {
+              "enum": [
+                "course",
+                "resource",
+                "note",
+                "jot",
+                "task",
+                "assignment",
+                "deadline",
+                "exam",
+                "project",
+                "topic",
+                "exercise",
+                "assessment_task",
+                "assessment_attempt",
+                "coding_task",
+                "coding_attempt",
+                "collection",
+                "voice",
+                "clip"
+              ],
+              "title": "Kind",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "object_id",
+            "required": true,
+            "schema": {
+              "maxLength": 80,
+              "title": "Object Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PinView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Pin"
       }
     },
     "/api/primuss/enrollment": {

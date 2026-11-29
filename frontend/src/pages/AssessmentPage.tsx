@@ -12,6 +12,7 @@ import { Button } from '@/components/ui/button'
 import { Empty, Failure, Loading } from '@/components/State'
 import { OralAnswer } from '@/components/OralAnswer'
 import { AssessmentInline, AssessmentQuestion } from '@/components/AssessmentQuestion'
+import { PinButton } from '@/components/PinButton'
 import type { CoursesResponse } from '@/types'
 import type { AssessmentKind, AssessmentTask, Exam } from './assessmentTypes'
 import { extractApiErrorMessage } from '@/hooks/useApiMutation'
@@ -631,6 +632,7 @@ function AssessmentWorkspace({ task, exam, reload }: { task: AssessmentTask; exa
         </span>
         <h2>{task.title}</h2>
         {task.topic && !examRunning && <p className="muted-text">{task.topic}</p>}
+        {!examRunning && <PinButton kind="assessment_task" id={task.id} showLabel />}
       </header>
       {task.status === 'proposed' && (
         <section className="assessment-proposal">

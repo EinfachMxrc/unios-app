@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { request, useApi } from '@/api'
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/editor/StudioDialog'
+import { PinButton } from '@/components/PinButton'
 import { Button } from '@/components/ui/button'
 import { extractApiErrorMessage } from '@/hooks/useApiMutation'
 import { useT } from '@/i18n/useT'
@@ -126,6 +127,7 @@ export function TaskDialog({
             <Button type="button" variant="ghost" disabled={disabled || busy} onClick={() => onDelete(opened)}>
               {t('delete')}
             </Button>
+            <PinButton kind="task" id={opened.id} showLabel />
             <Button type="button" variant="outline" disabled={busy} onClick={onClose}>
               {t('cancel')}
             </Button>

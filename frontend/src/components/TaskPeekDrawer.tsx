@@ -8,6 +8,7 @@ import { localDate, useApi } from '@/api'
 import { Failure, Loading } from '@/components/State'
 import { LinkedItems } from '@/components/LinkedItems'
 import { PersonalTaskStatus } from '@/components/PersonalTaskStatus'
+import { PinButton } from '@/components/PinButton'
 import { motionDuration } from '@/lib/motion'
 import './TaskPeekDrawer.css'
 
@@ -95,6 +96,11 @@ export function TaskPeekDrawer({
             data && (
               <>
                 <h2>{data.title}</h2>
+                <PinButton
+                  kind={data.assignment_id ? 'assignment' : 'deadline'}
+                  id={data.assignment_id ?? target.id}
+                  showLabel
+                />
                 <PersonalTaskStatus
                   key={`${data.assignment_id ? 'assignment' : target.kind}:${data.assignment_id ?? target.id}`}
                   kind={data.assignment_id ? 'assignment' : target.kind}

@@ -33,6 +33,7 @@ import { Link } from 'react-router-dom'
 import { Trash2 } from 'lucide-react'
 import { LectureCoveragePanel, type LectureSource } from '@/components/LectureCoveragePanel'
 import { CourseLectureCoveragePanel } from '@/components/CourseLectureCoveragePanel'
+import { PinButton } from '@/components/PinButton'
 /** Both versions stay: the other one follows after a divider block. */
 function joinBodies(first: string, second: string): string {
   return serializeDoc({
@@ -397,6 +398,7 @@ export function NoteDocument({
             {t('editButton')}
           </Button>
         )}
+        {data && !revision && !editing && <PinButton kind="note" id={id} />}
         {onTrash && canWrite && data && !revision && !editing && (
           <Button
             variant="ghost"

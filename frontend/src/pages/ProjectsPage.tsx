@@ -13,6 +13,7 @@ import { useWritableHost } from '@/hooks/host'
 import { LinkedItems } from '@/components/LinkedItems'
 import { EntityProperties } from '@/components/EntityProperties'
 import { SubmissionCheck } from '@/components/SubmissionCheck'
+import { PinButton } from '@/components/PinButton'
 import { queryClient } from '@/offlineCache'
 import './ProjectsPage.css'
 import { ProjectEditor } from './projects/ProjectEditor'
@@ -178,6 +179,7 @@ function ProjectDetail({ project }: { project: Project }) {
       <div className="page-actions">
         <Link to="/projects">{t('allProjectsLink')}</Link>
         <div className="project-actions">
+          {!current.archived_at && <PinButton kind="project" id={current.id} showLabel />}
           <Button variant="outline" disabled={busy} onClick={() => setEditing(!editing)}>
             {editing ? t('viewButton') : t('editButton')}
           </Button>

@@ -16,6 +16,7 @@ import { useWritableHost } from '@/hooks/host'
 import { useJotOutbox } from '@/hooks/useJotOutbox'
 import { LinkedItems } from '@/components/LinkedItems'
 import { TrashUndo, type Trashed } from '@/components/TrashUndo'
+import { PinButton } from '@/components/PinButton'
 import { moveToTrash } from '@/lib/trash'
 import { flushJots } from '@/jotQueue'
 import { mayCache, queryClient } from '@/offlineCache'
@@ -320,6 +321,7 @@ function StoredJot({
       <Button type="button" size="sm" variant="ghost" onClick={() => setShowLinks(!showLinks)}>
         {showLinks ? t('closeLinksButton') : t('showLinksButton')}
       </Button>
+      <PinButton kind="jot" id={jot.id} />
       {showLinks && <LinkedItems kind="jot" id={jot.id} />}
     </article>
   )

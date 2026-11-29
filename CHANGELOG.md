@@ -2,6 +2,17 @@
 
 # Änderungen
 
+## Unveröffentlicht
+
+- Neu: Eigene Dateien und Hochschulunterlagen als Kachelraster mit Typ-Symbol oder Vorschau (Bilder, erste PDF-Seite), Typ-Plakette, Name und Datum; die Liste ist per Umschalter wählbar und bleibt gewählt. Beide Seiten haben Suche; Hochschulunterlagen lassen sich sortieren und zeigen jetzt auch mehr als 50 Dokumente (Seiten).
+- Neu: Ablageleiste unter den eigenen Dateien: Link einfügen, Dateien auf die Seite ziehen, aus der Zwischenablage einfügen oder auswählen. Die Zuordnung zu Kurs und Abschnitt öffnet sich als Dialog an der Datei; gespeicherte Links lassen sich einem Kurs zuordnen. Die Desktop-App reicht gezogene Dateien jetzt an die Seite weiter.
+- Neu: Seite „Angepinnt“ über alle Bereiche, nach Kurs und Art gruppiert und nach Art filterbar. Anpinnen-Knöpfe an Kursen, Unterlagen, Notizen, Schnellnotizen, Aufgaben, Abgaben und Fristen, Prüfungen, Projekten, Sammlungen, Sprachnotizen, Übungsfragen, Lern- und Programmieraufgaben. „Angepinnt“ steht in der Seitenleiste unter „Neue Notiz“ und unter „Mehr“.
+- Geändert: Papierkorb als Tabelle mit Titel und Typ-Symbol, Art, Kurs und „gelöscht vor …“, Textfilter, Filter nach Art und Kurs sowie Wiederherstellen und Endgültig löschen je Zeile.
+- Geändert: „Mehr“ zeigt zuerst „Deine Inhalte“ (Angepinnt, Eigene Dateien, Hochschulunterlagen, Schnellnotizen, Sammlungen, Sprachnotizen, Papierkorb) als Karten mit Kurzbeschreibung und Anzahl; die Gruppe „Wissen“ geht darin auf, „Seitenleiste anpassen“ steht im Seitenkopf.
+- Entfallen: Die frühere Listenansicht der eigenen Dateien mit gemeinsamer Kurs-/Abschnittswahl über der Liste; der Ordnerpfad steht jetzt eingeklappt unter den Dateien.
+- Neu (Backend): Anpinnen für alle Eintragsarten (Kurse, Unterlagen, Notizen, Schnellnotizen, Aufgaben, Abgaben, Fristen, Prüfungen, Projekte, Lernthemen, Übungen, Lern- und Coding-Aufgaben, Sammlungen, Sprachnotizen, Links) unter `/api/pins`. Einträge im Papierkorb behalten ihren Pin und erscheinen nach dem Wiederherstellen wieder; die Pins sind im Export enthalten. Neue Datenbankmigration `ffa2c8d5e1f6`.
+- Neu (Backend): `/api/library/own` führt Dateien aus dem Ordner, daraus übernommene Unterlagen und gespeicherte Links zusammen; `/api/library/documents` listet Hochschulunterlagen mit Suche, Sortierung und Seiten. Eigene Dateien lassen sich über `/api/drop/upload` hinzufügen (vorhandene Dateien werden nie überschrieben), Bilder im Ordner haben eine Vorschau.
+
 ## 0.1.32 – Neues Design, neue Startseite und eigene Aufgaben (25.11.2026)
 
 - Neu: Komplett neues Design. Titelleiste mit Vor/Zurück, Seitenleiste direkt im Fenster mit Uli und dem heutigen Datum, Tabs und Seite in einem Panel, Schrift Inter, Petrol aus Uli als Markenfarbe und Orange für „jetzt“. Das bisherige globale Stylesheet ist gelöscht; nur die Raster einzelner Seiten wurden ohne alte Optik übernommen.

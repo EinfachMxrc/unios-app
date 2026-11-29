@@ -12,6 +12,7 @@ import { LearningTabs } from '@/components/LearningTabs'
 import { Button } from '@/components/ui/button'
 import { Empty, Failure, Loading } from '@/components/State'
 import { AssessmentCode, AssessmentQuestion } from '@/components/AssessmentQuestion'
+import { PinButton } from '@/components/PinButton'
 import type { CoursesResponse } from '@/types'
 import type { Language, Task, Template } from './codingTypes'
 import { extractApiErrorMessage } from '@/hooks/useApiMutation'
@@ -374,6 +375,7 @@ function CodingWorkspace({ task, runnerReady, onReload }: { task: Task; runnerRe
           </span>
           <h2>{task.title}</h2>
           <p>{task.learning_goal}</p>
+          <PinButton kind="coding_task" id={task.id} showLabel />
         </div>
         <span className="muted-text">
           {t('progressSummary', {

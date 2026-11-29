@@ -583,7 +583,7 @@ kbd {
   flex: none;
   color: var(--nav-muted);
 }
-:is(.nav-item, .sidebar-recent, .sidebar-child, .sidebar-bottom a).active {
+:is(.nav-item, .sidebar-new-note, .sidebar-recent, .sidebar-child, .sidebar-bottom a).active {
   background: var(--nav-active);
   color: var(--app-text);
   font-weight: 600;

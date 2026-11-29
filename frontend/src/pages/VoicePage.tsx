@@ -8,6 +8,7 @@ import type { TypedT } from '@/i18n/useT'
 import { activeIntlLocale, localDate, request, useApi } from '@/api'
 import { Button } from '@/components/ui/button'
 import { Shell } from '@/components/Shell'
+import { PinButton } from '@/components/PinButton'
 import { useApiMutation, extractApiErrorMessage } from '@/hooks/useApiMutation'
 import { HostContext, useWritableHost } from '@/hooks/host'
 import { queryClient } from '@/offlineCache'
@@ -156,6 +157,7 @@ function SavedMemo({
             {item.topic_name ? ` · ${item.topic_name}` : ''}
           </span>
         </div>
+        <PinButton kind="voice" id={item.id} title={item.title} />
         <Button variant="ghost" size="sm" disabled={!canWrite} onClick={() => setEditing(!editing)}>
           {editing ? t('closeButton') : t('editButton')}
         </Button>

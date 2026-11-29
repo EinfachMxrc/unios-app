@@ -31,6 +31,7 @@ from app.db.trash import INCLUDE_TRASHED
 from app.files.localpath import resolve_local
 from app.notes.store import NoteMissing, read_note
 from app.notes.wikilinks import refresh_incoming_wikilinks, sync_wikilinks
+from app.pins import repository as pins
 
 TrashKind = Literal["note", "jot", "task"]
 
@@ -97,6 +98,7 @@ def erase_note(session: Session, settings: Settings, note_id: str) -> None:
         ((LinkEdge.from_type == "note") & (LinkEdge.from_id == note_id)) |
         ((LinkEdge.to_type == "note") & (LinkEdge.to_id == note_id))))
     session.execute(delete(NoteVersion).where(NoteVersion.note_id == note_id))
+    pins.remove(session, "note", note_id)
     session.delete(note)
     session.commit()
     # Files go last: a failed commit must not leave a note without its text.
@@ -129,6 +131,7 @@ def erase_jot(session: Session, jot_id: str) -> None:
     session.execute(delete(LinkEdge).where(
         ((LinkEdge.from_type == "jot") & (LinkEdge.from_id == jot_id)) |
         ((LinkEdge.to_type == "jot") & (LinkEdge.to_id == jot_id))))
+    pins.remove(session, "jot", jot_id)
     session.delete(jot)
     session.commit()
 
@@ -159,7 +162,9 @@ def restore_task(session: Session, task_id: str) -> Task:
 
 
 def erase_task(session: Session, task_id: str) -> None:
-    session.delete(_trashed_task(session, task_id))
+    task = _trashed_task(session, task_id)
+    pins.remove(session, "task", task_id)
+    session.delete(task)
     session.commit()
 
 
