@@ -60,7 +60,7 @@ test('quick capture works offline, retries once and can be assigned', async ({ p
     .getByRole('combobox', { name: 'Kurs für Warum ist die Matrix invertierbar?' })
     .selectOption({ label: 'Programmieren 1' })
   await jot.getByRole('button', { name: 'Zuordnen' }).click()
-  await expect(jot.locator('p.row-subtitle').filter({ hasText: 'Programmieren 1' })).toBeVisible()
+  await expect(jot.locator('.jot-meta .course-chip')).toHaveText('Programmieren 1')
   await page.goto('/search')
   await page.getByRole('textbox', { name: 'Suchbegriff' }).fill('invertierbar')
   await page.getByRole('button', { name: 'Suchen' }).click()
@@ -125,6 +125,8 @@ test('explicit note copy keeps the original jot, deduplicates its source and pro
   expect(original.body).toBe(body)
   expect(original.course_id).toBe(1)
   expect(original.note_id).toBe(initial.note.id)
+  expect(original.incorporated_note_id).toBe(initial.note.id)
+  expect(original.incorporated_at).toBeTruthy()
 
   await page.evaluate(
     (note) =>

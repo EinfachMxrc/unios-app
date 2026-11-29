@@ -3,12 +3,14 @@
 import { request } from '@/api'
 import { appendBlocks, docText, linkInline, paragraph, parseBody } from '@/editor/doc'
 import { documentPayload, withDraftBody } from '@/lib/noteBody'
-import { keepNewNoteDraft, newNoteDraftFor, workingNoteDraftFor } from '@/noteDraft'
-import { beginNewFreeNote, rememberSourceWorkingDraft, sourceWorkingDraft } from '@/lib/sourceNoteSave'
-import type { Jot, NoteDetail } from '@/types'
+import { workingNoteDraftFor } from '@/noteDraft'
+import type { Jot, NoteDetail, NotesResponse } from '@/types'
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 const MAX_BODY = 100_000
+const TITLE_LENGTH = 80
+/** Cutting at a space is only worth it when enough of the title survives. */
+const WORD_CUT = TITLE_LENGTH / 2
 
 export class JotTransferBlocked extends Error {
   readonly reason: 'localDraft' | 'hostUnavailable' | 'wrongNote' | 'tooLong'
@@ -42,6 +44,13 @@ function requireNoLocalDraft(id: string) {
   if (workingNoteDraftFor(id)) throw new JotTransferBlocked('localDraft')
 }
 
+async function writerGeneration(signal?: AbortSignal): Promise<number> {
+  const host = await request<{ mode: string; generation: number | null }>('/api/host', { cache: 'no-store', signal })
+  if (host.mode !== 'host' || !Number.isSafeInteger(host.generation) || host.generation === null || host.generation < 1)
+    throw new JotTransferBlocked('hostUnavailable')
+  return host.generation
+}
+
 /**
  * Copy is an explicit versioned note edit. Assignment remains a separate
  * metadata action; neither the original jot nor its existing relation changes.
@@ -57,9 +66,7 @@ export async function transferJotToNote(
   alreadyLinked: boolean
 }> {
   requireNoLocalDraft(noteId)
-  const host = await request<{ mode: string; generation: number | null }>('/api/host', { cache: 'no-store', signal })
-  if (host.mode !== 'host' || !Number.isSafeInteger(host.generation) || host.generation === null || host.generation < 1)
-    throw new JotTransferBlocked('hostUnavailable')
+  const generation = await writerGeneration(signal)
   const detail = withDraftBody(await request<NoteDetail>(`/api/notes/${noteId}`, { cache: 'no-store', signal }))
   if (
     detail.note.id !== noteId ||
@@ -76,7 +83,7 @@ export async function transferJotToNote(
   const saved = await request<NoteDetail>(`/api/notes/${noteId}`, {
     method: 'PUT',
     signal,
-    headers: { 'X-UniOS-Lease-Generation': String(host.generation) },
+    headers: { 'X-UniOS-Lease-Generation': String(generation) },
     body: JSON.stringify({
       title: detail.note.title,
       document: documentPayload(body),
@@ -86,25 +93,65 @@ export async function transferJotToNote(
   return { detail: withDraftBody(saved), alreadyLinked: false }
 }
 
-/** Prepare the existing create form, keeping any earlier device draft intact. */
-export function prepareJotNoteDraft(
+/** A new note is named after the first line the student wrote. */
+export function jotNoteTitle(body: string, fallback: string): string {
+  const line = body
+    .split(/\r?\n/)
+    .map((part) => part.trim())
+    .find(Boolean)
+  if (!line) return fallback
+  if (line.length <= TITLE_LENGTH) return line
+  const cut = line.slice(0, TITLE_LENGTH)
+  const space = cut.lastIndexOf(' ')
+  return `${(space > WORD_CUT ? cut.slice(0, space) : cut).trimEnd()}…`
+}
+
+/** A note an earlier attempt already created, even if its answer never arrived. */
+async function existingJotNote(
+  jotId: string,
+  courseId: number,
+  title: string,
+  signal?: AbortSignal,
+): Promise<NoteDetail | null> {
+  const query = new URLSearchParams({ course_id: String(courseId), q: title, limit: '10' })
+  const found = await request<NotesResponse>(`/api/notes?${query}`, { cache: 'no-store', signal })
+  for (const note of found.notes.filter((item) => item.title === title)) {
+    const detail = withDraftBody(await request<NoteDetail>(`/api/notes/${note.id}`, { cache: 'no-store', signal }))
+    if (includesJotSource(detail.body, jotId)) return detail
+  }
+  return null
+}
+
+/** Turn a quick note into its own note; repeating the request finds that note again. */
+export async function createNoteFromJot(
   jot: Pick<Jot, 'id' | 'body'>,
   courseId: number,
-  suggestedTitle: string,
+  title: string,
   sourceLabel: string,
-): string {
-  const previous = newNoteDraftFor(courseId, null)
-  const working = sourceWorkingDraft(courseId, null)
-  const current = working && (!previous || previous.writeId === working.persisted?.writeId) ? working : previous
-  const title = current?.title ?? suggestedTitle
-  const currentBody = current?.body ?? ''
-  const body = includesJotSource(currentBody, jot.id) ? currentBody : appendJot(currentBody, jot, sourceLabel)
-  const prepared =
-    previous?.title === title && previous.body === body ? previous : keepNewNoteDraft(courseId, null, title, body)
-  if (working) rememberSourceWorkingDraft(courseId, null, { title, body, persisted: prepared, status: 'local' })
-  // Only a clean completed composition may release its former UUID. Pending
-  // creates or later RAM text still continue against their concrete receipt.
-  // Preparation must succeed before the explicit new-document intent commits.
-  beginNewFreeNote(courseId)
-  return `/notes?new=1&course_id=${courseId}`
+  signal?: AbortSignal,
+): Promise<{ detail: NoteDetail; alreadyLinked: boolean }> {
+  const generation = await writerGeneration(signal)
+  const existing = await existingJotNote(jot.id, courseId, title, signal)
+  if (existing) return { detail: existing, alreadyLinked: true }
+  const created = await request<NoteDetail>('/api/notes', {
+    method: 'POST',
+    signal,
+    headers: { 'X-UniOS-Lease-Generation': String(generation) },
+    body: JSON.stringify({
+      course_id: courseId,
+      resource_id: null,
+      title,
+      document: documentPayload(appendJot('', jot, sourceLabel)),
+    }),
+  })
+  return { detail: withDraftBody(created), alreadyLinked: false }
+}
+
+/** Mark a quick note as worked into that note, or open it again with `null`. */
+export function setJotIncorporated(jotId: string, noteId: string | null, signal?: AbortSignal): Promise<Jot> {
+  return request<Jot>(`/api/jots/${jotId}/status`, {
+    method: 'PATCH',
+    signal,
+    body: JSON.stringify({ incorporated: noteId !== null, note_id: noteId }),
+  })
 }

@@ -12,8 +12,12 @@ from sqlalchemy import (
     String,
     Text,
     UniqueConstraint,
+    event,
+    text,
 )
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
+
+from app.db.codes import JOT_PREFIX, NOTE_PREFIX, format_code
 
 
 def utc_now() -> datetime:
@@ -183,6 +187,12 @@ class Note(Base):
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now)
     # Set while the note sits in the trash; queries hide it (app.db.trash).
     deleted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), index=True)
+    # Assigned on insert from entry_counters and never reused; shown as NOT-<number>.
+    number: Mapped[int | None] = mapped_column(Integer, unique=True, index=True)
+
+    @property
+    def code(self) -> str | None:
+        return format_code(NOTE_PREFIX, self.number)
 
 
 class NoteVersion(Base):
@@ -208,6 +218,38 @@ class Jot(Base):
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now)
     # Set while the capture sits in the trash; queries hide it (app.db.trash).
     deleted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), index=True)
+    # Assigned on insert from entry_counters and never reused; shown as JOT-<number>.
+    number: Mapped[int | None] = mapped_column(Integer, unique=True, index=True)
+    # Set once the capture was worked into a note ("eingearbeitet"). That note is
+    # kept apart from note_id, which stays the student's own assignment.
+    incorporated_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), index=True)
+    incorporated_note_id: Mapped[str | None] = mapped_column(String(36))
+
+    @property
+    def code(self) -> str | None:
+        return format_code(JOT_PREFIX, self.number)
+
+
+class EntryCounter(Base):
+    """The last number handed out per prefix, so erased entries never free theirs."""
+
+    __tablename__ = "entry_counters"
+    prefix: Mapped[str] = mapped_column(String(8), primary_key=True)
+    last_number: Mapped[int] = mapped_column(Integer)
+
+
+def _number_entries(model: type[Note] | type[Jot], prefix: str) -> None:
+    @event.listens_for(model, "before_insert")
+    def assign_number(mapper, connection, target) -> None:
+        if target.number is None:
+            target.number = connection.execute(text(
+                "INSERT INTO entry_counters(prefix, last_number) VALUES (:prefix, 1) "
+                "ON CONFLICT(prefix) DO UPDATE SET last_number = last_number + 1 RETURNING last_number"
+            ), {"prefix": prefix}).scalar_one()
+
+
+_number_entries(Note, NOTE_PREFIX)
+_number_entries(Jot, JOT_PREFIX)
 
 
 class Task(Base):

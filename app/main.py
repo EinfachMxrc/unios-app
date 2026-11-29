@@ -76,6 +76,7 @@ from app.digest.api import digest_router
 from app.drop.api import drop_router
 from app.entities.actions import EntityActions
 from app.entities.api import entities_router
+from app.entries.api import entries_router
 from app.export.api import export_router
 from app.extract.jobs import IndexJobs
 from app.extract.ocr_api import ocr_router
@@ -101,6 +102,9 @@ from app.jobs.api import jobs_router
 from app.jobs.handlers import handlers as job_handlers
 from app.jobs.repository import JobRepository
 from app.jobs.service import BackgroundJobs
+from app.jots.api import jots_router
+from app.jots.repository import JotRepository
+from app.jots.service import JotService
 from app.journal.api import journal_router
 from app.learning.api import learning_router
 from app.learning.focus_api import focus_router
@@ -328,6 +332,8 @@ def create_app(settings: Settings | None = None, connectors=None, start_schedule
     app.include_router(journal_router(settings, factory, coordinator))
     app.include_router(trash_router(settings, factory, coordinator))
     app.include_router(tasks_router(TaskService(TaskRepository(factory)), coordinator))
+    app.include_router(jots_router(JotService(JotRepository(factory)), coordinator))
+    app.include_router(entries_router(factory))
     app.include_router(backup_router(settings, coordinator))
     app.include_router(inbox_router(settings, factory, coordinator))
     app.include_router(intake_router(IntakeService(IntakeRepository(factory, settings)), coordinator))

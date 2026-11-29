@@ -6,6 +6,7 @@ import logging
 import re
 from dataclasses import asdict
 from datetime import UTC, datetime, timedelta
+from typing import Literal
 from uuid import UUID
 
 from fastapi import APIRouter, Header, HTTPException, Query, Response
@@ -14,7 +15,7 @@ from sqlalchemy import select
 
 from app.calendar.dedupe import visible_events
 from app.catalog.repository import CatalogRepository
-from app.catalog.service import CatalogService
+from app.catalog.service import CatalogService, week_start
 from app.config import Settings
 from app.courses.classification import DOCUMENT_SOURCES, teaching_courses
 from app.db.models import (
@@ -24,6 +25,7 @@ from app.db.models import (
     Course,
     CourseSection,
     Deadline,
+    Jot,
     Note,
     Resource,
     SectionGroupAssignment,
@@ -108,6 +110,8 @@ def record(item):
             data["url"] = safe_external_url(data["url"], allow_http=isinstance(item, Resource))
         if isinstance(item, Resource) and data["url"] is None:
             data["url"] = ""
+    if isinstance(item, (Note, Jot)):
+        data["code"] = item.code
     return data
 
 
@@ -363,9 +367,10 @@ def make_api_router(settings: Settings, factory, sync_engine, connectors,
 
     @router.get("/jots", response_model=JotsView)
     def jots(course_id: int | None = None, offset: int = Query(0, ge=0), limit: int = Query(20, ge=1, le=100),
-             jot_id: UUID | None = None):
+             jot_id: UUID | None = None, preset: Literal["open", "incorporated", "week", "all"] = "all"):
         return CatalogService(CatalogRepository(factory)).jots(
-            course_id, offset, limit, str(jot_id) if jot_id is not None else None, record)
+            course_id, offset, limit, str(jot_id) if jot_id is not None else None, record,
+            preset, week_start(settings.timezone))
 
     @router.post("/jots", response_model=JotView)
     def add_jot(payload: JotInput):
@@ -409,8 +414,10 @@ def make_api_router(settings: Settings, factory, sync_engine, connectors,
 
     @router.get("/notes", response_model=NotesView)
     def notes(course_id: int | None = None, offset: int = Query(0, ge=0), limit: int = Query(50, ge=1, le=100),
-              q: str = Query('', max_length=200)):
-        return CatalogService(CatalogRepository(factory)).notes(course_id, offset, limit, q, record)
+              q: str = Query('', max_length=200), sort: Literal["title", "course", "updated"] = "updated",
+              order: Literal["asc", "desc"] = "desc"):
+        return CatalogService(CatalogRepository(factory)).notes(
+            course_id, offset, limit, q, record, sort, order == "desc")
 
     @router.get("/notes/{note_id}", response_model=NoteDetailView)
     def get_note(note_id: str, revision: int | None = Query(default=None, ge=1)):

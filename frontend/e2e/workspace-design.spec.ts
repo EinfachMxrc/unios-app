@@ -16,8 +16,8 @@ test('workspace stays readable in light, dark, and phone layouts', async ({ page
   await page.reload()
   await expect(page.locator('html.dark')).toHaveCount(1)
   await page.goto('/notes')
-  await expect(page.getByText('Deine Seiten', { exact: true })).toBeVisible()
-  await expect(page.getByText('Noch keine Notizen')).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Noch keine Notizen' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Erste Notiz schreiben' })).toBeVisible()
   await page.screenshot({ path: testInfo.outputPath('workspace-dark-notes.png'), fullPage: true })
 
   await page.evaluate(() => localStorage.setItem('unios-theme', 'light'))

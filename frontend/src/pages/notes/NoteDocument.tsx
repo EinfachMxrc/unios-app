@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { ApiError, localDate, request } from '@/api'
+import { CourseChip } from '@/components/CourseChip'
+import { EntryCode } from '@/components/EntryCode'
+import { enterText } from './titleKeys'
 import { LocalActions } from '@/components/LocalActions'
 import { SaveIndicator } from '@/components/SaveIndicator'
 import { Failure, Loading } from '@/components/State'
@@ -370,7 +373,14 @@ export function NoteDocument({
   return (
     <article className={`note-canvas ${wide ? 'note-wide' : ''} ${serif ? 'note-serif' : ''}`}>
       <div className="note-canvas-toolbar">
-        <span>{data?.note.course_name ?? t('defaultNoteLabel')}</span>
+        <div className="note-identity">
+          {data ? (
+            <CourseChip id={data.note.course_id} name={data.note.course_name} link />
+          ) : (
+            <span>{t('defaultNoteLabel')}</span>
+          )}
+          {data?.note.code && <EntryCode code={data.note.code} />}
+        </div>
         {data && !revision && !editing && (
           <Link className="subtle-link" to={`/assessment?course=${data.note.course_id}&note=${id}`}>
             {t('checkNote')} →
@@ -393,7 +403,7 @@ export function NoteDocument({
           />
         )}
         {canWrite && data && !revision && !editing && (
-          <Button variant="outline" size="sm" onClick={beginEditing}>
+          <Button size="sm" onClick={beginEditing}>
             {t('editButton')}
           </Button>
         )}
@@ -406,7 +416,7 @@ export function NoteDocument({
             aria-label={trash('moveToTrashLabel', { title: data.note.title })}
             onClick={() => onTrash(data.note.title)}
           >
-            <Trash2 size={15} /> {trash('moveToTrash')}
+            <Trash2 size={15} /> <span className="note-trash-label">{trash('moveToTrash')}</span>
           </Button>
         )}
         <details className="note-page-display">
@@ -445,6 +455,7 @@ export function NoteDocument({
                         onChange={(event) =>
                           changeDraft(event.target.value, draftRef.current?.body ?? liveRef.current.body)
                         }
+                        onKeyDown={enterText}
                       />
                       {lectureSource ? (
                         <LectureCoveragePanel
@@ -540,10 +551,11 @@ export function NoteDocument({
                     <NoteView body={data.body} />
                   </div>
                 )}
-                <NoteHistory data={data} archived={archived} onRevision={onRevision} onRestore={restoreArchivedDraft} />
                 {!revision && <NoteSubpages id={id} courseId={data.note.course_id} />}
               </div>
-              <NoteSidePanel data={data} id={id} onSaved={onSaved} />
+              <NoteSidePanel data={data} id={id} onSaved={onSaved}>
+                <NoteHistory data={data} archived={archived} onRevision={onRevision} onRestore={restoreArchivedDraft} />
+              </NoteSidePanel>
             </div>
           </>
         )

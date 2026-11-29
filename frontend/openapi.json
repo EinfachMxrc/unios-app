@@ -7581,6 +7581,55 @@
         "title": "EntitySchema",
         "type": "object"
       },
+      "EntryView": {
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "course_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Course Id"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "note",
+              "jot"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "url": {
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "kind",
+          "id",
+          "title",
+          "course_id",
+          "url"
+        ],
+        "title": "EntryView",
+        "type": "object"
+      },
       "ExamImpactView": {
         "properties": {
           "blocks": {
@@ -10009,6 +10058,34 @@
         "title": "JotAssignmentInput",
         "type": "object"
       },
+      "JotCountsView": {
+        "properties": {
+          "all": {
+            "title": "All",
+            "type": "integer"
+          },
+          "incorporated": {
+            "title": "Incorporated",
+            "type": "integer"
+          },
+          "open": {
+            "title": "Open",
+            "type": "integer"
+          },
+          "week": {
+            "title": "Week",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "open",
+          "incorporated",
+          "week",
+          "all"
+        ],
+        "title": "JotCountsView",
+        "type": "object"
+      },
       "JotInput": {
         "properties": {
           "body": {
@@ -10064,6 +10141,17 @@
       },
       "JotSearchHitView": {
         "properties": {
+          "code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Code"
+          },
           "course_id": {
             "anyOf": [
               {
@@ -10144,11 +10232,47 @@
         "title": "JotSearchHitView",
         "type": "object"
       },
+      "JotStatusInput": {
+        "properties": {
+          "incorporated": {
+            "title": "Incorporated",
+            "type": "boolean"
+          },
+          "note_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note Id"
+          }
+        },
+        "required": [
+          "incorporated"
+        ],
+        "title": "JotStatusInput",
+        "type": "object"
+      },
       "JotView": {
         "properties": {
           "body": {
             "title": "Body",
             "type": "string"
+          },
+          "code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Code"
           },
           "course_id": {
             "anyOf": [
@@ -10169,6 +10293,29 @@
           "id": {
             "title": "Id",
             "type": "string"
+          },
+          "incorporated_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Incorporated At"
+          },
+          "incorporated_note_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Incorporated Note Id"
           },
           "kind": {
             "enum": [
@@ -10232,6 +10379,16 @@
       },
       "JotsView": {
         "properties": {
+          "counts": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/JotCountsView"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "courses": {
             "items": {
               "$ref": "#/components/schemas/CourseView"
@@ -12785,6 +12942,17 @@
       },
       "NoteSearchHitView": {
         "properties": {
+          "code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Code"
+          },
           "course_id": {
             "title": "Course Id",
             "type": "integer"
@@ -12835,6 +13003,17 @@
       },
       "NoteSummaryView": {
         "properties": {
+          "code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Code"
+          },
           "course_id": {
             "title": "Course Id",
             "type": "integer"
@@ -12855,6 +13034,17 @@
           "id": {
             "title": "Id",
             "type": "string"
+          },
+          "preview": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Preview"
           },
           "resource_id": {
             "anyOf": [
@@ -26456,6 +26646,45 @@
         "summary": "List Activity"
       }
     },
+    "/api/entries/{code}": {
+      "get": {
+        "operationId": "entry_api_entries__code__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "code",
+            "required": true,
+            "schema": {
+              "title": "Code",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntryView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Entry"
+      }
+    },
     "/api/export": {
       "get": {
         "operationId": "download_api_export_get",
@@ -27566,6 +27795,22 @@
               ],
               "title": "Jot Id"
             }
+          },
+          {
+            "in": "query",
+            "name": "preset",
+            "required": false,
+            "schema": {
+              "default": "all",
+              "enum": [
+                "open",
+                "incorporated",
+                "week",
+                "all"
+              ],
+              "title": "Preset",
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -27676,6 +27921,56 @@
           }
         },
         "summary": "Assign Jot"
+      }
+    },
+    "/api/jots/{jot_id}/status": {
+      "patch": {
+        "operationId": "set_status_api_jots__jot_id__status_patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "jot_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Jot Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/JotStatusInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JotView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Set Status"
       }
     },
     "/api/jots/{jot_id}/trash": {
@@ -31933,6 +32228,35 @@
               "default": "",
               "maxLength": 200,
               "title": "Q",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "sort",
+            "required": false,
+            "schema": {
+              "default": "updated",
+              "enum": [
+                "title",
+                "course",
+                "updated"
+              ],
+              "title": "Sort",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "order",
+            "required": false,
+            "schema": {
+              "default": "desc",
+              "enum": [
+                "asc",
+                "desc"
+              ],
+              "title": "Order",
               "type": "string"
             }
           }

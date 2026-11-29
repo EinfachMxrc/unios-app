@@ -41,6 +41,17 @@
 - Behoben: Abgaben in Gruppenaufgaben werden mit dem Stand der Gruppe gemeldet.
 - Entfallen: der Reiter „Übersicht“ der Kursseite (Schreibtisch, Weitere Werkzeuge und Kursverlauf stehen jetzt unter Inhalte), die Schalter „Alle Semester“ / „Nur aktuelles Semester“ und der Einleitungssatz der Kursliste.
 
+## Unveröffentlicht
+
+- Neu: Die Notizen-Seite zeigt alle Notizen als Tabelle mit Titel, Vorschau, Kurs und „Zuletzt bearbeitet“, nach Titel, Kurs oder Datum sortierbar und nach Text, Kennung und Kurs filterbar. Darüber liegen bis zu drei „Weiterschreiben“-Karten.
+- Neu: Eine neue Notiz beginnt mit dem Cursor im Titel; Enter springt in den Text. „Notiz anlegen“ steht im Kopf der Seite.
+- Neu: Schnellnotizen haben die Voreinstellungen Offen, Eingearbeitet, Diese Woche und Alle mit Zahlen. „Einarbeiten“ macht aus einem Eintrag eine eigene Notiz (benannt nach der ersten Zeile, mit Link zurück) und markiert ihn als eingearbeitet; ohne Kurs fragt UniOS zuerst danach. „Wieder öffnen“ nimmt die Markierung zurück, die Notiz bleibt. Auch „In Mitschrift übernehmen“ markiert den Eintrag.
+- Neu: Jede Notiz und Schnellnotiz hat eine kurze Kennung (NOT-12, JOT-3). Sie ist in Suche, Befehlspalette und Notizfilter auffindbar, per Klick kopierbar und als Link gültig (`/notes?id=NOT-12`, `/jots#JOT-3`). Neue API: `GET /api/entries/{code}` und `PATCH /api/jots/{id}/status`. Datenbankmigration `ffb4c8d2a6f1` nummeriert vorhandene Einträge nach Alter.
+- Geändert: Kopf und Seitenleiste einer Notiz sind aufgeräumt: Kursmarke und Kennung oben; Kennung, Kurs, Daten, Eigenschaften, Verknüpfungen und Versionen auf breiten Fenstern rechts neben dem Text.
+- Entfallen: Die Notizliste links neben dem Editor und der Knopf „Notiz wechseln“ (stattdessen „Alle Notizen“), die Willkommensfläche ohne geöffnete Seite und „Neue Mitschrift mit diesem Eintrag“ bei Schnellnotizen (ersetzt durch „Einarbeiten“).
+- Behoben: Die Suche mit Typ-Filter zeigte Notizen und Schnellnotizen aus dem Papierkorb.
+- Behoben: Der Link „Ursprüngliche Schnellnotiz“ in einer Notiz bleibt in der App; „Zum Einarbeiten“ auf der Startseite zeigt nur offene Einträge und öffnet den angeklickten.
+
 ## 0.1.32 – Neues Design, neue Startseite und eigene Aufgaben (25.11.2026)
 
 - Neu: Komplett neues Design. Titelleiste mit Vor/Zurück, Seitenleiste direkt im Fenster mit Uli und dem heutigen Datum, Tabs und Seite in einem Panel, Schrift Inter, Petrol aus Uli als Markenfarbe und Orange für „jetzt“. Das bisherige globale Stylesheet ist gelöscht; nur die Raster einzelner Seiten wurden ohne alte Optik übernommen.

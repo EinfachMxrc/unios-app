@@ -2330,6 +2330,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/entries/{code}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Entry */
+        get: operations["entry_api_entries__code__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/export": {
         parameters: {
             query?: never;
@@ -2790,6 +2807,23 @@ export interface paths {
         head?: never;
         /** Assign Jot */
         patch: operations["assign_jot_api_jots__jot_id__assignment_patch"];
+        trace?: never;
+    };
+    "/api/jots/{jot_id}/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Set Status */
+        patch: operations["set_status_api_jots__jot_id__status_patch"];
         trace?: never;
     };
     "/api/jots/{jot_id}/trash": {
@@ -9094,6 +9128,24 @@ export interface components {
             /** Rest Path */
             rest_path: string;
         };
+        /** EntryView */
+        EntryView: {
+            /** Code */
+            code: string;
+            /** Course Id */
+            course_id: number | null;
+            /** Id */
+            id: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "note" | "jot";
+            /** Title */
+            title: string;
+            /** Url */
+            url: string;
+        };
         /** ExamImpactView */
         ExamImpactView: {
             /** Blocks */
@@ -9907,6 +9959,17 @@ export interface components {
             /** Note Id */
             note_id?: string | null;
         };
+        /** JotCountsView */
+        JotCountsView: {
+            /** All */
+            all: number;
+            /** Incorporated */
+            incorporated: number;
+            /** Open */
+            open: number;
+            /** Week */
+            week: number;
+        };
         /** JotInput */
         JotInput: {
             /** Body */
@@ -9927,6 +9990,8 @@ export interface components {
         };
         /** JotSearchHitView */
         JotSearchHitView: {
+            /** Code */
+            code?: string | null;
             /** Course Id */
             course_id: number | null;
             /** Course Name */
@@ -9950,10 +10015,19 @@ export interface components {
             /** Semester Name */
             semester_name: string | null;
         };
+        /** JotStatusInput */
+        JotStatusInput: {
+            /** Incorporated */
+            incorporated: boolean;
+            /** Note Id */
+            note_id?: string | null;
+        };
         /** JotView */
         JotView: {
             /** Body */
             body: string;
+            /** Code */
+            code?: string | null;
             /** Course Id */
             course_id: number | null;
             /**
@@ -9963,6 +10037,10 @@ export interface components {
             created_at: string;
             /** Id */
             id: string;
+            /** Incorporated At */
+            incorporated_at?: string | null;
+            /** Incorporated Note Id */
+            incorporated_note_id?: string | null;
             /**
              * Kind
              * @enum {string}
@@ -9982,6 +10060,7 @@ export interface components {
         };
         /** JotsView */
         JotsView: {
+            counts?: components["schemas"]["JotCountsView"] | null;
             /** Courses */
             courses: components["schemas"]["CourseView"][];
             /** Jots */
@@ -10835,6 +10914,8 @@ export interface components {
         };
         /** NoteSearchHitView */
         NoteSearchHitView: {
+            /** Code */
+            code?: string | null;
             /** Course Id */
             course_id: number;
             /** Course Name */
@@ -10852,6 +10933,8 @@ export interface components {
         };
         /** NoteSummaryView */
         NoteSummaryView: {
+            /** Code */
+            code?: string | null;
             /** Course Id */
             course_id: number;
             /** Course Name */
@@ -10865,6 +10948,8 @@ export interface components {
             current_revision: number;
             /** Id */
             id: string;
+            /** Preview */
+            preview?: string | null;
             /** Resource Id */
             resource_id: number | null;
             /** Title */
@@ -17855,6 +17940,37 @@ export interface operations {
             };
         };
     };
+    entry_api_entries__code__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EntryView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     download_api_export_get: {
         parameters: {
             query?: {
@@ -18651,6 +18767,7 @@ export interface operations {
                 offset?: number;
                 limit?: number;
                 jot_id?: string | null;
+                preset?: "open" | "incorporated" | "week" | "all";
             };
             header?: never;
             path?: never;
@@ -18723,6 +18840,41 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["JotAssignmentInput"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JotView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    set_status_api_jots__jot_id__status_patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                jot_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["JotStatusInput"];
             };
         };
         responses: {
@@ -21796,6 +21948,8 @@ export interface operations {
                 offset?: number;
                 limit?: number;
                 q?: string;
+                sort?: "title" | "course" | "updated";
+                order?: "asc" | "desc";
             };
             header?: never;
             path?: never;

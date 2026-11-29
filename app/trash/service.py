@@ -93,6 +93,10 @@ def erase_note(session: Session, settings: Settings, note_id: str) -> None:
     folders = _note_folders(settings, session, note)
     session.execute(update(Jot).where(Jot.note_id == note_id).values(note_id=None)
                     .execution_options(**INCLUDE_TRASHED))
+    # The worked-in text goes with the note, so those quick notes are open again.
+    session.execute(update(Jot).where(Jot.incorporated_note_id == note_id)
+                    .values(incorporated_at=None, incorporated_note_id=None)
+                    .execution_options(**INCLUDE_TRASHED))
     session.execute(delete(LinkEdge).where(
         ((LinkEdge.from_type == "note") & (LinkEdge.from_id == note_id)) |
         ((LinkEdge.to_type == "note") & (LinkEdge.to_id == note_id))))
