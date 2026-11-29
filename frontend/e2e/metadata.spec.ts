@@ -10,11 +10,8 @@ test('Notiz bekommt Tags und erscheint in einer gefilterten Sammlung', async ({ 
   await writeNote(page, ['## Rekursion', 'Dieses Thema wird geprüft.'])
   await page.getByRole('button', { name: 'Notiz anlegen' }).click()
   await expect(page.getByRole('heading', { name: 'Markierte Vorlesung' })).toBeVisible()
-  await page.locator('.note-context-details > summary').click()
-  // "Tags & Eigenschaften" is nested inside the collapsed "Kontext & Eigenschaften"
-  // <details> (see EntityProperties.tsx, which only renders its body — including
-  // the MetadataEditor — once opened), so that outer panel must be expanded first.
-  await page.getByText('Kontext & Eigenschaften', { exact: true }).click()
+  // At this width the detail rail of a note starts collapsed.
+  await page.getByRole('button', { name: 'Details einblenden' }).click()
   await page.getByText('Tags & Eigenschaften', { exact: true }).click()
   await page.getByRole('combobox', { name: 'Tags, mit Komma getrennt' }).fill('#Prüfung, #Nacharbeiten')
   await page.getByRole('combobox', { name: 'Priorität' }).selectOption('high')

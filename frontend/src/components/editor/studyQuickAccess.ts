@@ -41,6 +41,17 @@ export function readStudyQuickAccess(): StudyQuickAccess {
   }
 }
 
+/** Entries a student pinned as favourites; recently used ones come and go on their own. */
+export function countStudyFavorites(access: StudyQuickAccess): number {
+  return access.templates.favorites.length + access.tools.favorites.length
+}
+
+/** Forgets favourites and recent helpers; notes and formulas are untouched. */
+export function clearStudyQuickAccess() {
+  localStorage.removeItem(STUDY_QUICK_ACCESS_KEY)
+  window.dispatchEvent(new Event(changedEvent))
+}
+
 export function updateStudyQuickAccess(
   current: StudyQuickAccess,
   category: Category,

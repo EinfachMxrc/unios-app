@@ -132,6 +132,18 @@ for (const theme of ['light', 'dark'] as const) {
         }),
       )
       await page.route('**/api/anki/study/stats', (route) => route.fulfill({ json: stats }))
+      const summaries: components['schemas']['DeckSummariesResponse'] = {
+        generated_at: '2026-10-02T08:00:00Z',
+        decks: stats.decks.map((deck) => ({
+          ...deck,
+          reviewed_today: 0,
+          next_due: null,
+          filtered: false,
+          course: null,
+          exam: null,
+        })),
+      }
+      await page.route('**/api/anki/study/decks', (route) => route.fulfill({ json: summaries }))
       await page.route(
         (url) =>
           url.pathname === '/api/anki/study/due' &&
@@ -248,7 +260,8 @@ for (const theme of ['light', 'dark'] as const) {
         ['inbox', '/inbox'],
         ['collections', '/collections'],
         ['more', '/more'],
-        ['calendar', '/deadlines'],
+        ['calendar', '/calendar'],
+        ['deadlines', '/deadlines'],
         ['mensa', '/mensa'],
         ['rooms', '/rooms'],
         ['search', '/search'],

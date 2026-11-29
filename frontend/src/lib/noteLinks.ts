@@ -13,7 +13,7 @@ export function internalNoteHref(href: string | null, origin = window.location.o
       return null
     }
   }
-  return /^\/(?:notes(?:\?|$)|courses\/|material\/|learning(?:\?|$)|deadlines(?:\?|$)|projects\/|assessment(?:\?|$)|coding(?:\?|$))/.test(
+  return /^\/(?:notes(?:\?|$)|courses\/|material\/|jots(?:[?#]|$)|learning(?:\?|$)|deadlines(?:\?|$)|projects\/|assessment(?:\?|$)|coding(?:\?|$))/.test(
     localHref,
   )
     ? localHref

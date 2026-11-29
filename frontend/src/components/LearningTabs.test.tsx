@@ -31,10 +31,10 @@ function renderAt(path: string) {
   )
 }
 
-it('links the four learning areas', () => {
+it('links the five learning areas', () => {
   renderAt('/learning')
   const hrefs = screen.getAllByRole('link').map((link) => link.getAttribute('href'))
-  expect(hrefs).toEqual(['/learning', '/study', '/assessment', '/coding'])
+  expect(hrefs).toEqual(['/learning', '/study', '/assessment', '/coding', '/exams'])
 })
 
 it('marks only the current area as active', () => {

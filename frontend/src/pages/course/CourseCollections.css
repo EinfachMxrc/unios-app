@@ -1,7 +1,4 @@
 /* SPDX-License-Identifier: AGPL-3.0-or-later */
-.course-workspace.view-views .course-content {
-  display: none;
-}
 .course-collections {
   padding: 16px 0;
   min-width: 0;

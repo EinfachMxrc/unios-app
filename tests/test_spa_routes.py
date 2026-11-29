@@ -14,12 +14,13 @@ from app.web.spa_routes import is_react_route
 # Every route of frontend/src/components/sidebarCatalog.ts and App.tsx, with sample ids.
 FRONTEND_ROUTES = [
     "/", "/courses", "/courses/12", "/material/34", "/document/34", "/learning", "/learning/focus/source/34", "/notes",
-    "/deadlines", "/inbox", "/search", "/jots", "/notifications", "/collections", "/voice", "/drop",
+    "/calendar", "/deadlines", "/inbox", "/search", "/jots", "/notifications", "/collections", "/voice", "/drop",
     "/university-documents", "/journal", "/journal/2026-10-11", "/study", "/study/cards", "/study/session/Mathe",
-    "/analytics", "/digest", "/projects", "/projects/5", "/grades", "/mail", "/mensa", "/rooms", "/campus",
+    "/study/deck/Mathe",
+    "/analytics", "/digest", "/projects", "/projects/5", "/exams", "/grades", "/mail", "/mensa", "/rooms", "/campus",
     "/rules", "/anki", "/exercises", "/explanations", "/ai", "/assessment", "/coding", "/addons",
     "/addons/demo-addon", "/marketplace", "/jobs", "/system", "/activity", "/trash", "/settings", "/more",
-    "/welcome", "/import", "/setup", "/workspace/new",
+    "/welcome", "/import", "/setup", "/workspace/new", "/pinned", "/tasks/6f1c2b9e-0d3a-4f55-9c1e-2a7b4d8e9f01",
 ]
 
 

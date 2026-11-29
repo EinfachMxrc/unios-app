@@ -45,7 +45,7 @@ def test_confirmation_survives_sync_and_rejects_stale_update(settings, factory, 
         session.commit()
         assignment_id = session.scalar(select(Assignment.id))
     app = FastAPI()
-    app.include_router(assignment_router(factory, coordinator))
+    app.include_router(assignment_router(settings, factory, coordinator))
     client = TestClient(app)
     assert len(client.get("/api/assignments/unresolved").json()) == 1
     payload = {"due_at": "2027-03-10T13:45:00Z", "expected_due_at": None, "delivery": "in_person"}

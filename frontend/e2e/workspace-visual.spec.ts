@@ -133,7 +133,7 @@ test('workspace update remains readable in light and dark on desktop and mobile'
         fullPage: true,
         animations: 'disabled',
       })
-      await page.goto('/deadlines#timetable')
+      await page.goto('/calendar')
       await expect(page.locator('#timetable').getByRole('button', { name: 'Arbeitswoche', exact: true })).toBeVisible()
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
       await page.screenshot({

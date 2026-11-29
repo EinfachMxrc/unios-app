@@ -206,6 +206,7 @@ test('an older version shows block by block what changed since', async ({ page }
   })
   expect(saved.ok()).toBeTruthy()
   await page.goto(`/notes?id=${id}`)
+  await page.getByRole('button', { name: 'Details einblenden' }).click()
   await page.getByText('Versionen und Datei auf dem Gerät').click()
   await page.getByRole('button', { name: 'Version 1' }).click()
   const diff = page.locator('.note-revision-diff')

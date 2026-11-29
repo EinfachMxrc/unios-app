@@ -86,7 +86,7 @@ test('empty sidebar stays empty and remains recoverable on a phone', async ({ pa
   await page.locator('.content').getByRole('button', { name: 'Seitenleiste anpassen', exact: true }).click()
   await editor.getByRole('button', { name: 'Standard wiederherstellen', exact: true }).click()
   await editor.getByRole('button', { name: 'Fertig', exact: true }).click()
-  await expect(page.getByRole('navigation', { name: 'Mobile Navigation' }).getByRole('link')).toHaveCount(5)
+  await expect(page.getByRole('navigation', { name: 'Mobile Navigation' }).getByRole('link')).toHaveCount(6)
 })
 
 test('failed storage writes preserve the previous layout', async ({ page }) => {

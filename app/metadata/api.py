@@ -120,6 +120,8 @@ def metadata_router(factory, coordinator: HostCoordinator) -> APIRouter:
             revision = item.revision if item else 0
             if revision != payload.expected_revision:
                 raise HTTPException(409, "Eigenschaften wurden inzwischen geändert")
+            if kind == "assignment" and payload.workflow_status != (item.workflow_status if item else None):
+                raise HTTPException(422, "Der Abgabestatus wird beim Abgabestatus der Aufgabe geändert")
             if item is None:
                 item = ObjectMetadata(object_type=kind, object_id=object_id,
                                       revision=0, updated_at=utc_now())

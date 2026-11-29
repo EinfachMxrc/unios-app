@@ -29,6 +29,7 @@ from app.db.models import (
 )
 from app.local_actions import repository as actions
 from app.local_actions.topic_repository import snapshot
+from app.pins import repository as pins
 
 # accepted beats a still-open proposal, which beats a rejected suggestion.
 _STATUS_RANK = {"rejected": 0, "proposed": 1, "accepted": 2}
@@ -130,6 +131,7 @@ def merge_topics(session: Session, source_id: int, into_topic_id: int, before_co
     _merge_study_blocks(session, source_id, into_topic_id)
     _merge_metadata(session, source_id, into_topic_id)
     _merge_links(session, source_id, into_topic_id)
+    pins.move(session, "topic", str(source_id), str(into_topic_id))
 
     session.delete(source)
     session.flush()

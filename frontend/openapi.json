@@ -1115,7 +1115,8 @@
                   "deadlines",
                   "questions",
                   "notes",
-                  "cards"
+                  "cards",
+                  "tasks"
                 ],
                 "type": "string"
               },
@@ -2593,6 +2594,20 @@
         "title": "Body_upload_api_note_assets_post",
         "type": "object"
       },
+      "Body_upload_file_api_drop_upload_post": {
+        "properties": {
+          "file": {
+            "contentMediaType": "application/octet-stream",
+            "title": "File",
+            "type": "string"
+          }
+        },
+        "required": [
+          "file"
+        ],
+        "title": "Body_upload_file_api_drop_upload_post",
+        "type": "object"
+      },
       "Body_upload_file_api_inbox_upload_post": {
         "properties": {
           "file": {
@@ -3107,6 +3122,11 @@
             "minLength": 1,
             "title": "Front",
             "type": "string"
+          },
+          "plain": {
+            "default": false,
+            "title": "Plain",
+            "type": "boolean"
           }
         },
         "required": [
@@ -4605,7 +4625,8 @@
               "deadlines",
               "questions",
               "notes",
-              "cards"
+              "cards",
+              "tasks"
             ],
             "title": "Kind",
             "type": "string"
@@ -4643,6 +4664,12 @@
               }
             ],
             "title": "Priority"
+          },
+          "query": {
+            "default": "",
+            "maxLength": 120,
+            "title": "Query",
+            "type": "string"
           },
           "sort": {
             "default": "date",
@@ -4684,6 +4711,18 @@
               }
             ],
             "title": "Tag"
+          },
+          "task_due": {
+            "default": "all",
+            "enum": [
+              "all",
+              "overdue",
+              "today",
+              "week",
+              "undated"
+            ],
+            "title": "Task Due",
+            "type": "string"
           },
           "time_filter": {
             "default": "all",
@@ -4830,7 +4869,8 @@
               "deadlines",
               "questions",
               "notes",
-              "cards"
+              "cards",
+              "tasks"
             ],
             "title": "Kind",
             "type": "string"
@@ -4975,6 +5015,140 @@
           "revision"
         ],
         "title": "CollectionView",
+        "type": "object"
+      },
+      "ComponentChange": {
+        "properties": {
+          "exam_id": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Exam Id"
+          },
+          "expected_revision": {
+            "minimum": 1.0,
+            "title": "Expected Revision",
+            "type": "integer"
+          },
+          "grade": {
+            "anyOf": [
+              {
+                "maximum": 100.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "pattern": "^(?!^[-+.]*$)[+-]?0*(?:\\d{0,3}|(?=[\\d.]{1,6}0*$)\\d{0,3}\\.\\d{0,2}0*$)",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Grade"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "maxLength": 300,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          },
+          "weight": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "maximum": 100.0,
+                "type": "number"
+              },
+              {
+                "pattern": "^(?!^[-+.]*$)[+-]?0*(?:\\d{0,3}|(?=[\\d.]{1,6}0*$)\\d{0,3}\\.\\d{0,2}0*$)",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Weight"
+          }
+        },
+        "required": [
+          "expected_revision"
+        ],
+        "title": "ComponentChange",
+        "type": "object"
+      },
+      "ComponentInput": {
+        "properties": {
+          "exam_id": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Exam Id"
+          },
+          "grade": {
+            "anyOf": [
+              {
+                "maximum": 100.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "pattern": "^(?!^[-+.]*$)[+-]?0*(?:\\d{0,3}|(?=[\\d.]{1,6}0*$)\\d{0,3}\\.\\d{0,2}0*$)",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Grade"
+          },
+          "title": {
+            "maxLength": 300,
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          },
+          "weight": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "maximum": 100.0,
+                "type": "number"
+              },
+              {
+                "pattern": "^(?!^[-+.]*$)[+-]?0*(?:\\d{0,3}|(?=[\\d.]{1,6}0*$)\\d{0,3}\\.\\d{0,2}0*$)",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Weight"
+          }
+        },
+        "required": [
+          "title"
+        ],
+        "title": "ComponentInput",
         "type": "object"
       },
       "Confirm": {
@@ -5451,6 +5625,43 @@
         "title": "Context",
         "type": "object"
       },
+      "ContextItemView": {
+        "description": "A relation the entry already carries itself (its course, its source file, ...).",
+        "properties": {
+          "relation": {
+            "enum": [
+              "course",
+              "resource",
+              "jot",
+              "note",
+              "project",
+              "topic",
+              "assignment",
+              "exam",
+              "exercise",
+              "coding_task",
+              "coding_attempt",
+              "assessment_task",
+              "assessment_attempt",
+              "task",
+              "deadline",
+              "voice_memo",
+              "clip"
+            ],
+            "title": "Relation",
+            "type": "string"
+          },
+          "target": {
+            "$ref": "#/components/schemas/LinkTargetView"
+          }
+        },
+        "required": [
+          "relation",
+          "target"
+        ],
+        "title": "ContextItemView",
+        "type": "object"
+      },
       "CostEstimateView": {
         "properties": {
           "estimated_tokens": {
@@ -5616,6 +5827,105 @@
         "title": "CourseAnnotationView",
         "type": "object"
       },
+      "CourseCardView": {
+        "properties": {
+          "display_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Display Name"
+          },
+          "download_other_groups": {
+            "title": "Download Other Groups",
+            "type": "boolean"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "is_active": {
+            "default": true,
+            "title": "Is Active",
+            "type": "boolean"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "next_event": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CourseEventView"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "next_exam": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CourseExamView"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "progress": {
+            "$ref": "#/components/schemas/CourseProgressView"
+          },
+          "semester_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Semester Id"
+          },
+          "short_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Short Name"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          },
+          "source_id": {
+            "title": "Source Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "short_name",
+          "semester_id",
+          "source",
+          "source_id",
+          "download_other_groups",
+          "next_event",
+          "next_exam",
+          "progress"
+        ],
+        "title": "CourseCardView",
+        "type": "object"
+      },
       "CourseCoverageInput": {
         "properties": {
           "covered": {
@@ -5715,6 +6025,251 @@
           "semesters"
         ],
         "title": "CourseDetailView",
+        "type": "object"
+      },
+      "CourseEventView": {
+        "properties": {
+          "ends_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ends At"
+          },
+          "starts_at": {
+            "format": "date-time",
+            "title": "Starts At",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Url"
+          }
+        },
+        "required": [
+          "title",
+          "starts_at",
+          "ends_at",
+          "url"
+        ],
+        "title": "CourseEventView",
+        "type": "object"
+      },
+      "CourseExamGradeView": {
+        "properties": {
+          "checked_at": {
+            "format": "date-time",
+            "title": "Checked At",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "value": {
+            "title": "Value",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "value",
+          "checked_at"
+        ],
+        "title": "CourseExamGradeView",
+        "type": "object"
+      },
+      "CourseExamView": {
+        "properties": {
+          "exam_at": {
+            "format": "date-time",
+            "title": "Exam At",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "exam_at"
+        ],
+        "title": "CourseExamView",
+        "type": "object"
+      },
+      "CourseGradeView": {
+        "properties": {
+          "assignment_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Assignment Id"
+          },
+          "feedback": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Feedback"
+          },
+          "grade": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Grade"
+          },
+          "grade_range": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Grade Range"
+          },
+          "graded_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Graded At"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "item_type": {
+            "title": "Item Type",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "percentage": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Percentage"
+          },
+          "weight": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Weight"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "item_type",
+          "assignment_id",
+          "grade",
+          "grade_range",
+          "percentage",
+          "weight",
+          "feedback",
+          "graded_at"
+        ],
+        "title": "CourseGradeView",
+        "type": "object"
+      },
+      "CourseLinkInput": {
+        "properties": {
+          "course_id": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Course Id"
+          },
+          "expected_revision": {
+            "minimum": 1.0,
+            "title": "Expected Revision",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "expected_revision"
+        ],
+        "title": "CourseLinkInput",
+        "type": "object"
+      },
+      "CourseListView": {
+        "properties": {
+          "courses": {
+            "items": {
+              "$ref": "#/components/schemas/CourseCardView"
+            },
+            "title": "Courses",
+            "type": "array"
+          },
+          "semesters": {
+            "items": {
+              "$ref": "#/components/schemas/SemesterView"
+            },
+            "title": "Semesters",
+            "type": "array"
+          }
+        },
+        "required": [
+          "courses",
+          "semesters"
+        ],
+        "title": "CourseListView",
         "type": "object"
       },
       "CourseMaterialCount": {
@@ -5868,6 +6423,124 @@
         "title": "CourseNoteSearchHitView",
         "type": "object"
       },
+      "CoursePostView": {
+        "properties": {
+          "author": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Author"
+          },
+          "body": {
+            "title": "Body",
+            "type": "string"
+          },
+          "created_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created At"
+          },
+          "forum_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Forum Name"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "replies": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Replies"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Url"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "body",
+          "url",
+          "created_at",
+          "forum_name",
+          "author",
+          "replies"
+        ],
+        "title": "CoursePostView",
+        "type": "object"
+      },
+      "CourseProgressView": {
+        "description": "Tasks still on Moodle; \"past\" are due ones whose hand-in is unknown.",
+        "properties": {
+          "done": {
+            "title": "Done",
+            "type": "integer"
+          },
+          "open": {
+            "title": "Open",
+            "type": "integer"
+          },
+          "overdue": {
+            "title": "Overdue",
+            "type": "integer"
+          },
+          "past": {
+            "title": "Past",
+            "type": "integer"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "total",
+          "done",
+          "open",
+          "overdue",
+          "past"
+        ],
+        "title": "CourseProgressView",
+        "type": "object"
+      },
       "CourseQuestionView": {
         "properties": {
           "comment": {
@@ -5983,6 +6656,250 @@
           "search_url"
         ],
         "title": "CourseSearchResult",
+        "type": "object"
+      },
+      "CourseSummaryView": {
+        "properties": {
+          "assignments": {
+            "items": {
+              "$ref": "#/components/schemas/CourseTaskView"
+            },
+            "title": "Assignments",
+            "type": "array"
+          },
+          "course_grade": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CourseGradeView"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "course_id": {
+            "title": "Course Id",
+            "type": "integer"
+          },
+          "exam_grades": {
+            "items": {
+              "$ref": "#/components/schemas/CourseExamGradeView"
+            },
+            "title": "Exam Grades",
+            "type": "array"
+          },
+          "grade_items": {
+            "items": {
+              "$ref": "#/components/schemas/CourseGradeView"
+            },
+            "title": "Grade Items",
+            "type": "array"
+          },
+          "grades_checked_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Grades Checked At"
+          },
+          "moodle_grades_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Moodle Grades Url"
+          },
+          "moodle_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Moodle Url"
+          },
+          "next_event": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CourseEventView"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "next_exam": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CourseExamView"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "posts": {
+            "items": {
+              "$ref": "#/components/schemas/CoursePostView"
+            },
+            "title": "Posts",
+            "type": "array"
+          },
+          "progress": {
+            "$ref": "#/components/schemas/CourseProgressView"
+          }
+        },
+        "required": [
+          "course_id",
+          "moodle_url",
+          "moodle_grades_url",
+          "next_event",
+          "next_exam",
+          "progress",
+          "assignments",
+          "course_grade",
+          "grade_items",
+          "exam_grades",
+          "grades_checked_at",
+          "posts"
+        ],
+        "title": "CourseSummaryView",
+        "type": "object"
+      },
+      "CourseTaskView": {
+        "properties": {
+          "attachments": {
+            "items": {
+              "$ref": "#/components/schemas/TaskAttachmentView"
+            },
+            "title": "Attachments",
+            "type": "array"
+          },
+          "delivery": {
+            "title": "Delivery",
+            "type": "string"
+          },
+          "description": {
+            "title": "Description",
+            "type": "string"
+          },
+          "due_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Due At"
+          },
+          "feedback": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Feedback"
+          },
+          "grade": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Grade"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "personal_status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Personal Status"
+          },
+          "removed_upstream": {
+            "title": "Removed Upstream",
+            "type": "boolean"
+          },
+          "state": {
+            "enum": [
+              "done",
+              "open",
+              "overdue",
+              "past",
+              "removed"
+            ],
+            "title": "State",
+            "type": "string"
+          },
+          "submission": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TaskSubmissionView"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Url"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "url",
+          "due_at",
+          "description",
+          "delivery",
+          "removed_upstream",
+          "state",
+          "personal_status",
+          "submission",
+          "grade",
+          "feedback",
+          "attachments"
+        ],
+        "title": "CourseTaskView",
         "type": "object"
       },
       "CourseView": {
@@ -6497,6 +7414,182 @@
         "title": "DatabaseHealthView",
         "type": "object"
       },
+      "DeadlineGroup": {
+        "properties": {
+          "id": {
+            "enum": [
+              "overdue",
+              "today",
+              "this_week",
+              "next_week",
+              "later",
+              "no_date",
+              "done"
+            ],
+            "title": "Id",
+            "type": "string"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/DeadlineItem"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "total",
+          "items"
+        ],
+        "title": "DeadlineGroup",
+        "type": "object"
+      },
+      "DeadlineItem": {
+        "properties": {
+          "assignment_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Assignment Id"
+          },
+          "course_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Course Id"
+          },
+          "course_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Course Name"
+          },
+          "deadline_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Deadline Id"
+          },
+          "due_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Due At"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "needs_confirmation": {
+            "default": false,
+            "title": "Needs Confirmation",
+            "type": "boolean"
+          },
+          "origin": {
+            "anyOf": [
+              {
+                "enum": [
+                  "own",
+                  "moodle",
+                  "default"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Origin"
+          },
+          "status": {
+            "enum": [
+              "not_started",
+              "in_progress",
+              "submitted",
+              "graded",
+              "done"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Url"
+          }
+        },
+        "required": [
+          "key",
+          "title",
+          "due_at",
+          "course_id",
+          "course_name",
+          "assignment_id",
+          "deadline_id",
+          "url",
+          "status",
+          "origin"
+        ],
+        "title": "DeadlineItem",
+        "type": "object"
+      },
+      "DeadlineOverview": {
+        "properties": {
+          "groups": {
+            "items": {
+              "$ref": "#/components/schemas/DeadlineGroup"
+            },
+            "title": "Groups",
+            "type": "array"
+          }
+        },
+        "required": [
+          "groups"
+        ],
+        "title": "DeadlineOverview",
+        "type": "object"
+      },
       "DeadlineView": {
         "properties": {
           "assignment_id": {
@@ -6587,6 +7680,145 @@
           "courses"
         ],
         "title": "DeadlinesView",
+        "type": "object"
+      },
+      "DeckCourse": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ],
+        "title": "DeckCourse",
+        "type": "object"
+      },
+      "DeckExam": {
+        "properties": {
+          "exam_at": {
+            "title": "Exam At",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "exam_at"
+        ],
+        "title": "DeckExam",
+        "type": "object"
+      },
+      "DeckSummariesResponse": {
+        "properties": {
+          "decks": {
+            "items": {
+              "$ref": "#/components/schemas/DeckSummary"
+            },
+            "title": "Decks",
+            "type": "array"
+          },
+          "generated_at": {
+            "title": "Generated At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "decks",
+          "generated_at"
+        ],
+        "title": "DeckSummariesResponse",
+        "type": "object"
+      },
+      "DeckSummary": {
+        "properties": {
+          "cards": {
+            "title": "Cards",
+            "type": "integer"
+          },
+          "counts": {
+            "$ref": "#/components/schemas/StudyCounts"
+          },
+          "course": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DeckCourse"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "deck_id": {
+            "title": "Deck Id",
+            "type": "integer"
+          },
+          "exam": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DeckExam"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "filtered": {
+            "title": "Filtered",
+            "type": "boolean"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "next_due": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Due"
+          },
+          "reviewed_today": {
+            "minimum": 0.0,
+            "title": "Reviewed Today",
+            "type": "integer"
+          },
+          "scope_cards": {
+            "title": "Scope Cards",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "deck_id",
+          "name",
+          "cards",
+          "scope_cards",
+          "counts",
+          "reviewed_today",
+          "next_due",
+          "filtered",
+          "course",
+          "exam"
+        ],
+        "title": "DeckSummary",
         "type": "object"
       },
       "DevicePairingInput": {
@@ -6828,6 +8060,52 @@
         "title": "DoctorView",
         "type": "object"
       },
+      "DocumentCollection": {
+        "properties": {
+          "count": {
+            "title": "Count",
+            "type": "integer"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "count"
+        ],
+        "title": "DocumentCollection",
+        "type": "object"
+      },
+      "DocumentPage": {
+        "properties": {
+          "limit": {
+            "title": "Limit",
+            "type": "integer"
+          },
+          "offset": {
+            "title": "Offset",
+            "type": "integer"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "offset",
+          "limit",
+          "total"
+        ],
+        "title": "DocumentPage",
+        "type": "object"
+      },
       "DocumentView": {
         "description": "Any stored file as readable text: Moodle pages, HTML, Markdown and other non-PDF material.",
         "properties": {
@@ -6886,6 +8164,46 @@
           "markdown"
         ],
         "title": "DocumentView",
+        "type": "object"
+      },
+      "Documents": {
+        "properties": {
+          "collection_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Collection Id"
+          },
+          "collections": {
+            "items": {
+              "$ref": "#/components/schemas/DocumentCollection"
+            },
+            "title": "Collections",
+            "type": "array"
+          },
+          "files": {
+            "items": {
+              "$ref": "#/components/schemas/LibraryFile"
+            },
+            "title": "Files",
+            "type": "array"
+          },
+          "page": {
+            "$ref": "#/components/schemas/DocumentPage"
+          }
+        },
+        "required": [
+          "collections",
+          "collection_id",
+          "files",
+          "page"
+        ],
+        "title": "Documents",
         "type": "object"
       },
       "Draft": {
@@ -7262,7 +8580,11 @@
               "coding_task",
               "coding_attempt",
               "assessment_task",
-              "assessment_attempt"
+              "assessment_attempt",
+              "task",
+              "deadline",
+              "voice_memo",
+              "clip"
             ],
             "title": "Entity Kind",
             "type": "string"
@@ -7359,7 +8681,11 @@
               "coding_task",
               "coding_attempt",
               "assessment_task",
-              "assessment_attempt"
+              "assessment_attempt",
+              "task",
+              "deadline",
+              "voice_memo",
+              "clip"
             ],
             "title": "Kind",
             "type": "string"
@@ -7382,6 +8708,267 @@
           "rest_path"
         ],
         "title": "EntitySchema",
+        "type": "object"
+      },
+      "EntryView": {
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "course_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Course Id"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "note",
+              "jot"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "url": {
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "kind",
+          "id",
+          "title",
+          "course_id",
+          "url"
+        ],
+        "title": "EntryView",
+        "type": "object"
+      },
+      "ExamBlockInput": {
+        "properties": {
+          "duration_minutes": {
+            "maximum": 480.0,
+            "minimum": 15.0,
+            "title": "Duration Minutes",
+            "type": "integer"
+          },
+          "starts_at": {
+            "format": "date-time",
+            "title": "Starts At",
+            "type": "string"
+          },
+          "topic_id": {
+            "minimum": 1.0,
+            "title": "Topic Id",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "topic_id",
+          "starts_at",
+          "duration_minutes"
+        ],
+        "title": "ExamBlockInput",
+        "type": "object"
+      },
+      "ExamBlockView": {
+        "properties": {
+          "duration_minutes": {
+            "title": "Duration Minutes",
+            "type": "integer"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "starts_at": {
+            "format": "date-time",
+            "title": "Starts At",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "proposed",
+              "accepted"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "topic": {
+            "title": "Topic",
+            "type": "string"
+          },
+          "topic_id": {
+            "title": "Topic Id",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "topic_id",
+          "topic",
+          "starts_at",
+          "duration_minutes",
+          "status"
+        ],
+        "title": "ExamBlockView",
+        "type": "object"
+      },
+      "ExamChange": {
+        "properties": {
+          "course_id": {
+            "anyOf": [
+              {
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Course Id"
+          },
+          "exam_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Exam At"
+          },
+          "expected_revision": {
+            "minimum": 1.0,
+            "title": "Expected Revision",
+            "type": "integer"
+          },
+          "location": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Location"
+          },
+          "status": {
+            "anyOf": [
+              {
+                "enum": [
+                  "upcoming",
+                  "learning",
+                  "done"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Status"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          }
+        },
+        "required": [
+          "expected_revision"
+        ],
+        "title": "ExamChange",
+        "type": "object"
+      },
+      "ExamDeckInput": {
+        "properties": {
+          "deck_id": {
+            "exclusiveMinimum": 0.0,
+            "maximum": 9.223372036854776e+18,
+            "title": "Deck Id",
+            "type": "integer"
+          },
+          "name": {
+            "maxLength": 300,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "deck_id",
+          "name"
+        ],
+        "title": "ExamDeckInput",
+        "type": "object"
+      },
+      "ExamDeckView": {
+        "properties": {
+          "deck_id": {
+            "title": "Deck Id",
+            "type": "integer"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "deck_id",
+          "name"
+        ],
+        "title": "ExamDeckView",
+        "type": "object"
+      },
+      "ExamDecksInput": {
+        "properties": {
+          "decks": {
+            "items": {
+              "$ref": "#/components/schemas/ExamDeckInput"
+            },
+            "maxItems": 20,
+            "title": "Decks",
+            "type": "array"
+          },
+          "expected_revision": {
+            "minimum": 1.0,
+            "title": "Expected Revision",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "expected_revision",
+          "decks"
+        ],
+        "title": "ExamDecksInput",
         "type": "object"
       },
       "ExamImpactView": {
@@ -7479,6 +9066,73 @@
         "title": "ExamImpactView",
         "type": "object"
       },
+      "ExamInput": {
+        "properties": {
+          "course_id": {
+            "anyOf": [
+              {
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Course Id"
+          },
+          "exam_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Exam At"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "location": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Location"
+          },
+          "status": {
+            "default": "upcoming",
+            "enum": [
+              "upcoming",
+              "learning",
+              "done"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "title": {
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title"
+        ],
+        "title": "ExamInput",
+        "type": "object"
+      },
       "ExamPreview": {
         "properties": {
           "exam_at": {
@@ -7544,6 +9198,227 @@
           "registration_deadline"
         ],
         "title": "ExamPreview",
+        "type": "object"
+      },
+      "ExamRevision": {
+        "properties": {
+          "expected_revision": {
+            "minimum": 1.0,
+            "title": "Expected Revision",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "expected_revision"
+        ],
+        "title": "ExamRevision",
+        "type": "object"
+      },
+      "ExamView": {
+        "properties": {
+          "archived_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Archived At"
+          },
+          "blocks": {
+            "items": {
+              "$ref": "#/components/schemas/ExamBlockView"
+            },
+            "title": "Blocks",
+            "type": "array"
+          },
+          "course_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Course Id"
+          },
+          "course_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Course Name"
+          },
+          "days_until": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Days Until"
+          },
+          "decks": {
+            "items": {
+              "$ref": "#/components/schemas/ExamDeckView"
+            },
+            "title": "Decks",
+            "type": "array"
+          },
+          "exam_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Exam At"
+          },
+          "grade": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Grade"
+          },
+          "grade_module_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Grade Module Id"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "is_past": {
+            "title": "Is Past",
+            "type": "boolean"
+          },
+          "location": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Location"
+          },
+          "registration": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RegistrationView"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "revision": {
+            "title": "Revision",
+            "type": "integer"
+          },
+          "source": {
+            "enum": [
+              "manual",
+              "primuss",
+              "imported"
+            ],
+            "title": "Source",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "upcoming",
+              "learning",
+              "done"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "course_id",
+          "course_name",
+          "exam_at",
+          "location",
+          "status",
+          "source",
+          "days_until",
+          "is_past",
+          "revision",
+          "archived_at",
+          "registration",
+          "decks",
+          "blocks",
+          "grade",
+          "grade_module_id"
+        ],
+        "title": "ExamView",
+        "type": "object"
+      },
+      "ExamsView": {
+        "properties": {
+          "exams": {
+            "items": {
+              "$ref": "#/components/schemas/ExamView"
+            },
+            "title": "Exams",
+            "type": "array"
+          },
+          "next_exam_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Exam Id"
+          },
+          "today": {
+            "format": "date",
+            "title": "Today",
+            "type": "string"
+          }
+        },
+        "required": [
+          "exams",
+          "next_exam_id",
+          "today"
+        ],
+        "title": "ExamsView",
         "type": "object"
       },
       "ExerciseDecision": {
@@ -8286,7 +10161,11 @@
                   "coding_task",
                   "coding_attempt",
                   "assessment_task",
-                  "assessment_attempt"
+                  "assessment_attempt",
+                  "task",
+                  "deadline",
+                  "voice_memo",
+                  "clip"
                 ],
                 "type": "string"
               },
@@ -8330,6 +10209,28 @@
           "description"
         ],
         "title": "FieldDefinition",
+        "type": "object"
+      },
+      "FilePreview": {
+        "properties": {
+          "kind": {
+            "enum": [
+              "image",
+              "pdf"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "url": {
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "url"
+        ],
+        "title": "FilePreview",
         "type": "object"
       },
       "FingerprintRequest": {
@@ -8587,6 +10488,95 @@
         "title": "GitHubEntry",
         "type": "object"
       },
+      "GradeComponentView": {
+        "properties": {
+          "exam_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Exam At"
+          },
+          "exam_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Exam Id"
+          },
+          "exam_title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Exam Title"
+          },
+          "grade": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Grade"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "revision": {
+            "title": "Revision",
+            "type": "integer"
+          },
+          "share": {
+            "title": "Share",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "weight": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Weight"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "weight",
+          "grade",
+          "share",
+          "exam_id",
+          "exam_title",
+          "exam_at",
+          "revision"
+        ],
+        "title": "GradeComponentView",
+        "type": "object"
+      },
       "GradeDashboard": {
         "properties": {
           "average": {
@@ -8708,9 +10698,49 @@
             ],
             "title": "Attempt"
           },
+          "components": {
+            "items": {
+              "$ref": "#/components/schemas/GradeComponentView"
+            },
+            "title": "Components",
+            "type": "array"
+          },
+          "course_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Course Id"
+          },
+          "course_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Course Name"
+          },
           "ects": {
             "title": "Ects",
             "type": "string"
+          },
+          "entered_weight": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Entered Weight"
           },
           "grade": {
             "anyOf": [
@@ -8723,9 +10753,24 @@
             ],
             "title": "Grade"
           },
+          "graded_share": {
+            "title": "Graded Share",
+            "type": "string"
+          },
           "id": {
             "title": "Id",
             "type": "integer"
+          },
+          "interim_grade": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Interim Grade"
           },
           "revision": {
             "title": "Revision",
@@ -8793,6 +10838,8 @@
           "title",
           "semester_id",
           "semester_name",
+          "course_id",
+          "course_name",
           "ects",
           "grade",
           "weight",
@@ -8800,7 +10847,11 @@
           "status",
           "revision",
           "archived_at",
-          "updated_at"
+          "updated_at",
+          "components",
+          "interim_grade",
+          "graded_share",
+          "entered_weight"
         ],
         "title": "GradeModuleView",
         "type": "object"
@@ -9812,6 +11863,34 @@
         "title": "JotAssignmentInput",
         "type": "object"
       },
+      "JotCountsView": {
+        "properties": {
+          "all": {
+            "title": "All",
+            "type": "integer"
+          },
+          "incorporated": {
+            "title": "Incorporated",
+            "type": "integer"
+          },
+          "open": {
+            "title": "Open",
+            "type": "integer"
+          },
+          "week": {
+            "title": "Week",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "open",
+          "incorporated",
+          "week",
+          "all"
+        ],
+        "title": "JotCountsView",
+        "type": "object"
+      },
       "JotInput": {
         "properties": {
           "body": {
@@ -9867,6 +11946,17 @@
       },
       "JotSearchHitView": {
         "properties": {
+          "code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Code"
+          },
           "course_id": {
             "anyOf": [
               {
@@ -9947,11 +12037,47 @@
         "title": "JotSearchHitView",
         "type": "object"
       },
+      "JotStatusInput": {
+        "properties": {
+          "incorporated": {
+            "title": "Incorporated",
+            "type": "boolean"
+          },
+          "note_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note Id"
+          }
+        },
+        "required": [
+          "incorporated"
+        ],
+        "title": "JotStatusInput",
+        "type": "object"
+      },
       "JotView": {
         "properties": {
           "body": {
             "title": "Body",
             "type": "string"
+          },
+          "code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Code"
           },
           "course_id": {
             "anyOf": [
@@ -9972,6 +12098,29 @@
           "id": {
             "title": "Id",
             "type": "string"
+          },
+          "incorporated_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Incorporated At"
+          },
+          "incorporated_note_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Incorporated Note Id"
           },
           "kind": {
             "enum": [
@@ -10035,6 +12184,16 @@
       },
       "JotsView": {
         "properties": {
+          "counts": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/JotCountsView"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "courses": {
             "items": {
               "$ref": "#/components/schemas/CourseView"
@@ -10541,6 +12700,180 @@
         "title": "LearningQuestionsView",
         "type": "object"
       },
+      "LibraryFile": {
+        "properties": {
+          "clip_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Clip Id"
+          },
+          "clip_revision": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Clip Revision"
+          },
+          "course_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Course Id"
+          },
+          "course_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Course Name"
+          },
+          "download_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Download Url"
+          },
+          "drop_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Drop Name"
+          },
+          "filename": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Filename"
+          },
+          "imported": {
+            "default": true,
+            "title": "Imported",
+            "type": "boolean"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "modified_at": {
+            "format": "date-time",
+            "title": "Modified At",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "open_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Open Url"
+          },
+          "preview": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FilePreview"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "removed_upstream": {
+            "default": false,
+            "title": "Removed Upstream",
+            "type": "boolean"
+          },
+          "resource_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Resource Id"
+          },
+          "size": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Size"
+          },
+          "type": {
+            "enum": [
+              "file",
+              "link"
+            ],
+            "title": "Type",
+            "type": "string"
+          },
+          "url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Url"
+          }
+        },
+        "required": [
+          "key",
+          "type",
+          "name",
+          "modified_at"
+        ],
+        "title": "LibraryFile",
+        "type": "object"
+      },
       "LinkInput": {
         "properties": {
           "from_id": {
@@ -10563,7 +12896,11 @@
               "coding_task",
               "coding_attempt",
               "assessment_task",
-              "assessment_attempt"
+              "assessment_attempt",
+              "task",
+              "deadline",
+              "voice_memo",
+              "clip"
             ],
             "title": "From Type",
             "type": "string"
@@ -10602,7 +12939,11 @@
               "coding_task",
               "coding_attempt",
               "assessment_task",
-              "assessment_attempt"
+              "assessment_attempt",
+              "task",
+              "deadline",
+              "voice_memo",
+              "clip"
             ],
             "title": "To Type",
             "type": "string"
@@ -10675,6 +13016,17 @@
       },
       "LinkTargetView": {
         "properties": {
+          "context": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Context"
+          },
           "id": {
             "maxLength": 36,
             "minLength": 1,
@@ -10699,7 +13051,11 @@
               "coding_task",
               "coding_attempt",
               "assessment_task",
-              "assessment_attempt"
+              "assessment_attempt",
+              "task",
+              "deadline",
+              "voice_memo",
+              "clip"
             ],
             "title": "Type",
             "type": "string"
@@ -11910,6 +14266,18 @@
             ],
             "title": "Attempt"
           },
+          "course_id": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Course Id"
+          },
           "ects": {
             "anyOf": [
               {
@@ -12137,6 +14505,86 @@
           "enabled"
         ],
         "title": "MuteInput",
+        "type": "object"
+      },
+      "NewCardInput": {
+        "additionalProperties": false,
+        "properties": {
+          "back": {
+            "maxLength": 8000,
+            "minLength": 1,
+            "title": "Back",
+            "type": "string"
+          },
+          "front": {
+            "maxLength": 4000,
+            "minLength": 1,
+            "title": "Front",
+            "type": "string"
+          },
+          "mutation_id": {
+            "format": "uuid",
+            "title": "Mutation Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "mutation_id",
+          "front",
+          "back"
+        ],
+        "title": "NewCardInput",
+        "type": "object"
+      },
+      "NewCardResponse": {
+        "properties": {
+          "already_applied": {
+            "title": "Already Applied",
+            "type": "boolean"
+          },
+          "card": {
+            "$ref": "#/components/schemas/StudyCard"
+          }
+        },
+        "required": [
+          "card",
+          "already_applied"
+        ],
+        "title": "NewCardResponse",
+        "type": "object"
+      },
+      "NewDeck": {
+        "properties": {
+          "deck_id": {
+            "title": "Deck Id",
+            "type": "integer"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "deck_id",
+          "name"
+        ],
+        "title": "NewDeck",
+        "type": "object"
+      },
+      "NewDeckInput": {
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "maxLength": 700,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "title": "NewDeckInput",
         "type": "object"
       },
       "NoteCardInput": {
@@ -12588,6 +15036,17 @@
       },
       "NoteSearchHitView": {
         "properties": {
+          "code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Code"
+          },
           "course_id": {
             "title": "Course Id",
             "type": "integer"
@@ -12638,6 +15097,17 @@
       },
       "NoteSummaryView": {
         "properties": {
+          "code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Code"
+          },
           "course_id": {
             "title": "Course Id",
             "type": "integer"
@@ -12658,6 +15128,17 @@
           "id": {
             "title": "Id",
             "type": "string"
+          },
+          "preview": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Preview"
           },
           "resource_id": {
             "anyOf": [
@@ -13269,6 +15750,27 @@
         "title": "OwaImportReport",
         "type": "object"
       },
+      "OwnFiles": {
+        "properties": {
+          "files": {
+            "items": {
+              "$ref": "#/components/schemas/LibraryFile"
+            },
+            "title": "Files",
+            "type": "array"
+          },
+          "folder": {
+            "title": "Folder",
+            "type": "string"
+          }
+        },
+        "required": [
+          "folder",
+          "files"
+        ],
+        "title": "OwnFiles",
+        "type": "object"
+      },
       "PackageResource": {
         "properties": {
           "course_id": {
@@ -13472,6 +15974,17 @@
           "title": {
             "title": "Title",
             "type": "string"
+          },
+          "url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Url"
           }
         },
         "required": [
@@ -13485,7 +15998,8 @@
           "removed_upstream",
           "latest_submission_state",
           "assignment_id",
-          "open_url"
+          "open_url",
+          "url"
         ],
         "title": "PeekView",
         "type": "object"
@@ -13544,6 +16058,140 @@
           "new_ends_at"
         ],
         "title": "PhaseImpact",
+        "type": "object"
+      },
+      "PinView": {
+        "properties": {
+          "course_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Course Id"
+          },
+          "course_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Course Name"
+          },
+          "done": {
+            "default": false,
+            "title": "Done",
+            "type": "boolean"
+          },
+          "due_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Due At"
+          },
+          "due_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Due On"
+          },
+          "filename": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Filename"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "course",
+              "resource",
+              "note",
+              "jot",
+              "task",
+              "assignment",
+              "deadline",
+              "exam",
+              "project",
+              "topic",
+              "exercise",
+              "assessment_task",
+              "assessment_attempt",
+              "coding_task",
+              "coding_attempt",
+              "collection",
+              "voice",
+              "clip"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "pinned_at": {
+            "format": "date-time",
+            "title": "Pinned At",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "url": {
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "id",
+          "title",
+          "course_id",
+          "course_name",
+          "url",
+          "pinned_at"
+        ],
+        "title": "PinView",
+        "type": "object"
+      },
+      "PinsView": {
+        "properties": {
+          "pins": {
+            "items": {
+              "$ref": "#/components/schemas/PinView"
+            },
+            "title": "Pins",
+            "type": "array"
+          }
+        },
+        "required": [
+          "pins"
+        ],
+        "title": "PinsView",
         "type": "object"
       },
       "PortalCapture": {
@@ -14199,6 +16847,108 @@
           "degree"
         ],
         "title": "ProgramView",
+        "type": "object"
+      },
+      "ProgressChange": {
+        "properties": {
+          "expected_revision": {
+            "minimum": 0.0,
+            "title": "Expected Revision",
+            "type": "integer"
+          },
+          "status": {
+            "enum": [
+              "not_started",
+              "in_progress",
+              "submitted",
+              "graded"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "expected_revision"
+        ],
+        "title": "ProgressChange",
+        "type": "object"
+      },
+      "ProgressView": {
+        "properties": {
+          "assignment_id": {
+            "title": "Assignment Id",
+            "type": "integer"
+          },
+          "moodle_checked_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Moodle Checked At"
+          },
+          "moodle_status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Moodle Status"
+          },
+          "origin": {
+            "enum": [
+              "own",
+              "moodle",
+              "default"
+            ],
+            "title": "Origin",
+            "type": "string"
+          },
+          "revision": {
+            "title": "Revision",
+            "type": "integer"
+          },
+          "status": {
+            "enum": [
+              "not_started",
+              "in_progress",
+              "submitted",
+              "graded"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "updated_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updated At"
+          }
+        },
+        "required": [
+          "assignment_id",
+          "status",
+          "origin",
+          "revision",
+          "updated_at",
+          "moodle_status",
+          "moodle_checked_at"
+        ],
+        "title": "ProgressView",
         "type": "object"
       },
       "ProjectAssignmentView": {
@@ -14951,6 +17701,236 @@
         "title": "QueueItem",
         "type": "object"
       },
+      "RankedHitView": {
+        "properties": {
+          "course_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Course Id"
+          },
+          "course_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Course Name"
+          },
+          "date": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Date"
+          },
+          "date_role": {
+            "anyOf": [
+              {
+                "enum": [
+                  "updated",
+                  "due",
+                  "starts"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Date Role"
+          },
+          "done": {
+            "title": "Done",
+            "type": "boolean"
+          },
+          "excerpt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Excerpt"
+          },
+          "external": {
+            "title": "External",
+            "type": "boolean"
+          },
+          "group": {
+            "enum": [
+              "notes",
+              "material",
+              "tasks",
+              "dates",
+              "cards",
+              "courses",
+              "other"
+            ],
+            "title": "Group",
+            "type": "string"
+          },
+          "href": {
+            "title": "Href",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "course",
+              "note",
+              "course_note",
+              "jot",
+              "document",
+              "annotation",
+              "clip",
+              "task",
+              "assignment",
+              "event",
+              "deadline",
+              "exam",
+              "card",
+              "announcement",
+              "project",
+              "exercise",
+              "coding_task",
+              "assessment_task",
+              "mail"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "page": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Page"
+          },
+          "removed": {
+            "title": "Removed",
+            "type": "boolean"
+          },
+          "semester_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Semester Name"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "version_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Version Id"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "group",
+          "title",
+          "href",
+          "external",
+          "excerpt",
+          "course_id",
+          "course_name",
+          "semester_name",
+          "date",
+          "date_role",
+          "page",
+          "version_id",
+          "done",
+          "removed"
+        ],
+        "title": "RankedHitView",
+        "type": "object"
+      },
+      "RankedSearchView": {
+        "properties": {
+          "capped": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Capped",
+            "type": "array"
+          },
+          "counts": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Counts",
+            "type": "object"
+          },
+          "hits": {
+            "items": {
+              "$ref": "#/components/schemas/RankedHitView"
+            },
+            "title": "Hits",
+            "type": "array"
+          },
+          "partial": {
+            "title": "Partial",
+            "type": "boolean"
+          },
+          "skipped": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Skipped",
+            "type": "array"
+          },
+          "took_ms": {
+            "title": "Took Ms",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "hits",
+          "counts",
+          "capped",
+          "partial",
+          "skipped",
+          "took_ms"
+        ],
+        "title": "RankedSearchView",
+        "type": "object"
+      },
       "ReadAllInput": {
         "additionalProperties": false,
         "properties": {
@@ -15087,6 +18067,37 @@
           "reflection"
         ],
         "title": "ReflectionInput",
+        "type": "object"
+      },
+      "RegistrationView": {
+        "properties": {
+          "checked_at": {
+            "format": "date-time",
+            "title": "Checked At",
+            "type": "string"
+          },
+          "proof_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Proof Id"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "checked_at",
+          "proof_id"
+        ],
+        "title": "RegistrationView",
         "type": "object"
       },
       "RelatedNoteView": {
@@ -16467,13 +19478,46 @@
       },
       "SemesterEctsView": {
         "properties": {
+          "average": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Average"
+          },
+          "average_basis": {
+            "enum": [
+              "no_grades",
+              "ects",
+              "entered_weight"
+            ],
+            "title": "Average Basis",
+            "type": "string"
+          },
           "earned_ects": {
             "title": "Earned Ects",
             "type": "string"
           },
+          "graded_count": {
+            "title": "Graded Count",
+            "type": "integer"
+          },
           "hypothetical_ects": {
             "title": "Hypothetical Ects",
             "type": "string"
+          },
+          "is_current": {
+            "default": false,
+            "title": "Is Current",
+            "type": "boolean"
+          },
+          "module_count": {
+            "title": "Module Count",
+            "type": "integer"
           },
           "planned_ects": {
             "title": "Planned Ects",
@@ -16500,13 +19544,29 @@
               }
             ],
             "title": "Semester Name"
+          },
+          "starts_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Starts At"
           }
         },
         "required": [
           "planned_ects",
           "earned_ects",
           "hypothetical_ects",
-          "semester_id"
+          "semester_id",
+          "average",
+          "average_basis",
+          "module_count",
+          "graded_count"
         ],
         "title": "SemesterEctsView",
         "type": "object"
@@ -17075,6 +20135,16 @@
             "title": "Due",
             "type": "integer"
           },
+          "editable": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/StudyCardFaces"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "front": {
             "title": "Front",
             "type": "string"
@@ -17089,6 +20159,16 @@
           "id": {
             "title": "Id",
             "type": "integer"
+          },
+          "intervals": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/StudyIntervals"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "note_id": {
             "title": "Note Id",
@@ -17134,6 +20214,24 @@
           "fsrs"
         ],
         "title": "StudyCard",
+        "type": "object"
+      },
+      "StudyCardFaces": {
+        "properties": {
+          "back": {
+            "title": "Back",
+            "type": "string"
+          },
+          "front": {
+            "title": "Front",
+            "type": "string"
+          }
+        },
+        "required": [
+          "front",
+          "back"
+        ],
+        "title": "StudyCardFaces",
         "type": "object"
       },
       "StudyCounts": {
@@ -17316,6 +20414,39 @@
           "last_review"
         ],
         "title": "StudyFSRS",
+        "type": "object"
+      },
+      "StudyIntervals": {
+        "description": "Seconds until the card returns, per answer button, as Anki would schedule it.",
+        "properties": {
+          "again": {
+            "minimum": 0.0,
+            "title": "Again",
+            "type": "integer"
+          },
+          "easy": {
+            "minimum": 0.0,
+            "title": "Easy",
+            "type": "integer"
+          },
+          "good": {
+            "minimum": 0.0,
+            "title": "Good",
+            "type": "integer"
+          },
+          "hard": {
+            "minimum": 0.0,
+            "title": "Hard",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "again",
+          "hard",
+          "good",
+          "easy"
+        ],
+        "title": "StudyIntervals",
         "type": "object"
       },
       "StudyProgramChoice": {
@@ -18250,6 +21381,476 @@
         "title": "SystemView",
         "type": "object"
       },
+      "TaskAttachmentView": {
+        "properties": {
+          "mime_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mime Type"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "removed_upstream": {
+            "title": "Removed Upstream",
+            "type": "boolean"
+          },
+          "resource_id": {
+            "title": "Resource Id",
+            "type": "integer"
+          },
+          "size": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Size"
+          },
+          "version_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Version Id"
+          }
+        },
+        "required": [
+          "resource_id",
+          "name",
+          "version_id",
+          "size",
+          "mime_type",
+          "removed_upstream"
+        ],
+        "title": "TaskAttachmentView",
+        "type": "object"
+      },
+      "TaskChange": {
+        "properties": {
+          "course_id": {
+            "anyOf": [
+              {
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Course Id"
+          },
+          "due_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Due On"
+          },
+          "expected_revision": {
+            "minimum": 1.0,
+            "title": "Expected Revision",
+            "type": "integer"
+          },
+          "labels": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "maxItems": 50,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Labels"
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "maxLength": 20000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes"
+          },
+          "status": {
+            "anyOf": [
+              {
+                "enum": [
+                  "open",
+                  "doing",
+                  "done"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Status"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "maxLength": 300,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          }
+        },
+        "required": [
+          "expected_revision"
+        ],
+        "title": "TaskChange",
+        "type": "object"
+      },
+      "TaskInput": {
+        "properties": {
+          "course_id": {
+            "anyOf": [
+              {
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Course Id"
+          },
+          "due_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Due On"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "labels": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 50,
+            "title": "Labels",
+            "type": "array"
+          },
+          "notes": {
+            "default": "",
+            "maxLength": 20000,
+            "title": "Notes",
+            "type": "string"
+          },
+          "parent_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Parent Id"
+          },
+          "title": {
+            "maxLength": 300,
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title"
+        ],
+        "title": "TaskInput",
+        "type": "object"
+      },
+      "TaskMove": {
+        "properties": {
+          "before_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Before Id"
+          },
+          "expected_revision": {
+            "minimum": 1.0,
+            "title": "Expected Revision",
+            "type": "integer"
+          },
+          "status": {
+            "anyOf": [
+              {
+                "enum": [
+                  "open",
+                  "doing",
+                  "done"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Status"
+          }
+        },
+        "required": [
+          "expected_revision",
+          "before_id"
+        ],
+        "title": "TaskMove",
+        "type": "object"
+      },
+      "TaskSubmissionView": {
+        "properties": {
+          "checked_at": {
+            "format": "date-time",
+            "title": "Checked At",
+            "type": "string"
+          },
+          "extension_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Extension At"
+          },
+          "status": {
+            "enum": [
+              "none",
+              "draft",
+              "submitted",
+              "graded",
+              "unclear"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "submitted_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Submitted At"
+          }
+        },
+        "required": [
+          "status",
+          "submitted_at",
+          "extension_at",
+          "checked_at"
+        ],
+        "title": "TaskSubmissionView",
+        "type": "object"
+      },
+      "TaskView": {
+        "properties": {
+          "completed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Completed At"
+          },
+          "course_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Course Id"
+          },
+          "course_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Course Name"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "due_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Due On"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "labels": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Labels",
+            "type": "array"
+          },
+          "notes": {
+            "title": "Notes",
+            "type": "string"
+          },
+          "parent_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Parent Id"
+          },
+          "position": {
+            "title": "Position",
+            "type": "integer"
+          },
+          "revision": {
+            "title": "Revision",
+            "type": "integer"
+          },
+          "status": {
+            "enum": [
+              "open",
+              "doing",
+              "done"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "subtask_done": {
+            "title": "Subtask Done",
+            "type": "integer"
+          },
+          "subtask_total": {
+            "title": "Subtask Total",
+            "type": "integer"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "notes",
+          "status",
+          "due_on",
+          "course_id",
+          "course_name",
+          "parent_id",
+          "position",
+          "labels",
+          "subtask_total",
+          "subtask_done",
+          "revision",
+          "created_at",
+          "updated_at",
+          "completed_at"
+        ],
+        "title": "TaskView",
+        "type": "object"
+      },
+      "TasksView": {
+        "properties": {
+          "tasks": {
+            "items": {
+              "$ref": "#/components/schemas/TaskView"
+            },
+            "title": "Tasks",
+            "type": "array"
+          }
+        },
+        "required": [
+          "tasks"
+        ],
+        "title": "TasksView",
+        "type": "object"
+      },
       "TimetableEvent": {
         "properties": {
           "adjusted": {
@@ -18644,7 +22245,8 @@
           "kind": {
             "enum": [
               "note",
-              "jot"
+              "jot",
+              "task"
             ],
             "title": "Kind",
             "type": "string"
@@ -18702,7 +22304,8 @@
           "kind": {
             "enum": [
               "note",
-              "jot"
+              "jot",
+              "task"
             ],
             "title": "Kind",
             "type": "string"
@@ -19166,6 +22769,18 @@
             ],
             "title": "Attempt"
           },
+          "course_id": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Course Id"
+          },
           "ects": {
             "anyOf": [
               {
@@ -19298,7 +22913,7 @@
   },
   "info": {
     "title": "UniOS",
-    "version": "0.1.31"
+    "version": "0.1.33"
   },
   "openapi": "3.1.0",
   "paths": {
@@ -20553,7 +24168,11 @@
                 "coding_task",
                 "coding_attempt",
                 "assessment_task",
-                "assessment_attempt"
+                "assessment_attempt",
+                "task",
+                "deadline",
+                "voice_memo",
+                "clip"
               ],
               "title": "Kind",
               "type": "string"
@@ -22863,6 +26482,122 @@
         "summary": "Edit Card"
       }
     },
+    "/api/anki/study/decks": {
+      "get": {
+        "operationId": "summaries_api_anki_study_decks_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeckSummariesResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "409": {
+            "description": "Conflict"
+          }
+        },
+        "summary": "Summaries"
+      },
+      "post": {
+        "operationId": "create_deck_api_anki_study_decks_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewDeckInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NewDeck"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "409": {
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Create Deck"
+      }
+    },
+    "/api/anki/study/decks/{deck_id}/cards": {
+      "post": {
+        "operationId": "write_card_api_anki_study_decks__deck_id__cards_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "deck_id",
+            "required": true,
+            "schema": {
+              "exclusiveMinimum": 0,
+              "title": "Deck Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewCardInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NewCardResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "409": {
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Write Card"
+      }
+    },
     "/api/anki/study/due": {
       "get": {
         "operationId": "due_api_anki_study_due_get",
@@ -23303,6 +27038,92 @@
         "summary": "Confirm"
       }
     },
+    "/api/assignments/{assignment_id}/progress": {
+      "get": {
+        "operationId": "read_progress_api_assignments__assignment_id__progress_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "assignment_id",
+            "required": true,
+            "schema": {
+              "title": "Assignment Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProgressView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Read Progress"
+      },
+      "put": {
+        "operationId": "change_progress_api_assignments__assignment_id__progress_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "assignment_id",
+            "required": true,
+            "schema": {
+              "title": "Assignment Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProgressChange"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProgressView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Change Progress"
+      }
+    },
     "/api/backup": {
       "get": {
         "operationId": "get_backup_api_backup_get",
@@ -23543,7 +27364,8 @@
                 "deadlines",
                 "questions",
                 "notes",
-                "cards"
+                "cards",
+                "tasks"
               ],
               "title": "Kind",
               "type": "string"
@@ -23841,6 +27663,33 @@
                 "unsubmitted"
               ],
               "title": "Submission Filter",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "task_due",
+            "required": false,
+            "schema": {
+              "default": "all",
+              "enum": [
+                "all",
+                "overdue",
+                "today",
+                "week",
+                "undated"
+              ],
+              "title": "Task Due",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "query",
+            "required": false,
+            "schema": {
+              "default": "",
+              "title": "Query",
               "type": "string"
             }
           }
@@ -24360,6 +28209,46 @@
         "tags": [
           "agent-corpus"
         ]
+      }
+    },
+    "/api/course-overview": {
+      "get": {
+        "operationId": "course_list_api_course_overview_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "include_inactive",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Include Inactive",
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CourseListView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Course List"
       }
     },
     "/api/courses": {
@@ -24891,6 +28780,45 @@
         "summary": "Assign Semester"
       }
     },
+    "/api/courses/{course_id}/summary": {
+      "get": {
+        "operationId": "course_summary_api_courses__course_id__summary_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "course_id",
+            "required": true,
+            "schema": {
+              "title": "Course Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CourseSummaryView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Course Summary"
+      }
+    },
     "/api/deadline-proposals": {
       "get": {
         "operationId": "proposals_api_deadline_proposals_get",
@@ -25013,6 +28941,24 @@
           }
         },
         "summary": "Deadlines"
+      }
+    },
+    "/api/deadlines/overview": {
+      "get": {
+        "operationId": "overview_api_deadlines_overview_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeadlineOverview"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Overview"
       }
     },
     "/api/digest": {
@@ -25163,6 +29109,44 @@
         "summary": "List Files"
       }
     },
+    "/api/drop/upload": {
+      "post": {
+        "operationId": "upload_file_api_drop_upload_post",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_upload_file_api_drop_upload_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DropFileView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Upload File"
+      }
+    },
     "/api/drop/{name}/assign": {
       "post": {
         "operationId": "assign_file_api_drop__name__assign_post",
@@ -25212,6 +29196,44 @@
         "summary": "Assign File"
       }
     },
+    "/api/drop/{name}/preview": {
+      "get": {
+        "description": "A picture waiting in the folder, for its tile. Nothing a browser could run is served.",
+        "operationId": "preview_file_api_drop__name__preview_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "name",
+            "required": true,
+            "schema": {
+              "title": "Name",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Preview File"
+      }
+    },
     "/api/entities/{kind}": {
       "get": {
         "operationId": "list_entities_route_api_entities__kind__get",
@@ -25234,7 +29256,11 @@
                 "coding_task",
                 "coding_attempt",
                 "assessment_task",
-                "assessment_attempt"
+                "assessment_attempt",
+                "task",
+                "deadline",
+                "voice_memo",
+                "clip"
               ],
               "title": "Kind",
               "type": "string"
@@ -25334,7 +29360,11 @@
                 "coding_task",
                 "coding_attempt",
                 "assessment_task",
-                "assessment_attempt"
+                "assessment_attempt",
+                "task",
+                "deadline",
+                "voice_memo",
+                "clip"
               ],
               "title": "Kind",
               "type": "string"
@@ -25399,7 +29429,11 @@
                 "coding_task",
                 "coding_attempt",
                 "assessment_task",
-                "assessment_attempt"
+                "assessment_attempt",
+                "task",
+                "deadline",
+                "voice_memo",
+                "clip"
               ],
               "title": "Kind",
               "type": "string"
@@ -25466,7 +29500,11 @@
                 "coding_task",
                 "coding_attempt",
                 "assessment_task",
-                "assessment_attempt"
+                "assessment_attempt",
+                "task",
+                "deadline",
+                "voice_memo",
+                "clip"
               ],
               "title": "Kind",
               "type": "string"
@@ -25538,7 +29576,11 @@
                 "coding_task",
                 "coding_attempt",
                 "assessment_task",
-                "assessment_attempt"
+                "assessment_attempt",
+                "task",
+                "deadline",
+                "voice_memo",
+                "clip"
               ],
               "title": "Kind",
               "type": "string"
@@ -25650,6 +29692,438 @@
           }
         },
         "summary": "List Activity"
+      }
+    },
+    "/api/entries/{code}": {
+      "get": {
+        "operationId": "entry_api_entries__code__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "code",
+            "required": true,
+            "schema": {
+              "title": "Code",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntryView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Entry"
+      }
+    },
+    "/api/exams": {
+      "get": {
+        "operationId": "overview_api_exams_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "include_archived",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Include Archived",
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExamsView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Overview",
+        "tags": [
+          "exams"
+        ]
+      },
+      "post": {
+        "operationId": "create_exam_api_exams_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExamInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExamView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Create Exam",
+        "tags": [
+          "exams"
+        ]
+      }
+    },
+    "/api/exams/{exam_id}": {
+      "patch": {
+        "operationId": "change_exam_api_exams__exam_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "exam_id",
+            "required": true,
+            "schema": {
+              "title": "Exam Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExamChange"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExamView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Change Exam",
+        "tags": [
+          "exams"
+        ]
+      }
+    },
+    "/api/exams/{exam_id}/archive": {
+      "post": {
+        "operationId": "archive_exam_api_exams__exam_id__archive_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "exam_id",
+            "required": true,
+            "schema": {
+              "title": "Exam Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExamRevision"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExamView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Archive Exam",
+        "tags": [
+          "exams"
+        ]
+      }
+    },
+    "/api/exams/{exam_id}/blocks": {
+      "post": {
+        "operationId": "plan_block_api_exams__exam_id__blocks_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "exam_id",
+            "required": true,
+            "schema": {
+              "title": "Exam Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExamBlockInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExamView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Plan Block",
+        "tags": [
+          "exams"
+        ]
+      }
+    },
+    "/api/exams/{exam_id}/blocks/{block_id}/remove": {
+      "post": {
+        "operationId": "remove_block_api_exams__exam_id__blocks__block_id__remove_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "exam_id",
+            "required": true,
+            "schema": {
+              "title": "Exam Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "path",
+            "name": "block_id",
+            "required": true,
+            "schema": {
+              "title": "Block Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExamView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Remove Block",
+        "tags": [
+          "exams"
+        ]
+      }
+    },
+    "/api/exams/{exam_id}/decks": {
+      "put": {
+        "operationId": "set_decks_api_exams__exam_id__decks_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "exam_id",
+            "required": true,
+            "schema": {
+              "title": "Exam Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExamDecksInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExamView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Set Decks",
+        "tags": [
+          "exams"
+        ]
+      }
+    },
+    "/api/exams/{exam_id}/restore": {
+      "post": {
+        "operationId": "restore_exam_api_exams__exam_id__restore_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "exam_id",
+            "required": true,
+            "schema": {
+              "title": "Exam Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExamRevision"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExamView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Restore Exam",
+        "tags": [
+          "exams"
+        ]
       }
     },
     "/api/export": {
@@ -25795,6 +30269,162 @@
         ]
       }
     },
+    "/api/grades/components/{component_id}": {
+      "patch": {
+        "operationId": "change_component_api_grades_components__component_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "component_id",
+            "required": true,
+            "schema": {
+              "title": "Component Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ComponentChange"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GradeModuleView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Change Component",
+        "tags": [
+          "grades"
+        ]
+      }
+    },
+    "/api/grades/components/{component_id}/archive": {
+      "post": {
+        "operationId": "archive_component_api_grades_components__component_id__archive_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "component_id",
+            "required": true,
+            "schema": {
+              "title": "Component Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ArchiveInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GradeModuleView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Archive Component",
+        "tags": [
+          "grades"
+        ]
+      }
+    },
+    "/api/grades/components/{component_id}/restore": {
+      "post": {
+        "operationId": "restore_component_api_grades_components__component_id__restore_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "component_id",
+            "required": true,
+            "schema": {
+              "title": "Component Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ArchiveInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GradeModuleView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Restore Component",
+        "tags": [
+          "grades"
+        ]
+      }
+    },
     "/api/grades/scenario": {
       "post": {
         "operationId": "scenario_api_grades_scenario_post",
@@ -25935,6 +30565,111 @@
           }
         },
         "summary": "Archive Module",
+        "tags": [
+          "grades"
+        ]
+      }
+    },
+    "/api/grades/{module_id}/components": {
+      "post": {
+        "operationId": "create_component_api_grades__module_id__components_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "module_id",
+            "required": true,
+            "schema": {
+              "title": "Module Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ComponentInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GradeModuleView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Create Component",
+        "tags": [
+          "grades"
+        ]
+      }
+    },
+    "/api/grades/{module_id}/course": {
+      "post": {
+        "description": "The course is the student's own link, so portal modules accept it too.",
+        "operationId": "link_course_api_grades__module_id__course_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "module_id",
+            "required": true,
+            "schema": {
+              "title": "Module Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CourseLinkInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GradeModuleView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Link Course",
         "tags": [
           "grades"
         ]
@@ -26762,6 +31497,22 @@
               ],
               "title": "Jot Id"
             }
+          },
+          {
+            "in": "query",
+            "name": "preset",
+            "required": false,
+            "schema": {
+              "default": "all",
+              "enum": [
+                "open",
+                "incorporated",
+                "week",
+                "all"
+              ],
+              "title": "Preset",
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -26872,6 +31623,56 @@
           }
         },
         "summary": "Assign Jot"
+      }
+    },
+    "/api/jots/{jot_id}/status": {
+      "patch": {
+        "operationId": "set_status_api_jots__jot_id__status_patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "jot_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Jot Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/JotStatusInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JotView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Set Status"
       }
     },
     "/api/jots/{jot_id}/trash": {
@@ -29303,6 +34104,119 @@
         "summary": "Weekly"
       }
     },
+    "/api/library/documents": {
+      "get": {
+        "operationId": "documents_api_library_documents_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "collection",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Collection"
+            }
+          },
+          {
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "default": "",
+              "maxLength": 200,
+              "title": "Q",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "sort",
+            "required": false,
+            "schema": {
+              "default": "date",
+              "enum": [
+                "date",
+                "name"
+              ],
+              "title": "Sort",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "minimum": 0,
+              "title": "Offset",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 60,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Documents"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Documents"
+      }
+    },
+    "/api/library/own": {
+      "get": {
+        "operationId": "own_files_api_library_own_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OwnFiles"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Own Files"
+      }
+    },
     "/api/links": {
       "post": {
         "operationId": "create_link_api_links_post",
@@ -29408,7 +34322,11 @@
                 "coding_task",
                 "coding_attempt",
                 "assessment_task",
-                "assessment_attempt"
+                "assessment_attempt",
+                "task",
+                "deadline",
+                "voice_memo",
+                "clip"
               ],
               "title": "Kind",
               "type": "string"
@@ -29503,7 +34421,11 @@
                 "coding_task",
                 "coding_attempt",
                 "assessment_task",
-                "assessment_attempt"
+                "assessment_attempt",
+                "task",
+                "deadline",
+                "voice_memo",
+                "clip"
               ],
               "title": "Kind",
               "type": "string"
@@ -29546,6 +34468,77 @@
           }
         },
         "summary": "Get Links"
+      }
+    },
+    "/api/links/{kind}/{object_id}/context": {
+      "get": {
+        "operationId": "get_context_api_links__kind___object_id__context_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "kind",
+            "required": true,
+            "schema": {
+              "enum": [
+                "course",
+                "resource",
+                "jot",
+                "note",
+                "project",
+                "topic",
+                "assignment",
+                "exam",
+                "exercise",
+                "coding_task",
+                "coding_attempt",
+                "assessment_task",
+                "assessment_attempt",
+                "task",
+                "deadline",
+                "voice_memo",
+                "clip"
+              ],
+              "title": "Kind",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "object_id",
+            "required": true,
+            "schema": {
+              "title": "Object Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ContextItemView"
+                  },
+                  "title": "Response Get Context Api Links  Kind   Object Id  Context Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Context"
       }
     },
     "/api/local-actions": {
@@ -31131,6 +36124,35 @@
               "title": "Q",
               "type": "string"
             }
+          },
+          {
+            "in": "query",
+            "name": "sort",
+            "required": false,
+            "schema": {
+              "default": "updated",
+              "enum": [
+                "title",
+                "course",
+                "updated"
+              ],
+              "title": "Sort",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "order",
+            "required": false,
+            "schema": {
+              "default": "desc",
+              "enum": [
+                "asc",
+                "desc"
+              ],
+              "title": "Order",
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -31920,6 +36942,153 @@
           }
         },
         "summary": "Deadline"
+      }
+    },
+    "/api/pins": {
+      "get": {
+        "operationId": "list_pins_api_pins_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PinsView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "List Pins"
+      }
+    },
+    "/api/pins/{kind}/{object_id}": {
+      "delete": {
+        "operationId": "unpin_api_pins__kind___object_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "kind",
+            "required": true,
+            "schema": {
+              "enum": [
+                "course",
+                "resource",
+                "note",
+                "jot",
+                "task",
+                "assignment",
+                "deadline",
+                "exam",
+                "project",
+                "topic",
+                "exercise",
+                "assessment_task",
+                "assessment_attempt",
+                "coding_task",
+                "coding_attempt",
+                "collection",
+                "voice",
+                "clip"
+              ],
+              "title": "Kind",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "object_id",
+            "required": true,
+            "schema": {
+              "maxLength": 80,
+              "title": "Object Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Unpin"
+      },
+      "put": {
+        "operationId": "pin_api_pins__kind___object_id__put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "kind",
+            "required": true,
+            "schema": {
+              "enum": [
+                "course",
+                "resource",
+                "note",
+                "jot",
+                "task",
+                "assignment",
+                "deadline",
+                "exam",
+                "project",
+                "topic",
+                "exercise",
+                "assessment_task",
+                "assessment_attempt",
+                "coding_task",
+                "coding_attempt",
+                "collection",
+                "voice",
+                "clip"
+              ],
+              "title": "Kind",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "object_id",
+            "required": true,
+            "schema": {
+              "maxLength": 80,
+              "title": "Object Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PinView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Pin"
       }
     },
     "/api/primuss/enrollment": {
@@ -33210,7 +38379,11 @@
                 "coding_task",
                 "coding_attempt",
                 "assessment_task",
-                "assessment_attempt"
+                "assessment_attempt",
+                "task",
+                "deadline",
+                "voice_memo",
+                "clip"
               ],
               "title": "Kind",
               "type": "string"
@@ -33346,6 +38519,215 @@
           }
         },
         "summary": "Search Offline Index"
+      }
+    },
+    "/api/search/ranked": {
+      "get": {
+        "operationId": "ranked_api_search_ranked_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "default": "",
+              "maxLength": 400,
+              "title": "Q",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "group",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "notes",
+                    "material",
+                    "tasks",
+                    "dates",
+                    "cards",
+                    "courses",
+                    "other"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Group"
+            }
+          },
+          {
+            "in": "query",
+            "name": "course_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Course Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "semester_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Semester Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "label",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "items": {
+                    "type": "string"
+                  },
+                  "maxItems": 8,
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Label"
+            }
+          },
+          {
+            "in": "query",
+            "name": "questions",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Questions",
+              "type": "boolean"
+            }
+          },
+          {
+            "in": "query",
+            "name": "before",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Before"
+            }
+          },
+          {
+            "in": "query",
+            "name": "titles_only",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Titles Only",
+              "type": "boolean"
+            }
+          },
+          {
+            "in": "query",
+            "name": "exclude",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "items": {
+                    "enum": [
+                      "course",
+                      "note",
+                      "course_note",
+                      "jot",
+                      "document",
+                      "annotation",
+                      "clip",
+                      "task",
+                      "assignment",
+                      "event",
+                      "deadline",
+                      "exam",
+                      "card",
+                      "announcement",
+                      "project",
+                      "exercise",
+                      "coding_task",
+                      "assessment_task",
+                      "mail"
+                    ],
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Exclude"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RankedSearchView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Ranked"
       }
     },
     "/api/semesters": {
@@ -34328,6 +39710,237 @@
         "summary": "System"
       }
     },
+    "/api/tasks": {
+      "get": {
+        "operationId": "list_tasks_api_tasks_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TasksView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "List Tasks"
+      },
+      "post": {
+        "operationId": "create_task_api_tasks_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TaskInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TaskView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Create Task"
+      }
+    },
+    "/api/tasks/{task_id}": {
+      "get": {
+        "operationId": "read_task_api_tasks__task_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "task_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Task Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TaskView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Read Task"
+      },
+      "patch": {
+        "operationId": "change_task_api_tasks__task_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "task_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Task Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TaskChange"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TaskView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Change Task"
+      }
+    },
+    "/api/tasks/{task_id}/move": {
+      "post": {
+        "operationId": "move_task_api_tasks__task_id__move_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "task_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Task Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TaskMove"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TaskView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Move Task"
+      }
+    },
+    "/api/tasks/{task_id}/trash": {
+      "post": {
+        "operationId": "trash_task_api_tasks__task_id__trash_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "task_id",
+            "required": true,
+            "schema": {
+              "title": "Task Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrashedView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Trash Task"
+      }
+    },
     "/api/timetable/changes/{identifier}/undo": {
       "post": {
         "operationId": "undo_change_api_timetable_changes__identifier__undo_post",
@@ -34379,6 +39992,18 @@
               "format": "date",
               "title": "Day",
               "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "days",
+            "required": false,
+            "schema": {
+              "default": 7,
+              "maximum": 42,
+              "minimum": 1,
+              "title": "Days",
+              "type": "integer"
             }
           }
         ],
@@ -34789,7 +40414,8 @@
             "schema": {
               "enum": [
                 "note",
-                "jot"
+                "jot",
+                "task"
               ],
               "title": "Kind",
               "type": "string"
@@ -34834,7 +40460,8 @@
             "schema": {
               "enum": [
                 "note",
-                "jot"
+                "jot",
+                "task"
               ],
               "title": "Kind",
               "type": "string"

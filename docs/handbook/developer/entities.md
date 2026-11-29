@@ -236,6 +236,51 @@ Kennung: `integer`. Fähigkeiten: read, list, search, relate, unlink.
 
 Eingabeschema: `GET /api/schema/coding_attempt`.
 
+## Eigene Aufgabe (`task`)
+
+Kennung: `uuid`. Fähigkeiten: read, list, search, relate, unlink.
+
+| Feld | Typ | Pflicht | Nullable | Schreibbar | Referenz / Werte | Beschreibung |
+| --- | --- | --- | --- | --- | --- | --- |
+| `id` | `string` | True | False | False | — | Stabile Kennung |
+| `title` | `string` | True | False | False | — | Anzeigename |
+| `course_id` | `entity_ref` | False | True | False | course | Kurs |
+| `due_on` | `date` | False | True | False | — | Frist |
+| `status` | `enum` | True | False | False | open, doing, done | Status |
+
+## Frist (`deadline`)
+
+Kennung: `integer`. Fähigkeiten: read, list, search, relate, unlink.
+
+| Feld | Typ | Pflicht | Nullable | Schreibbar | Referenz / Werte | Beschreibung |
+| --- | --- | --- | --- | --- | --- | --- |
+| `id` | `integer` | True | False | False | — | Stabile Kennung |
+| `title` | `string` | True | False | False | — | Anzeigename |
+| `course_id` | `entity_ref` | False | True | False | course | Kurs |
+| `due_at` | `datetime` | True | False | False | — | Termin |
+
+## Sprachnotiz (`voice_memo`)
+
+Kennung: `uuid`. Fähigkeiten: read, list, search, relate, unlink.
+
+| Feld | Typ | Pflicht | Nullable | Schreibbar | Referenz / Werte | Beschreibung |
+| --- | --- | --- | --- | --- | --- | --- |
+| `id` | `string` | True | False | False | — | Stabile Kennung |
+| `title` | `string` | True | False | False | — | Anzeigename |
+| `course_id` | `entity_ref` | False | True | False | course | Kurs |
+| `topic_id` | `entity_ref` | False | True | False | topic | Lernthema |
+
+## Eingangsfund (`clip`)
+
+Kennung: `uuid`. Fähigkeiten: read, list, search, relate, unlink.
+
+| Feld | Typ | Pflicht | Nullable | Schreibbar | Referenz / Werte | Beschreibung |
+| --- | --- | --- | --- | --- | --- | --- |
+| `id` | `string` | True | False | False | — | Stabile Kennung |
+| `title` | `string` | True | False | False | — | Anzeigename |
+| `course_id` | `entity_ref` | False | True | False | course | Kurs |
+| `kind` | `string` | True | False | False | — | Art |
+
 ## Beziehungen
 
 | Typ | Hinweg | Rückweg |

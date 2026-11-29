@@ -1,13 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { AddonWidgetSlot } from '@/addons/AddonWidgetSlot'
-import { localDate, useApi } from '@/api'
+import { useApi } from '@/api'
 import { ActionFeedback } from '@/components/ActionFeedback'
-import { ListPagination } from '@/components/ListPagination'
 import { Shell } from '@/components/Shell'
-import { Failure, ListRows, Loading } from '@/components/State'
+import { Failure, Loading } from '@/components/State'
 import { TrashUndo, type Trashed } from '@/components/TrashUndo'
-import { UliBuddy } from '@/components/UliBuddy'
 import { Button } from '@/components/ui/button'
 import { useWritableHost } from '@/hooks/host'
 import { extractApiErrorMessage } from '@/hooks/useApiMutation'
@@ -17,20 +15,53 @@ import { useWorkspaceState } from '@/lib/workspaceState'
 import { moveToTrash } from '@/lib/trash'
 import { beginNewSourceNote, sourceNoteSaveState } from '@/lib/sourceNoteSave'
 import type { NoteDetail, NotesResponse } from '@/types'
+import type { components } from '@/generated/api'
 import { queryClient } from '@/offlineCache'
 import { transferPageParentIntent, validPageId } from '@/lib/notePages'
-import { FileText, Plus } from 'lucide-react'
-import { useState } from 'react'
+import { ArrowLeft, Plus } from 'lucide-react'
+import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { NewNote } from './notes/NewNote'
 import { AssignmentNewNote } from './notes/AssignmentNewNote'
 import { NoteDocument } from './notes/NoteDocument'
+import { DEFAULT_NOTE_SORT, NotesOverview, isNoteSort, type NoteSort } from './notes/NotesOverview'
+
+const NOTE_CODE = /^not-[1-9]\d{0,8}$/i
+const RECENT = 3
+
+function invalidateNotes() {
+  void queryClient.invalidateQueries({
+    predicate: (query) =>
+      query.queryKey[0] === 'api' &&
+      typeof query.queryKey[1] === 'string' &&
+      /^\/api\/notes(\?|$)/.test(query.queryKey[1]),
+  })
+}
+
+/** `?id=NOT-12` is a valid link; the page then continues with the note's own identity. */
+function useNoteCode(requested: string | null) {
+  const [params, setParams] = useSearchParams()
+  const code = requested && NOTE_CODE.test(requested) ? requested.toUpperCase() : null
+  const { data, error } = useApi<components['schemas']['EntryView']>(`/api/entries/${code}`, { enabled: !!code })
+  const resolved = code && data?.code === code ? data.id : null
+  useEffect(() => {
+    if (!resolved) return
+    const next = new URLSearchParams(params)
+    next.set('id', resolved)
+    setParams(next, { replace: true })
+  }, [resolved, params, setParams])
+  return { code, error: code ? error : null }
+}
+
 export function NotesPage() {
   const { t } = useT('notes')
   const { t: trash } = useT('trash')
   const [params, setParams] = useSearchParams()
-  const selectedId = params.get('id')
+  const requestedId = params.get('id')
+  const entry = useNoteCode(requestedId)
+  const selectedId = entry.code ? null : requestedId
   const newMode = params.has('new')
+  const isDocument = !!requestedId || newMode
   const requestedParent = params.get('parent_id')
   const parentId = newMode && validPageId(requestedParent) ? requestedParent : undefined
   const {
@@ -42,35 +73,53 @@ export function NotesPage() {
   const resourceId = Number(params.get('resource_id')) || null
   const assignmentId = Number(params.get('assignment_id')) || null
   const revision = Number(params.get('revision')) || null
-  const [offset, setOffset] = useWorkspaceState(`notes:${courseId ?? 'all'}:offset`, 0)
-  const [query, setQuery] = useWorkspaceState(`notes:${courseId ?? 'all'}:query`, '')
+  const scope = `notes:${courseId ?? 'all'}`
+  const [offset, setOffset] = useWorkspaceState(`${scope}:offset`, 0)
+  const [query, setQuery] = useWorkspaceState(`${scope}:query`, '')
+  const [sort, setSort] = useWorkspaceState<NoteSort>('notes:sort', DEFAULT_NOTE_SORT, { valid: isNoteSort })
   const settledQuery = useDebouncedValue(query)
   const listParams = new URLSearchParams()
   if (courseId) listParams.set('course_id', String(courseId))
   if (offset) listParams.set('offset', String(offset))
   if (settledQuery) listParams.set('q', settledQuery)
+  if (sort.key !== DEFAULT_NOTE_SORT.key || sort.order !== DEFAULT_NOTE_SORT.order) {
+    listParams.set('sort', sort.key)
+    listParams.set('order', sort.order)
+  }
   const { data, loading, error, updatedAt, reload } = useApi<NotesResponse>(
     `/api/notes${listParams.size ? `?${listParams}` : ''}`,
-    { retainScope: `notes:${courseId ?? 'all'}` },
+    { retainScope: scope },
   )
-  const visible = (data?.notes ?? []).filter((note) => !courseId || note.course_id === courseId)
+  const recent = useApi<NotesResponse>(`/api/notes?limit=${RECENT}${courseId ? `&course_id=${courseId}` : ''}`, {
+    enabled: !isDocument,
+  })
   const canWrite = useWritableHost()
   const [feedback, setFeedback] = useState('')
   const [trashed, setTrashed] = useState<Trashed | null>(null)
   const [trashError, setTrashError] = useState('')
-  const [indexOpen, setIndexOpen] = useState(false)
   const [newIntent, setNewIntent] = useState(0)
-  function choose(id: string) {
-    setIndexOpen(false)
-    setFeedback('')
+  /** The current address without anything that belongs to one particular page. */
+  function listAddress() {
     const next = new URLSearchParams(params)
+    for (const key of ['id', 'new', 'revision', 'title', 'resource_id', 'assignment_id', 'parent_id']) next.delete(key)
+    return next
+  }
+  function hrefFor(id: string) {
+    const next = listAddress()
     next.set('id', id)
-    next.delete('new')
-    next.delete('revision')
-    next.delete('title')
-    next.delete('resource_id')
-    next.delete('assignment_id')
-    next.delete('parent_id')
+    return `/notes?${next}`
+  }
+  function choose(id: string) {
+    setFeedback('')
+    const next = listAddress()
+    next.set('id', id)
+    setParams(next)
+  }
+  function chooseCourse(value: number | null) {
+    setFeedback('')
+    const next = listAddress()
+    if (value) next.set('course_id', String(value))
+    else next.delete('course_id')
     setParams(next)
   }
   function chooseRevision(value: number | null) {
@@ -88,25 +137,20 @@ export function NotesPage() {
       if (sourceNoteSaveState(course.id, null).phase === 'saved') beginNewSourceNote(course.id, null)
     }
     setNewIntent((value) => value + 1)
-    const next = new URLSearchParams(params)
-    next.delete('id')
-    next.delete('revision')
-    next.delete('resource_id')
-    next.delete('assignment_id')
-    next.delete('parent_id')
-    next.delete('title')
+    const next = listAddress()
     next.set('new', '1')
     setParams(next)
+  }
+  function refresh() {
+    reload()
+    invalidateNotes()
   }
   function created(id: string) {
     const course = queryClient.getQueryData<NoteDetail>(['api', `/api/notes/${id}`])?.note.course_id
     if (course) transferPageParentIntent(course, id)
-    reload()
+    refresh()
     choose(id)
     setFeedback(t('noteCreatedMessage'))
-  }
-  function saved() {
-    reload()
   }
   async function trashNote(id: string, title: string) {
     setFeedback('')
@@ -118,11 +162,8 @@ export function NotesPage() {
       return
     }
     setTrashed({ kind: 'note', id, title })
-    const next = new URLSearchParams(params)
-    next.delete('id')
-    next.delete('revision')
-    setParams(next)
-    reload()
+    setParams(listAddress())
+    refresh()
   }
   return (
     <Shell
@@ -131,23 +172,21 @@ export function NotesPage() {
       cachedAt={updatedAt}
       actions={
         <div className="page-actions">
-          <Link className="subtle-link" to={courseId ? `/courses/${courseId}` : '/courses'}>
-            {t('backToCourses')}
-          </Link>
-          {(selectedId || newMode) && (
-            <Button
-              size="sm"
-              variant="outline"
-              aria-expanded={indexOpen}
-              aria-controls="note-document-index"
-              onClick={() => setIndexOpen((value) => !value)}
-            >
-              {t('switchNote')}
-            </Button>
+          {isDocument && (
+            <Link className="subtle-link note-back-link" to={listAddress().size ? `/notes?${listAddress()}` : '/notes'}>
+              <ArrowLeft size={14} aria-hidden="true" /> {t('overview.allNotes')}
+            </Link>
           )}
-          <Link className="subtle-link" to="/inbox">
-            {t('captureInbox')}
-          </Link>
+          {courseId && (
+            <Link className="subtle-link" to={`/courses/${courseId}`}>
+              {t('backToCourses')}
+            </Link>
+          )}
+          {!isDocument && (
+            <Link className="subtle-link" to="/inbox">
+              {t('captureInbox')}
+            </Link>
+          )}
           {canWrite && (
             <Button size="sm" onClick={openNew}>
               <Plus size={16} /> {t('newNoteButton')}
@@ -164,7 +203,7 @@ export function NotesPage() {
           onDismiss={() => setTrashed(null)}
           onRestored={(item) => {
             setTrashed(null)
-            reload()
+            refresh()
             choose(item.id)
           }}
         />
@@ -174,84 +213,57 @@ export function NotesPage() {
           {t('pages.newChildOf')} <Link to={`/notes?id=${parentId}`}>{parent.title}</Link>
         </p>
       )}
-      <div className={`notes-layout ${selectedId || newMode ? 'has-document' : ''} ${indexOpen ? 'index-open' : ''}`}>
-        <div className="note-index" id="note-document-index">
-          <div className="note-index-heading">
-            <strong>{t('yourPagesLabel')}</strong>
-            <span>{data?.page?.total ?? visible.length}</span>
-          </div>
-          {data && (
-            <select
-              className="native-select mb-4"
-              aria-label={t('filterByCourseAria')}
-              value={courseId ?? ''}
-              onChange={(event) => {
-                setFeedback('')
-                const next = new URLSearchParams(params)
-                if (event.target.value) next.set('course_id', event.target.value)
-                else next.delete('course_id')
-                next.delete('id')
-                setParams(next)
-              }}
-            >
-              <option value="">{t('allCoursesOption')}</option>
-              {data.courses.map((course) => (
-                <option key={course.id} value={course.id}>
-                  {course.name}
-                </option>
-              ))}
-            </select>
-          )}
-          <input
-            type="search"
-            className="course-material-search"
-            aria-label={t('searchNotes')}
-            placeholder={t('searchNotes')}
-            value={query}
-            maxLength={200}
-            onChange={(event) => {
-              setOffset(0)
-              setQuery(event.target.value)
-            }}
-          />
-          {loading && !data ? (
+      {!isDocument ? (
+        <NotesOverview
+          data={data ?? undefined}
+          recent={recent.data?.notes ?? []}
+          loading={loading}
+          error={error}
+          query={query}
+          courseId={courseId}
+          sort={sort}
+          canWrite={canWrite}
+          onQuery={(value) => {
+            setOffset(0)
+            setQuery(value)
+          }}
+          onCourse={chooseCourse}
+          onSort={(next) => {
+            setOffset(0)
+            setSort(next)
+          }}
+          onPage={setOffset}
+          onChoose={choose}
+          onNew={openNew}
+          hrefFor={hrefFor}
+        />
+      ) : (
+        <div className="notes-layout">
+          {entry.code ? (
+            entry.error ? (
+              <Failure message={entry.error} />
+            ) : (
+              <Loading />
+            )
+          ) : parentId && parentError ? (
+            <Failure message={parentError} />
+          ) : parentId && parentLoading && !parent ? (
             <Loading />
-          ) : error ? (
+          ) : selectedId && !newMode ? (
+            <NoteDocument
+              key={selectedId}
+              id={selectedId}
+              revision={revision}
+              onRevision={chooseRevision}
+              onEditing={() => setFeedback('')}
+              onSaved={refresh}
+              onTrash={(title) => void trashNote(selectedId, title)}
+            />
+          ) : error && !data ? (
             <Failure message={error} />
-          ) : visible.length ? (
-            <ListRows>
-              {visible.map((note) => (
-                <button
-                  type="button"
-                  className={`note-list-item ${selectedId === note.id ? 'is-selected' : ''}`}
-                  key={note.id}
-                  onClick={() => choose(note.id)}
-                >
-                  <FileText size={18} />
-                  <span>
-                    <strong>{note.title}</strong>
-                    <small>
-                      {note.course_name} · {localDate(note.updated_at)}
-                    </small>
-                  </span>
-                </button>
-              ))}
-            </ListRows>
-          ) : (
-            // The canvas next to the list already offers the first note; the list only says it is empty.
-            <p className="note-list-empty">
-              <strong>{t('noNotesTitle')}</strong>
-              <span>{t('noNotesText')}</span>
-            </p>
-          )}
-          <ListPagination page={data?.page} onPage={setOffset} />
-        </div>
-        {parentId && parentError ? (
-          <Failure message={parentError} />
-        ) : parentId && parentLoading && !parent ? (
-          <Loading />
-        ) : newMode && data ? (
-          assignmentId && courseId ? (
+          ) : !data ? (
+            <Loading />
+          ) : assignmentId && courseId ? (
             <AssignmentNewNote
               key={`assignment-${courseId}-${assignmentId}-${newIntent}`}
               data={data}
@@ -268,31 +280,11 @@ export function NotesPage() {
               suggestedTitle={params.get('title') ?? ''}
               parentId={parentId}
               onCreated={created}
+              focusTitle
             />
-          )
-        ) : selectedId ? (
-          <NoteDocument
-            key={selectedId}
-            id={selectedId}
-            revision={revision}
-            onRevision={chooseRevision}
-            onEditing={() => setFeedback('')}
-            onSaved={saved}
-            onTrash={(title) => void trashNote(selectedId, title)}
-          />
-        ) : (
-          <div className="note-canvas note-welcome">
-            <UliBuddy mood="awake" size={72} />
-            <h2>{t('welcomeTitle')}</h2>
-            <p>{t('welcomeText')}</p>
-            {canWrite && (
-              <Button variant="outline" onClick={openNew}>
-                <Plus size={16} /> {t('newNoteButton')}
-              </Button>
-            )}
-          </div>
-        )}
-      </div>
+          )}
+        </div>
+      )}
       <AddonWidgetSlot slot="note.toolbar" />
     </Shell>
   )

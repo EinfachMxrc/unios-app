@@ -52,14 +52,14 @@ test('sidebar quick actions support keyboard search and retain an unsaved note',
   await search.press('Enter')
   const palette = page.getByRole('dialog', { name: 'Befehlspalette', exact: true })
   await expect(palette).toBeVisible()
-  const input = palette.getByRole('textbox', { name: 'Befehl suchen', exact: true })
+  const input = palette.getByRole('combobox', { name: 'Suchen', exact: true })
   await expect(input).toBeFocused()
   await input.press('Escape')
   await expect(search).toBeFocused()
   await search.press('Enter')
   await expect(input).toBeFocused()
   await input.fill('Programmieren 1')
-  await palette.getByRole('button', { name: 'Programmieren 1', exact: true }).click()
+  await palette.getByRole('option', { name: /^Programmieren 1\s*Kurs/ }).click()
   await expect(page).toHaveURL(/\/courses\/1$/)
   const newNote = sidebar.getByRole('link', { name: 'Neue Notiz', exact: true })
   // Focus can be taken back by the page that is still loading; retry the keyboard activation.
@@ -194,9 +194,11 @@ test('sidebar reopens actual PDF pages and notes in one click and filters disabl
   await sidebar.getByRole('button', { name: 'Bereich öffnen', exact: true }).click()
   const palette = page.getByRole('dialog', { name: 'Befehlspalette', exact: true })
   await expect(palette).toBeVisible()
-  await palette.getByRole('textbox', { name: 'Befehl suchen', exact: true }).fill('Notizen')
-  await expect(palette.getByRole('button', { name: 'Notizen', exact: true })).toBeVisible()
-  await expect(palette.locator('.command-results')).toHaveCount(0)
+  await palette.getByRole('combobox', { name: 'Suchen', exact: true }).fill('Notizen')
+  await expect(palette.getByRole('option', { name: 'Notizen', exact: true })).toBeVisible()
+  // Without the content search only sections are offered.
+  await expect(palette.getByRole('tablist')).toHaveCount(0)
+  await expect(palette.locator('[id^="row-hit-"]')).toHaveCount(0)
 })
 
 test('saved hidden courses remain hidden and can be restored explicitly', async ({ page }) => {
@@ -244,6 +246,7 @@ test('five recent notes stay ordered and hiding the group survives navigation an
   for (const note of notes) {
     await page.locator('.note-list-item').filter({ hasText: note.title }).click()
     await expect(page.locator('.rendered-note')).toContainText(note.body)
+    await page.getByRole('link', { name: 'Alle Notizen' }).click()
   }
   const sidebar = page.locator('.app-sidebar')
   const recent = sidebar.locator('.sidebar-recents')

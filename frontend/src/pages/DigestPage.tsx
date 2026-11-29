@@ -129,7 +129,7 @@ export function DigestPage() {
                 )}
               </Panel>
             </div>
-            <Link className="subtle-link" to="/settings">
+            <Link className="subtle-link" to="/settings#calendar.weeklyDigest">
               {t('configureDigestLink')}
             </Link>
           </>

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { expect, test } from './fixtures'
 
-test('empty timetable is a compact row with space before the next sections', async ({ page }, testInfo) => {
+test('empty timetable is a compact row with space between the agenda and the workspace', async ({ page }, testInfo) => {
   await page.route('**/api/timetable/status', (route) =>
     route.fulfill({
       json: {
@@ -32,13 +32,17 @@ test('empty timetable is a compact row with space before the next sections', asy
       expect(bounds.height).toBeLessThan(width === 390 ? 160 : 110)
       if (width === 390) {
         const text = (await row.locator(':scope > div').boundingBox())!
+        const hint = (await row.locator('p').boundingBox())!
         const link = (await row.getByRole('link', { name: 'Vollständigen Stundenplan ansehen' }).boundingBox())!
         expect(text.width).toBeGreaterThanOrEqual(240)
-        expect(link.y).toBeGreaterThanOrEqual(text.y + text.height - 1)
+        expect(link.y).toBeGreaterThanOrEqual(hint.y + hint.height - 1)
         expect(link.x + link.width).toBeLessThanOrEqual(bounds.x + bounds.width)
       }
-      const following = (await page.locator('.today-workspace').boundingBox())!
-      expect(bounds.y - (following.y + following.height)).toBeGreaterThanOrEqual(23)
+      const workspace = (await page.locator('.today-workspace').boundingBox())!
+      const gap = width === 390
+        ? bounds.y - (workspace.y + workspace.height)
+        : bounds.x - (workspace.x + workspace.width)
+      expect(gap).toBeGreaterThanOrEqual(23)
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
       await page.screenshot({
         path: testInfo.outputPath(`today-empty-${theme}-${width}.png`),

@@ -4,8 +4,8 @@ import { expect, test } from './fixtures'
 
 test('Moodle file submission needs file preview, statement and explicit confirmation', async ({ page }) => {
   await page.request.post('/api/__test__/submission-write-reset')
-  await page.goto('/settings#data')
-  await page.getByText('Details zu Verbindung, Sicherung und Export').click()
+  await page.goto('/settings#connections')
+  await page.locator('#connections').getByText('Erweitert', { exact: true }).click()
   await page.getByRole('switch', { name: 'Abgabe über die App' }).click()
   const response = await page.request.get('/api/courses')
   const courses = (await response.json()) as { courses: { id: number; name: string }[] }
@@ -13,8 +13,12 @@ test('Moodle file submission needs file preview, statement and explicit confirma
   expect(courseId).toBeDefined()
   await page.goto(`/courses/${courseId}`)
   await page
+    .getByRole('navigation', { name: 'Kursansichten' })
+    .getByRole('link', { name: /Aufgaben/ })
+    .click()
+  await page
+    .locator('#course-tasks')
     .getByRole('button', { name: /Schleifen üben/ })
-    .first()
     .click()
   await page.getByRole('button', { name: 'Dateiabgabe vorbereiten' }).first().click()
   await page

@@ -54,13 +54,13 @@ async function reader(page: Page) {
 }
 async function subscribe(page: Page) {
   await page.request.delete('/api/timetable/subscription')
-  await page.goto('/deadlines#timetable')
+  await page.goto('/calendar')
   await page.getByText('Hochschulkalender hinzufügen', { exact: true }).click()
   await page
     .getByLabel('Persönlicher Kalender-/iCal-Link', { exact: true })
     .fill('https://calendar.example.test/feed.ics')
   await page.getByRole('button', { name: 'Stundenplan abonnieren', exact: true }).click()
-  await expect(page.locator('.timetable-navigation')).toBeVisible()
+  await expect(page.locator('.calendar-toolbar')).toBeVisible()
 }
 
 test('01 Today to course list', async ({ page }) => {
@@ -75,27 +75,26 @@ test('02 open a course from the list', async ({ page }) => {
 })
 test('03 course filter and tab survive return', async ({ page }) => {
   await page.goto('/courses/1')
-  await page.locator('.course-tabs a').filter({ hasText: 'Unterlagen' }).click()
+  await page.locator('.course-tabs a').filter({ hasText: 'Inhalte' }).click()
   await page.getByRole('searchbox', { name: 'Unterlagen durchsuchen' }).fill('Schleifen')
   await page.getByRole('button', { name: 'Neu', exact: true }).click()
   await page.getByRole('menuitem', { name: 'Neue Notiz' }).click()
   await expect(page).toHaveURL(/notes/)
   await page.goBack()
   await expect(page.getByRole('searchbox', { name: 'Unterlagen durchsuchen' })).toHaveValue('Schleifen')
-  await expect(page.locator('.course-tabs [aria-current="page"]')).toContainText('Unterlagen')
+  await expect(page.locator('.course-tabs [aria-current="page"]')).toContainText('Inhalte')
 })
 test('04 find a document through search', async ({ page }) => {
   await page.goto('/search')
   await page.getByRole('textbox', { name: 'Suchbegriff' }).fill('Schleifen')
-  await page.locator('.search-form button[type="submit"]').click()
-  await expect(page.locator('.search-result .result-title').first()).toBeVisible()
+  await expect(page.locator('.search-result .hit-text strong').first()).toBeVisible()
   await expect(page.locator('.search-result mark').first()).toBeVisible()
 })
-test('05 preview a source before opening', async ({ page }) => {
+test('05 read the passage before opening a source', async ({ page }) => {
   await page.goto('/search?q=Schleifen')
-  await page.locator('.source-preview summary').first().click()
-  await expect(page.locator('.source-preview[open] p')).toBeVisible()
-  await page.locator('.source-preview[open]').getByRole('link', { name: 'Quelle öffnen' }).click()
+  const source = page.locator('.search-result[data-kind="document"]').first()
+  await expect(source.locator('.hit-excerpt')).toBeVisible()
+  await source.locator('.search-hit-link').click()
   await expect(page.locator('.material-reader')).toBeVisible()
 })
 test('06 PDF page and completed search survive note and back', async ({ page }) => {
@@ -115,10 +114,10 @@ test('06 PDF page and completed search survive note and back', async ({ page }) 
 test('07 calendar week survives navigation', async ({ page }) => {
   await subscribe(page)
   await page.getByRole('button', { name: 'Nächste Woche', exact: true }).click()
-  const week = await page.locator('.timetable-navigation strong').textContent()
+  const week = await page.locator('.calendar-toolbar-range strong').textContent()
   await page.locator('.app-nav a[href="/courses"]').click()
   await page.goBack()
-  await expect(page.locator('.timetable-navigation strong')).toHaveText(week!)
+  await expect(page.locator('.calendar-toolbar-range strong')).toHaveText(week!)
 })
 test('08 invalid calendar link has an inline correction and sends nothing', async ({ page }) => {
   await page.request.delete('/api/timetable/subscription')
@@ -126,7 +125,7 @@ test('08 invalid calendar link has an inline correction and sends nothing', asyn
   page.on('request', (request) => {
     if (request.url().endsWith('/api/timetable/subscribe') && request.method() === 'POST') writes++
   })
-  await page.goto('/deadlines#timetable')
+  await page.goto('/calendar')
   await page.getByText('Hochschulkalender hinzufügen', { exact: true }).click()
   await page.getByLabel('Persönlicher Kalender-/iCal-Link', { exact: true }).fill('not-a-calendar')
   await page.getByRole('button', { name: 'Stundenplan abonnieren', exact: true }).click()

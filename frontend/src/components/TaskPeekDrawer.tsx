@@ -2,16 +2,19 @@
 
 import { useCallback, useEffect, useRef, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowRight, X } from 'lucide-react'
+import { ArrowRight, ExternalLink, X } from 'lucide-react'
 import { useT } from '@/i18n/useT'
 import { localDate, useApi } from '@/api'
 import { Failure, Loading } from '@/components/State'
 import { LinkedItems } from '@/components/LinkedItems'
 import { PersonalTaskStatus } from '@/components/PersonalTaskStatus'
+import { MetadataEditor } from '@/components/MetadataEditor'
+import { SubmissionStatus } from '@/components/status/SubmissionStatus'
+import { PinButton } from '@/components/PinButton'
 import { motionDuration } from '@/lib/motion'
 import './TaskPeekDrawer.css'
 
-export type PeekTarget = { kind: 'assignment' | 'deadline'; id: number }
+export type PeekTarget = { kind: 'assignment' | 'deadline'; id: number; deadlineId?: number }
 type Peek = {
   kind: PeekTarget['kind']
   id: number
@@ -24,6 +27,24 @@ type Peek = {
   latest_submission_state: string | null
   assignment_id: number | null
   open_url: string
+  url: string | null
+}
+
+/** The source's own page: an uploaded document inside the app, or the entry at the university. */
+function SourceLink({ url, onFollow }: { url: string; onFollow: () => void }) {
+  const { t } = useT('taskPeek')
+  if (/^\/(?!\/)/.test(url))
+    return (
+      <Link className="task-peek-source" to={url} onClick={onFollow}>
+        {t('openDocumentLink')} <ArrowRight size={14} aria-hidden="true" />
+      </Link>
+    )
+  if (!/^https?:\/\//i.test(url)) return null
+  return (
+    <a className="task-peek-source" href={url} target="_blank" rel="noreferrer">
+      {t('openSourceLink')} <ExternalLink size={14} aria-hidden="true" />
+    </a>
+  )
 }
 
 export function TaskPeekDrawer({
@@ -41,6 +62,7 @@ export function TaskPeekDrawer({
   const closing = useRef(false)
   const path = `/api/peek/${target.kind === 'assignment' ? 'assignments' : 'deadlines'}/${target.id}`
   const { data, error, loading } = useApi<Peek>(path, { enabled: !detail })
+  const deadlineId = target.deadlineId ?? (target.kind === 'deadline' ? target.id : undefined)
   const requestClose = useCallback(() => {
     if (!dialog.current?.open || closing.current) return
     const duration = motionDuration(160)
@@ -95,13 +117,17 @@ export function TaskPeekDrawer({
             data && (
               <>
                 <h2>{data.title}</h2>
-                <PersonalTaskStatus
-                  key={`${data.assignment_id ? 'assignment' : target.kind}:${data.assignment_id ?? target.id}`}
-                  kind={data.assignment_id ? 'assignment' : target.kind}
-                  id={data.assignment_id ?? target.id}
-                  courseId={data.course_id}
-                  removed={data.removed_upstream}
-                />
+                <PinButton kind={data.assignment_id ? 'assignment' : 'deadline'} id={data.assignment_id ?? target.id} showLabel />
+                {data.assignment_id ? (
+                  <SubmissionStatus
+                    key={data.assignment_id}
+                    assignmentId={data.assignment_id}
+                    courseId={data.course_id}
+                    removed={data.removed_upstream}
+                  />
+                ) : (
+                  <PersonalTaskStatus key={target.id} id={target.id} removed={data.removed_upstream} />
+                )}
                 <dl className="task-peek-facts">
                   <div>
                     <dt>{t('courseLabel')}</dt>
@@ -123,6 +149,10 @@ export function TaskPeekDrawer({
                   )}
                 </dl>
                 {data.removed_upstream && <p className="task-peek-warning">{t('removedUpstreamWarning')}</p>}
+                {data.url && <SourceLink url={data.url} onFollow={requestClose} />}
+                {deadlineId !== undefined && (
+                  <MetadataEditor key={deadlineId} kind="deadline" id={String(deadlineId)} />
+                )}
                 {data.assignment_id && <LinkedItems kind="assignment" id={String(data.assignment_id)} />}
                 <Link className="task-peek-open" to={data.open_url} onClick={requestClose}>
                   {data.assignment_id ? t('openAssignmentLink') : t('openAllDeadlinesLink')} <ArrowRight size={15} />

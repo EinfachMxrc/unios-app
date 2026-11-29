@@ -2,9 +2,8 @@
 import { useSidebarScroll } from '@/hooks/useSidebarScroll'
 import { courseName } from '@/lib/courseNames'
 
-import './Sidebar.css'
-
 import { Link, NavLink, useLocation } from 'react-router-dom'
+import type { ReactNode } from 'react'
 import {
   BookOpen,
   ChevronDown,
@@ -15,17 +14,20 @@ import {
   PanelLeftClose,
   PanelLeftOpen,
   PenLine,
+  Pin,
   Plus,
   Search,
   Settings2,
 } from 'lucide-react'
 import { useT } from '@/i18n/useT'
+import { useShortcutLabel } from '@/hooks/useShortcutLabel'
 import { usePreferences } from '@/preferences'
 import { BrandMark } from '@/components/BrandMark'
 import { SidebarCustomize } from '@/components/SidebarCustomize'
 import { areaForPath, type sidebarCatalog } from '@/components/sidebarCatalog'
 import type { SidebarLayout } from '@/components/sidebarLayout'
 import type { useSidebarState } from '@/hooks/useSidebarState'
+import type { useSidebarPeek } from '@/hooks/useSidebarPeek'
 import type { CoursesResponse } from '@/types'
 import { recentHandle, useRecentObjects } from '@/lib/recentObjects'
 import { useWorkspaceState } from '@/lib/workspaceState'
@@ -38,13 +40,34 @@ type Props = {
   sidebarCourses: CoursesResponse['courses']
   activeId?: string
   compact?: boolean
+  header?: ReactNode
+  badges?: Record<string, string>
+  /** State of the hidden sidebar gliding in from the window edge. */
+  peek?: ReturnType<typeof useSidebarPeek>
 }
-export function Sidebar({ state, layout, catalog, courses, sidebarCourses, activeId, compact = false }: Props) {
+export function Sidebar({
+  state,
+  layout,
+  catalog,
+  courses,
+  sidebarCourses,
+  activeId,
+  compact = false,
+  header,
+  badges,
+  peek,
+}: Props) {
   const { sidebarWidth, collapsedSections, openCourse, toggleSidebar, toggleSection, toggleCourse, resizeSidebar } =
     state
   const { t } = useT('shell')
+  const { t: side } = useT('sidebar')
   const { t: palette } = useT('commandPalette')
+  const { t: entry } = useT('entry')
+  const peeking = !!peek && peek.phase !== 'closed'
   const preferences = usePreferences()
+  const { label: shortcutLabel } = useShortcutLabel()
+  const toggleKeys = shortcutLabel('sidebar.toggle')
+  const searchKeys = shortcutLabel('palette.open')
   const location = useLocation()
   const scroll = useSidebarScroll(courses !== undefined)
   const [, setPaletteOpen] = useWorkspaceState('palette:open', false, { persist: false })
@@ -65,7 +88,7 @@ export function Sidebar({ state, layout, catalog, courses, sidebarCourses, activ
   const entriesFor = (group: 'workspace' | 'library') =>
     layout[group].flatMap((id) => catalog.find((entry) => entry.id === id) ?? [])
   return (
-    <aside className="app-sidebar">
+    <aside className="app-sidebar" data-peek={peeking ? peek.phase : undefined} {...peek?.panelProps}>
       <div className="sidebar-workspace">
         <Link to="/" className="app-brand" aria-label={compact ? t('brandName') : undefined}>
           <BrandMark />
@@ -78,13 +101,18 @@ export function Sidebar({ state, layout, catalog, courses, sidebarCourses, activ
           type="button"
           className="sidebar-visibility"
           onClick={toggleSidebar}
-          aria-label={t(compact ? 'showSidebar' : 'hideSidebar')}
-          title={t(compact ? 'showSidebarTitle' : 'hideSidebarTitle')}
+          aria-label={peeking ? entry('pinSidebar') : t(compact ? 'showSidebar' : 'hideSidebar')}
+          title={
+            peeking ? entry('pinSidebar') : toggleKeys
+              ? t(compact ? 'showSidebarTitle' : 'hideSidebarTitle', { keys: toggleKeys })
+              : t(compact ? 'showSidebar' : 'hideSidebar')
+          }
         >
-          {compact ? <PanelLeftOpen size={17} /> : <PanelLeftClose size={17} />}
+          {peeking ? <Pin size={16} /> : compact ? <PanelLeftOpen size={17} /> : <PanelLeftClose size={17} />}
         </button>
       </div>
       <nav {...scroll} aria-label={t('mainNavigation')} className="app-nav" style={{ overflowAnchor: 'none' }}>
+        {header}
         {hasNavigation && (
           <div className="sidebar-tools">
             <button
@@ -95,13 +123,20 @@ export function Sidebar({ state, layout, catalog, courses, sidebarCourses, activ
             >
               <Search size={16} aria-hidden="true" />
               <span>{preferences.modules.search ? t('search') : palette('navigationText')}</span>
-              <kbd aria-hidden="true">
-                {palette(/Mac|iPhone|iPad/i.test(navigator.platform) ? 'shortcutHintMac' : 'shortcutHintOther')}
-              </kbd>
+              {searchKeys && <kbd aria-hidden="true">{searchKeys}</kbd>}
             </button>
             <Link to="/notes?new=1" className="sidebar-new-note" onClick={() => beginNewFreeNote()}>
               <Plus size={16} aria-hidden="true" /> {t('newNote')}
             </Link>
+            {/* Pinned entries are one click away unless the student placed that area in a group. */}
+            {![...layout.workspace, ...layout.library].includes('pinned') && (
+              <NavLink
+                to="/pinned"
+                className={({ isActive }) => `sidebar-new-note ${isActive ? 'active' : ''}`}
+              >
+                <Pin size={16} aria-hidden="true" /> {catalog.find((entry) => entry.id === 'pinned')?.label}
+              </NavLink>
+            )}
           </div>
         )}
         {(['workspace', 'library'] as const)
@@ -122,6 +157,7 @@ export function Sidebar({ state, layout, catalog, courses, sidebarCourses, activ
                     key={id}
                     to={to}
                     aria-label={label}
+                    aria-describedby={badges?.[id] ? `nav-badge-${id}` : undefined}
                     title={compact ? label : undefined}
                     className={`nav-item ${activeId === id && !(id === 'courses' && layout.showCourses && sidebarCourses.some((course) => location.pathname === `/courses/${course.id}`)) ? 'active' : ''}`}
                     aria-current={
@@ -137,6 +173,16 @@ export function Sidebar({ state, layout, catalog, courses, sidebarCourses, activ
                   >
                     <Icon size={16} strokeWidth={1.8} aria-hidden="true" />
                     <span>{label}</span>
+                    {badges?.[id] && (
+                      <span className="nav-badge" aria-hidden="true">
+                        {badges[id]}
+                      </span>
+                    )}
+                    {badges?.[id] && (
+                      <span id={`nav-badge-${id}`} className="sr-only">
+                        {side('badge', { count: badges[id] })}
+                      </span>
+                    )}
                     <span className="sidebar-action-slot" aria-hidden="true" />
                   </Link>
                 ))}

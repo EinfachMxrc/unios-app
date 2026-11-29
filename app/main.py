@@ -69,10 +69,17 @@ from app.cycles.service import CycleService
 from app.db.models import ResourceVersion
 from app.db.session import make_engine, make_session_factory
 from app.deadline_proposals.api import proposal_router
+from app.deadlines.api import deadline_overview_router
+from app.deadlines.repository import DeadlineOverviewRepository
+from app.deadlines.service import DeadlineOverviewService
 from app.digest.api import digest_router
 from app.drop.api import drop_router
 from app.entities.actions import EntityActions
 from app.entities.api import entities_router
+from app.entries.api import entries_router
+from app.exams.api import exams_router
+from app.exams.repository import ExamRepository
+from app.exams.service import ExamService
 from app.export.api import export_router
 from app.extract.jobs import IndexJobs
 from app.extract.ocr_api import ocr_router
@@ -98,12 +105,17 @@ from app.jobs.api import jobs_router
 from app.jobs.handlers import handlers as job_handlers
 from app.jobs.repository import JobRepository
 from app.jobs.service import BackgroundJobs
+from app.jots.api import jots_router
+from app.jots.repository import JotRepository
+from app.jots.service import JotService
 from app.journal.api import journal_router
 from app.learning.api import learning_router
 from app.learning.focus_api import focus_router
 from app.learning.focus_repository import FocusRepository
 from app.learning.focus_service import FocusService
 from app.learning.practice import practice_router
+from app.library.api import library_router
+from app.library.service import LibraryService
 from app.links.api import links_router
 from app.local_actions.api import local_actions_router
 from app.local_actions.service import LocalActions
@@ -131,6 +143,8 @@ from app.notify.service import Notifier
 from app.peek.api import peek_router as task_peek_router
 from app.peek.repository import PeekRepository
 from app.peek.service import PeekService
+from app.pins.api import pins_router
+from app.pins.service import PinService
 from app.portals.campus_api import campus_import_router
 from app.portals.campus_job_service import CampusImportJob
 from app.portals.mycampus import mycampus_router
@@ -145,6 +159,9 @@ from app.rules.api import rules_router
 from app.runtime.api import runtime_router
 from app.runtime.repository import RuntimeRepository
 from app.runtime.service import RuntimeService
+from app.search.api import ranked_search_router
+from app.search.ranked_repository import RankedSearchRepository
+from app.search.ranked_service import RankedSearchService
 from app.session_api import (
     session_router,
 )
@@ -152,6 +169,9 @@ from app.setup.api import setup_router
 from app.submissions.api import submission_router
 from app.sync.engine import SyncEngine
 from app.sync.scheduler import SyncScheduler
+from app.tasks.api import tasks_router
+from app.tasks.repository import TaskRepository
+from app.tasks.service import TaskService
 from app.trash.api import trash_router
 from app.voice.api import voice_router
 from app.web.api import make_api_router
@@ -303,7 +323,9 @@ def create_app(settings: Settings | None = None, connectors=None, start_schedule
     app.state.standby_monitor = standby_monitor
     # Static note subroutes must precede the generic /notes/{note_id} route.
     app.include_router(note_links_router(NoteLinkService(NoteLinkRepository(factory))))
-    app.include_router(make_api_router(settings, factory, sync_engine, connectors, coordinator))
+    deadline_overview = DeadlineOverviewService(DeadlineOverviewRepository(factory), settings)
+    app.include_router(make_api_router(settings, factory, sync_engine, connectors, coordinator,
+                                       deadline_overview))
     app.include_router(proposal_router(factory, coordinator))
     app.include_router(material_router(settings, factory, coordinator))
     app.include_router(jobs_router(background_jobs))
@@ -319,6 +341,13 @@ def create_app(settings: Settings | None = None, connectors=None, start_schedule
     app.include_router(entities_router(factory, entity_actions))
     app.include_router(journal_router(settings, factory, coordinator))
     app.include_router(trash_router(settings, factory, coordinator))
+    app.include_router(pins_router(PinService(factory), coordinator))
+    app.include_router(library_router(LibraryService(settings, factory)))
+    app.include_router(tasks_router(TaskService(TaskRepository(factory)), coordinator))
+    app.include_router(jots_router(JotService(JotRepository(factory)), coordinator))
+    app.include_router(entries_router(factory))
+    app.include_router(ranked_search_router(RankedSearchService(RankedSearchRepository(factory, settings))))
+    app.include_router(exams_router(ExamService(ExamRepository(factory), settings), coordinator))
     app.include_router(backup_router(settings, coordinator))
     app.include_router(inbox_router(settings, factory, coordinator))
     app.include_router(intake_router(IntakeService(IntakeRepository(factory, settings)), coordinator))
@@ -326,8 +355,9 @@ def create_app(settings: Settings | None = None, connectors=None, start_schedule
     app.include_router(peek_router(settings, factory))
     app.include_router(note_media_router(settings, coordinator))
     app.include_router(task_peek_router(PeekService(PeekRepository(factory))))
-    app.include_router(assignment_router(factory, coordinator))
-    app.include_router(course_router(factory, coordinator))
+    app.include_router(assignment_router(settings, factory, coordinator))
+    app.include_router(deadline_overview_router(deadline_overview))
+    app.include_router(course_router(settings, factory, coordinator))
     app.include_router(enrolment_router(sync_engine.connectors, coordinator, sync_engine))
     app.include_router(collections_router(settings, factory, coordinator))
     app.include_router(metadata_router(factory, coordinator))
@@ -349,8 +379,15 @@ def create_app(settings: Settings | None = None, connectors=None, start_schedule
         from app.anki.note_api import note_card_router
 
         app.include_router(note_card_router(settings, factory, coordinator, transfer_service))
-        app.include_router(anki_router(settings, factory, coordinator,
-                                       StudyService(StudyRepository(settings, factory)), transfer_service))
+        study_service = StudyService(StudyRepository(settings, factory))
+        app.include_router(anki_router(settings, factory, coordinator, study_service, transfer_service))
+        from app.anki.deck_api import deck_router
+        from app.anki.deck_repository import DeckRepository
+        from app.anki.deck_service import DeckService
+
+        deck_service = DeckService(DeckRepository(settings, factory), FocusRepository(factory, settings),
+                                   study_service)
+        app.include_router(deck_router(deck_service, coordinator))
     app.include_router(provider_router(settings, coordinator, ai_provider))
     app.include_router(ai_router(settings, factory, coordinator, ai_provider))
     app.include_router(exercise_router(factory, coordinator))

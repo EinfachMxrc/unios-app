@@ -65,7 +65,7 @@ beforeEach(() => {
     return {
       data: path.endsWith('/status')
         ? { mode: 'integrated', cards: 209, notes: 209, reviews: 0, due: 209 }
-        : path.endsWith('/stats')
+        : path.endsWith('/decks')
           ? {
               retention: null,
               daily_reviews: [],

@@ -96,14 +96,14 @@ describe('one concrete next learning action', () => {
   it('does not recommend a disabled deadline module', () => {
     expect(
       nextLearningAction(input({ deadlines: [deadline()], deadlinesEnabled: false, weekly: weekly(2) }), now),
-    ).toEqual({ kind: 'practice', count: 2, to: '/learning?practice=all#learning-practice' })
+    ).toEqual({ kind: 'practice', count: 2, to: '/assessment#learning-practice' })
   })
 
   it('opens the available exercise section when there is no session, daily queue or deadline', () => {
     expect(nextLearningAction(input({ weekly: weekly(3) }), now)).toEqual({
       kind: 'practice',
       count: 3,
-      to: '/learning?practice=all#learning-practice',
+      to: '/assessment#learning-practice',
     })
   })
 

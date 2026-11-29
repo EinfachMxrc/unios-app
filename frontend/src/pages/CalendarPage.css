@@ -1,0 +1,6 @@
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+/* The calendar uses the whole width of the panel, and its toolbar starts near the top. */
+.content:has(.calendar-workspace) {
+  padding-inline: clamp(12px, 2vw, 28px);
+  padding-top: 16px;
+}

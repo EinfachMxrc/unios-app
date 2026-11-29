@@ -136,3 +136,15 @@ def test_search_context_indexes_effective_events_and_never_indexes_removed_or_in
     service.edits.remove(own['id'], own['revision'])
     with factory() as session:
         assert list(sources(session, settings, f"event:{own['id']}")) == []
+
+
+def test_the_month_view_reads_six_weeks_at_once(settings, factory, coordinator):
+    app = create_app(settings, connectors=[], start_scheduler=False, coordinator=coordinator)
+    with TestClient(app) as client:
+        for day in ('2026-10-05', '2026-11-08'):
+            assert client.post('/api/timetable/events', json=payload(
+                starts_at=f'{day}T10:00:00+02:00', ends_at=f'{day}T11:00:00+02:00')).status_code == 201
+        assert len(client.get('/api/timetable/events?day=2026-09-28').json()) == 0
+        assert len(client.get('/api/timetable/events?day=2026-09-28&days=42').json()) == 2
+        assert client.get('/api/timetable/events?day=2026-09-28&days=43').status_code == 422
+        assert client.get('/api/timetable/events?day=2026-09-28&days=0').status_code == 422

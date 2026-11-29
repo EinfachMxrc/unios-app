@@ -2,24 +2,23 @@
 // @vitest-environment jsdom
 
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
-import { keepDraft, keepNewNoteDraft, newNoteDraftFor, rememberVolatileNoteDraft } from '@/noteDraft'
-import { docText, docFromApi, parseBody } from '@/editor/doc'
+import { keepDraft, rememberVolatileNoteDraft } from '@/noteDraft'
+import { docText, docFromApi } from '@/editor/doc'
 import type { NoteDetail } from '@/types'
 import {
-  rememberSourceWorkingDraft,
-  saveSourceNote,
-  sourceNoteSaveState,
-  sourceWorkingDraft,
-} from '@/lib/sourceNoteSave'
-import { includesJotSource, JotTransferBlocked, prepareJotNoteDraft, transferJotToNote } from './jotNoteTransfer'
+  createNoteFromJot,
+  includesJotSource,
+  jotNoteTitle,
+  JotTransferBlocked,
+  setJotIncorporated,
+  transferJotToNote,
+} from './jotNoteTransfer'
 
 const mocks = vi.hoisted(() => ({ request: vi.fn() }))
 vi.mock('@/api', () => ({ request: mocks.request }))
 const jot = { id: 'aaaaaaaa-0000-0000-0000-000000000001', body: 'Was ist ein Eigenvektor?\nMeine Frage' }
 const noteId = 'bbbbbbbb-0000-0000-0000-000000000002'
 const href = `/jots#jot-${jot.id}`
-/** Readable text of a stored block document or a draft body. */
-const readable = (body: string) => docText(parseBody(body))
 const docOf = (text: string) => ({
   version: 1,
   blocks: [{ id: 'para0001', type: 'paragraph', props: {}, content: [{ type: 'text', text }], children: [] }],
@@ -186,65 +185,70 @@ it('rejects a too-long append without writing', async () => {
   expect(mocks.request).toHaveBeenCalledTimes(2)
 })
 
-it('prepares the existing create form, preserving earlier title/text and preventing repeated source insertion', () => {
-  keepNewNoteDraft(3, null, 'Vorheriger Titel', 'Vorheriger Entwurf')
-  expect(prepareJotNoteDraft(jot, 3, 'Neuer Titel', 'Original')).toBe('/notes?new=1&course_id=3')
-  const first = newNoteDraftFor(3, null)!
-  expect(first.title).toBe('Vorheriger Titel')
-  expect(readable(first.body)).toBe(`Vorheriger Entwurf\n${jot.body}\nOriginal`)
-  prepareJotNoteDraft(jot, 3, 'Noch ein Titel', 'Original')
-  expect(newNoteDraftFor(3, null)).toEqual(first)
-  expect(mocks.request).not.toHaveBeenCalled()
-})
-
-it('does not claim a prepared draft when storage fails, and leaves the old device copy unchanged', () => {
-  keepNewNoteDraft(3, null, 'Vorheriger Titel', 'Vorheriger Entwurf')
-  const previous = newNoteDraftFor(3, null)
-  vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
-    throw new DOMException('quota', 'QuotaExceededError')
+/** A host that stores the created note and lets the search find it again. */
+function noteHost(options: { loseAnswer?: boolean } = {}) {
+  const notes: NoteDetail[] = []
+  let creates = 0
+  mocks.request.mockImplementation((path: string, init?: RequestInit) => {
+    if (path === '/api/host') return Promise.resolve({ mode: 'host', generation: 12 })
+    if (path === '/api/notes' && init?.method === 'POST') {
+      creates++
+      const sent = JSON.parse(init.body as string)
+      const made = stored(sent.document, 1)
+      made.note.title = sent.title
+      notes.push(made)
+      return options.loseAnswer && creates === 1 ? Promise.reject(new Error('ACK lost')) : Promise.resolve(made)
+    }
+    if (path.startsWith('/api/notes?')) return Promise.resolve({ notes: notes.map((item) => item.note), courses: [] })
+    return Promise.resolve(notes[0])
   })
-  expect(() => prepareJotNoteDraft(jot, 3, 'Neuer Titel', 'Original')).toThrow('quota')
-  expect(newNoteDraftFor(3, null)).toEqual(previous)
+  return { creates: () => creates }
+}
+
+it('creates one note named after the first line, holding the text and the source link', async () => {
+  noteHost()
+  const title = jotNoteTitle(jot.body, 'Schnellnotiz')
+  expect(title).toBe('Was ist ein Eigenvektor?')
+  const result = await createNoteFromJot(jot, 3, title, 'Original')
+  expect(result.alreadyLinked).toBe(false)
+  const [path, init] = mocks.request.mock.calls.find((call) => call[1]?.method === 'POST')!
+  expect(path).toBe('/api/notes')
+  expect(init.headers).toEqual({ 'X-UniOS-Lease-Generation': '12' })
+  const sent = JSON.parse(init.body)
+  expect(sent).toMatchObject({ course_id: 3, resource_id: null, title })
+  expect(docText(docFromApi(sent.document))).toBe(`${jot.body}\nOriginal`)
+  expect(JSON.stringify(sent.document)).toContain(`"href":"${href}"`)
+  expect(localStorage.length).toBe(0)
 })
 
-it('releases a clean completed free-note receipt only after preparing a distinct jot note', async () => {
-  const first = keepNewNoteDraft(3, null, 'Old note', 'Already confirmed')
-  mocks.request.mockResolvedValueOnce(detail('Already confirmed'))
-  await saveSourceNote({ courseId: 3, resourceId: null, title: first.title, body: first.body, draft: first })
-  expect(sourceNoteSaveState(3, null)).toMatchObject({ phase: 'saved', noteId })
-  expect(prepareJotNoteDraft(jot, 3, 'New jot note', 'Original')).toBe('/notes?new=1&course_id=3')
-  expect(sourceNoteSaveState(3, null).phase).toBe('idle')
-  expect(newNoteDraftFor(3, null)).toMatchObject({ title: 'New jot note' })
-  expect(readable(newNoteDraftFor(3, null)!.body)).toBe(`${jot.body}\nOriginal`)
+it('after a lost create ACK finds the note it already made instead of creating a second one', async () => {
+  const host = noteHost({ loseAnswer: true })
+  await expect(createNoteFromJot(jot, 3, 'Titel', 'Original')).rejects.toThrow('ACK lost')
+  const retry = await createNoteFromJot(jot, 3, 'Titel', 'Original')
+  expect(retry.alreadyLinked).toBe(true)
+  expect(host.creates()).toBe(1)
 })
 
-it('keeps later RAM-only free-note text and its confirmed UUID when adding a jot', async () => {
-  const first = keepNewNoteDraft(3, null, 'Old note', 'Already sent')
-  const pending = deferred<NoteDetail>()
-  mocks.request.mockReturnValueOnce(pending.promise)
-  const saving = saveSourceNote({ courseId: 3, resourceId: null, title: first.title, body: first.body, draft: first })
-  rememberSourceWorkingDraft(3, null, {
-    title: 'Later title',
-    body: 'Newer RAM explanation',
-    persisted: first,
-    status: 'error',
+it('does not create a note on a device that may not write', async () => {
+  mocks.request.mockResolvedValueOnce({ mode: 'standby', generation: 12 })
+  await expect(createNoteFromJot(jot, 3, 'Titel', 'Original')).rejects.toMatchObject({ reason: 'hostUnavailable' })
+  expect(mocks.request).toHaveBeenCalledTimes(1)
+})
+
+it.each([
+  ['', 'Schnellnotiz'],
+  ['\n  \n Zweite Zeile zählt \nRest', 'Zweite Zeile zählt'],
+  ['Wort '.repeat(30), `${'Wort '.repeat(15)}Wort…`],
+  ['x'.repeat(200), `${'x'.repeat(80)}…`],
+])('names a note after %j', (body, expected) => {
+  expect(jotNoteTitle(body, 'Schnellnotiz')).toBe(expected)
+})
+
+it.each([noteId, null])('sends the status for note %s', async (target) => {
+  await setJotIncorporated(jot.id, target)
+  expect(mocks.request).toHaveBeenCalledWith(`/api/jots/${jot.id}/status`, {
+    method: 'PATCH',
+    signal: undefined,
+    body: JSON.stringify({ incorporated: target !== null, note_id: target }),
   })
-  pending.resolve(detail('Already sent'))
-  await saving
-  prepareJotNoteDraft(jot, 3, 'New jot note', 'Original')
-  expect(sourceNoteSaveState(3, null)).toMatchObject({ phase: 'saved', noteId })
-  expect(sourceWorkingDraft(3, null)).toMatchObject({ title: 'Later title', status: 'local' })
-  expect(readable(sourceWorkingDraft(3, null)!.body)).toBe(`Newer RAM explanation\n${jot.body}\nOriginal`)
-  expect(newNoteDraftFor(3, null)?.body).toBe(sourceWorkingDraft(3, null)?.body)
-})
-
-it('does not release a confirmed UUID when preparing its next jot note fails', async () => {
-  const first = keepNewNoteDraft(3, null, 'Old note', 'Already confirmed')
-  mocks.request.mockResolvedValueOnce(detail('Already confirmed'))
-  await saveSourceNote({ courseId: 3, resourceId: null, title: first.title, body: first.body, draft: first })
-  vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
-    throw new DOMException('quota', 'QuotaExceededError')
-  })
-  expect(() => prepareJotNoteDraft(jot, 3, 'New jot note', 'Original')).toThrow('quota')
-  expect(sourceNoteSaveState(3, null)).toMatchObject({ phase: 'saved', noteId })
 })

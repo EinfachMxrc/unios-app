@@ -60,12 +60,12 @@ test('quick capture works offline, retries once and can be assigned', async ({ p
     .getByRole('combobox', { name: 'Kurs für Warum ist die Matrix invertierbar?' })
     .selectOption({ label: 'Programmieren 1' })
   await jot.getByRole('button', { name: 'Zuordnen' }).click()
-  await expect(jot.locator('p.row-subtitle').filter({ hasText: 'Programmieren 1' })).toBeVisible()
+  await expect(jot.locator('.jot-meta .course-chip')).toHaveText('Programmieren 1')
   await page.goto('/search')
   await page.getByRole('textbox', { name: 'Suchbegriff' }).fill('invertierbar')
-  await page.getByRole('button', { name: 'Suchen' }).click()
-  await expect(page.getByRole('link', { name: /invertierbar/ })).toBeVisible()
-  await page.getByRole('link', { name: /invertierbar/ }).click()
+  const hit = page.locator('.search-result[data-kind="jot"]').getByRole('link', { name: /invertierbar/ })
+  await expect(hit).toBeVisible()
+  await hit.click()
   await expect(page.getByRole('article').filter({ hasText: 'Warum ist die Matrix invertierbar?' })).toBeVisible()
 
   const output = path.resolve(import.meta.dirname, '../test-results/screenshots/phase2')
@@ -125,6 +125,8 @@ test('explicit note copy keeps the original jot, deduplicates its source and pro
   expect(original.body).toBe(body)
   expect(original.course_id).toBe(1)
   expect(original.note_id).toBe(initial.note.id)
+  expect(original.incorporated_note_id).toBe(initial.note.id)
+  expect(original.incorporated_at).toBeTruthy()
 
   await page.evaluate(
     (note) =>
@@ -158,6 +160,7 @@ test('palette capture and standby protection', async ({ page }) => {
   await page.goto('/')
   await page.getByRole('button', { name: 'Befehlspalette öffnen' }).click()
   await expect(page.getByRole('dialog')).toBeVisible()
+  await page.getByRole('dialog').getByRole('option', { name: 'Schnell festhalten' }).click()
   await page.getByRole('dialog').getByRole('textbox', { name: 'Schnell erfassen' }).fill('Ein Gedanke aus der Palette')
   await page.getByRole('dialog').getByRole('button', { name: 'Festhalten' }).click()
   await expect(page.getByRole('dialog').getByText(/Gesichert/)).toBeVisible()

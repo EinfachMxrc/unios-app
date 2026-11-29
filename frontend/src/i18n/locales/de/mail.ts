@@ -75,7 +75,7 @@ export default {
   candidateDateLine: 'Mögliches Fristdatum: {{date}}. Bitte Datum und genaue Uhrzeit selbst prüfen.',
   noClearDeadlineText: 'Keine eindeutige Frist erkannt.',
   confirmedDeadlineText: 'Bestätigte Frist unter',
-  deadlinesLinkLabel: 'Termine',
+  deadlinesLinkLabel: 'Fristen',
   dismissedText: 'Als geprüft markiert.',
   deadlineTitleLabel: 'Titel der Frist',
   dateTimeLabel: 'Datum und Uhrzeit',

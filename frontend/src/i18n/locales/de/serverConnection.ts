@@ -8,7 +8,7 @@ export default {
   address: 'Serveradresse',
   code: 'Gerätecode',
   codeHint:
-    'Den einmaligen Code erhältst du am Server oder unter Einstellungen → Geräte auf einem bereits verbundenen Gerät. Er gilt zehn Minuten.',
+    'Den einmaligen Code erhältst du am Server oder unter Einstellungen → Verbindungen → Geräte auf einem bereits verbundenen Gerät. Er gilt zehn Minuten.',
   connect: 'Verbinden',
   connecting: 'Wird verbunden …',
   paired: 'Mit deinem Server gekoppelt',

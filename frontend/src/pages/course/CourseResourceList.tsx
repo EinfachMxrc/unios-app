@@ -1,14 +1,15 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
+import { PinButton } from '@/components/PinButton'
 
 import { useEffect, useMemo } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowDownToLine, ArrowRight, ChevronRight, Clock3, FileText } from 'lucide-react'
-import { localDate } from '@/api'
+import { ArrowDownToLine, ArrowRight } from 'lucide-react'
+import { fileKind } from '@/lib/fileKind'
 import { ListRows } from '@/components/State'
 import { ResourceHistory } from '@/components/ResourceHistory'
 import { useT } from '@/i18n/useT'
 import { hasPdfView, openHref, opensAsDocument } from '@/lib/materialView'
-import type { Assignment, CourseDetail } from '@/types'
+import type { CourseDetail } from '@/types'
 
 type Resource = CourseDetail['resources'][number]
 
@@ -66,15 +67,18 @@ export function CourseResourceList({
         // The first version the app can show decides where the title leads.
         const opener =
           versions.map((version) => openHref(version.id, fileName, version.mime_type)).find(Boolean) ?? null
+        const { kind, Icon } = fileKind(resource, versions[0]?.mime_type)
         return (
           <div
             className={`resource-row anchor-target ${hash === `#resource-${resource.id}` ? 'is-target' : ''}`}
             id={`resource-${resource.id}`}
+            data-entry-path={opener ?? undefined}
+            data-entry-title={resource.name}
             tabIndex={-1}
             key={resource.id}
           >
-            <span className="file-symbol">
-              <FileText size={18} />
+            <span className="file-symbol" data-kind={kind}>
+              <Icon size={17} />
             </span>
             <div>
               {opener ? (
@@ -153,35 +157,14 @@ export function CourseResourceList({
                     )
                   })
                 )}
+                {resource.group_category !== 'other_group' && (
+                  <PinButton kind="resource" id={resource.id} title={resource.name} />
+                )}
               </div>
             </div>
           </div>
         )
       })}
     </ListRows>
-  )
-}
-
-/** A task of the course; opens its peek on click. */
-export function CourseAssignmentCard({ item, onOpen }: { item: Assignment; onOpen: (id: number) => void }) {
-  const { t } = useT('courses')
-  return (
-    <button
-      type="button"
-      id={`assignment-${item.id}`}
-      className={`course-task-card anchor-target ${item.removed_upstream ? 'is-removed' : ''}`}
-      onClick={() => onOpen(item.id)}
-    >
-      <span className="course-task-icon">
-        <Clock3 size={18} />
-      </span>
-      <span className="course-task-copy">
-        <strong>{item.title}</strong>
-        <span>{item.due_at ? localDate(item.due_at) : t('noDeadline')}</span>
-        {item.delivery === 'in_person' && <small>{t('deliveryInPerson')}</small>}
-        {item.removed_upstream && <small>{t('removedUpstream')}</small>}
-      </span>
-      <ChevronRight size={16} aria-hidden="true" />
-    </button>
   )
 }

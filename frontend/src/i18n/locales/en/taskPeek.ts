@@ -16,4 +16,6 @@ export default {
   removedUpstreamWarning: 'This assignment is currently no longer visible in the source.',
   openAssignmentLink: 'Open assignment in course',
   openAllDeadlinesLink: 'Open all deadlines',
+  openDocumentLink: 'Open the source',
+  openSourceLink: 'Open at the source',
 } as const

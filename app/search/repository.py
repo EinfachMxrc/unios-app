@@ -4,6 +4,7 @@
 
 from sqlalchemy import select, text
 
+from app.db.codes import NOTE_PREFIX, parse_code
 from app.db.models import Course, Semester
 from app.extract.search import search_expression
 from app.search.query import SearchQuery
@@ -11,7 +12,7 @@ from app.search.query import SearchQuery
 # SQL identifiers are fixed here, never taken from a query string.
 SPECS = {
     "note": ("note_results", "notes n", "n", "notes_fts", "note_id", "n.updated_at",
-             "n.id,n.title,n.current_revision AS revision", "n.title", "1=1"),
+             "n.id,'NOT-'||n.number AS code,n.title,n.current_revision AS revision", "n.title", "n.deleted_at IS NULL"),
     "annotation": ("annotation_results", "material_annotations a JOIN resources r ON r.id=a.resource_id",
                    "a", "material_annotations_fts", "rowid", "a.updated_at",
                    ("a.id,a.kind,a.resolved,a.resource_id,r.name AS resource_name,"
@@ -23,7 +24,7 @@ SPECS = {
                   "v.version,1 AS page_number"), "r.name",
                  "r.group_category!='other_group' AND v.version=(SELECT max(x.version) FROM resource_versions x WHERE x.resource_id=r.id)"),
     "jot": ("jot_results", "jots j", "j", "jots_fts", "jot_id", "j.created_at",
-            "j.id,j.kind,j.note_id,j.created_at", "j.body", "1=1"),
+            "j.id,'JOT-'||j.number AS code,j.kind,j.note_id,j.created_at", "j.body", "j.deleted_at IS NULL"),
     "clip": ("clip_results", "inbox_clips i", "i", "inbox_clips_fts", "clip_id", "i.created_at",
              "i.id,i.kind,i.title,i.url", "i.body", "i.filed=1"),
     "course_note": ("course_note_results", "course_scratchpads n", "n", "course_scratchpads_fts",
@@ -50,7 +51,14 @@ def structured(session, query: SearchQuery, course_id=None, semester_id=None) ->
     kind = query.kind
     if kind is not None:
         kind = {"material": "document", "resource": "document", "question": "annotation"}.get(kind, kind)
-    expression = search_expression(query.text)
+    # An identifier names exactly one entry, so nothing else is searched for its letters.
+    code = parse_code(query.text)
+    if code is not None:
+        wanted = "note" if code[0] == NOTE_PREFIX else "jot"
+        if kind not in (None, wanted):
+            return result
+        kind = wanted
+    expression = "" if code is not None else search_expression(query.text, prefix=True)
     for name, spec in SPECS.items():
         if kind and kind != name or query.questions and name not in {"document", "annotation"}:
             continue
@@ -62,6 +70,9 @@ def structured(session, query: SearchQuery, course_id=None, semester_id=None) ->
                       "expression": expression, "before": query.before.isoformat() if query.before else None}
         if query.before:
             clauses.append(f"{timestamp} < :before")
+        if code is not None:
+            clauses.append(f"{alias}.number = :number")
+            parameters["number"] = code[1]
         if query.questions or query.kind == "question":
             clauses.append("a.kind='question' AND a.resolved=0" if name == "annotation" else
                            "EXISTS(SELECT 1 FROM material_annotations a WHERE a.resource_id=r.id AND a.kind='question' AND a.resolved=0)")

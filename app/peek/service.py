@@ -23,6 +23,8 @@ class PeekView(BaseModel):
     latest_submission_state: str | None
     assignment_id: int | None
     open_url: str
+    # Where the source itself shows the entry, e.g. the Moodle page.
+    url: str | None
 
 
 class PeekService:
@@ -39,7 +41,7 @@ class PeekService:
                         due_at=as_utc(assignment.due_at) if assignment.due_at else None,
                         source=assignment.source, removed_upstream=assignment.removed_upstream,
                         latest_submission_state=attempt.state if attempt else None,
-                        assignment_id=assignment.id,
+                        assignment_id=assignment.id, url=assignment.url,
                         open_url=f"/courses/{course.id}#assignment-{assignment.id}")
 
     def deadline(self, deadline_id: int) -> PeekView | None:
@@ -52,6 +54,6 @@ class PeekService:
                         course_name=course.name if course else None,
                         due_at=as_utc(deadline.due_at), source=deadline.source,
                         removed_upstream=False, latest_submission_state=None,
-                        assignment_id=deadline.assignment_id,
+                        assignment_id=deadline.assignment_id, url=deadline.url,
                         open_url=(f"/courses/{course.id}#assignment-{deadline.assignment_id}"
                                   if course and deadline.assignment_id else "/deadlines"))

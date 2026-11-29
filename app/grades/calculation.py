@@ -26,6 +26,28 @@ def _text(value: Decimal) -> str:
     return f"{value.quantize(Decimal('0.01'), rounding=ROUND_HALF_UP):.2f}"
 
 
+def part_shares(parts: list[tuple[int | None, int | None]]) -> tuple[list[Decimal], str | None, Decimal]:
+    """Share of every graded part in its module, the interim grade and the graded share.
+
+    Each part is ``(weight, grade)`` in hundredths; weights are percent of the module.
+    Parts without a weight split what the weighted parts leave of 100 percent. When the
+    entered weights add up to less than 100, the rest stays open instead of being
+    spread over the others; above 100 the shares are scaled down to fit.
+    """
+    entered = sum((decimal_value(weight) for weight, _ in parts if weight is not None), Decimal(0))
+    unweighted = sum(1 for weight, _ in parts if weight is None)
+    rest = max(Decimal(0), HUNDRED - entered) / unweighted if unweighted else Decimal(0)
+    effective = [decimal_value(weight) if weight is not None else rest for weight, _ in parts]
+    total = max(HUNDRED, sum(effective, Decimal(0)))
+    shares = [value / total for value in effective]
+    graded = [(decimal_value(grade), share) for (_, grade), share in zip(parts, shares, strict=True)
+              if grade is not None and share > 0]
+    graded_share = sum((share for _, share in graded), Decimal(0))
+    interim = (_text(sum((grade * share for grade, share in graded), Decimal(0)) / graded_share)
+               if graded_share > 0 else None)
+    return shares, interim, graded_share
+
+
 def calculate(modules: list[AcademicModule], hypothetical: dict[int, Decimal] | None = None) -> dict:
     hypothetical = hypothetical or {}
     semesters: dict[int | None, dict[str, Decimal]] = defaultdict(
@@ -64,11 +86,19 @@ def calculate(modules: list[AcademicModule], hypothetical: dict[int, Decimal] | 
 
     current, current_basis, current_complete = average(actual_included)
     projected, projected_basis, projected_complete = average(included)
-    rows = [{"semester_id": semester_id,
-             "planned_ects": _text(values["planned"]),
-             "earned_ects": _text(values["earned"]),
-             "hypothetical_ects": _text(values["simulated"])}
-            for semester_id, values in semesters.items()]
+    rows = []
+    for semester_id, values in semesters.items():
+        members = [module for module in modules if module.semester_id == semester_id]
+        graded = [(decimal_value(module.grade_hundredths), decimal_value(module.ects_hundredths),
+                   decimal_value(module.weight_hundredths) if module.weight_hundredths is not None else None)
+                  for module in members if module.status == "passed" and module.grade_hundredths is not None]
+        value, basis, _ = average(graded)
+        rows.append({"semester_id": semester_id,
+                     "planned_ects": _text(values["planned"]),
+                     "earned_ects": _text(values["earned"]),
+                     "hypothetical_ects": _text(values["simulated"]),
+                     "average": value, "average_basis": basis,
+                     "module_count": len(members), "graded_count": len(graded)})
     overall = {key: _text(sum((value[key] for value in semesters.values()), Decimal(0)))
                for key in ("planned", "earned", "simulated")}
     return {

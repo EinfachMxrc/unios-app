@@ -1302,6 +1302,41 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/anki/study/decks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Summaries */
+        get: operations["summaries_api_anki_study_decks_get"];
+        put?: never;
+        /** Create Deck */
+        post: operations["create_deck_api_anki_study_decks_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/anki/study/decks/{deck_id}/cards": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Write Card */
+        post: operations["write_card_api_anki_study_decks__deck_id__cards_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/anki/study/due": {
         parameters: {
             query?: never;
@@ -1534,6 +1569,24 @@ export interface paths {
         put?: never;
         /** Confirm */
         post: operations["confirm_api_assignments__assignment_id__deadline_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/assignments/{assignment_id}/progress": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read Progress */
+        get: operations["read_progress_api_assignments__assignment_id__progress_get"];
+        /** Change Progress */
+        put: operations["change_progress_api_assignments__assignment_id__progress_put"];
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -1865,6 +1918,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/course-overview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Course List */
+        get: operations["course_list_api_course_overview_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/courses": {
         parameters: {
             query?: never;
@@ -2035,6 +2105,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/courses/{course_id}/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Course Summary */
+        get: operations["course_summary_api_courses__course_id__summary_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/deadline-proposals": {
         parameters: {
             query?: never;
@@ -2095,6 +2182,23 @@ export interface paths {
         };
         /** Deadlines */
         get: operations["deadlines_api_deadlines_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/deadlines/overview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Overview */
+        get: operations["overview_api_deadlines_overview_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2192,6 +2296,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/drop/upload": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Upload File */
+        post: operations["upload_file_api_drop_upload_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/drop/{name}/assign": {
         parameters: {
             query?: never;
@@ -2203,6 +2324,26 @@ export interface paths {
         put?: never;
         /** Assign File */
         post: operations["assign_file_api_drop__name__assign_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/drop/{name}/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Preview File
+         * @description A picture waiting in the folder, for its tile. Nothing a browser could run is served.
+         */
+        get: operations["preview_file_api_drop__name__preview_get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -2295,6 +2436,143 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/entries/{code}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Entry */
+        get: operations["entry_api_entries__code__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/exams": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Overview */
+        get: operations["overview_api_exams_get"];
+        put?: never;
+        /** Create Exam */
+        post: operations["create_exam_api_exams_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/exams/{exam_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Change Exam */
+        patch: operations["change_exam_api_exams__exam_id__patch"];
+        trace?: never;
+    };
+    "/api/exams/{exam_id}/archive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Archive Exam */
+        post: operations["archive_exam_api_exams__exam_id__archive_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/exams/{exam_id}/blocks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Plan Block */
+        post: operations["plan_block_api_exams__exam_id__blocks_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/exams/{exam_id}/blocks/{block_id}/remove": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Remove Block */
+        post: operations["remove_block_api_exams__exam_id__blocks__block_id__remove_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/exams/{exam_id}/decks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Set Decks */
+        put: operations["set_decks_api_exams__exam_id__decks_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/exams/{exam_id}/restore": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Restore Exam */
+        post: operations["restore_exam_api_exams__exam_id__restore_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/export": {
         parameters: {
             query?: never;
@@ -2347,6 +2625,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/grades/components/{component_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Change Component */
+        patch: operations["change_component_api_grades_components__component_id__patch"];
+        trace?: never;
+    };
+    "/api/grades/components/{component_id}/archive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Archive Component */
+        post: operations["archive_component_api_grades_components__component_id__archive_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/grades/components/{component_id}/restore": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Restore Component */
+        post: operations["restore_component_api_grades_components__component_id__restore_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/grades/scenario": {
         parameters: {
             query?: never;
@@ -2392,6 +2721,43 @@ export interface paths {
         put?: never;
         /** Archive Module */
         post: operations["archive_module_api_grades__module_id__archive_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/grades/{module_id}/components": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Create Component */
+        post: operations["create_component_api_grades__module_id__components_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/grades/{module_id}/course": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Link Course
+         * @description The course is the student's own link, so portal modules accept it too.
+         */
+        post: operations["link_course_api_grades__module_id__course_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2755,6 +3121,23 @@ export interface paths {
         head?: never;
         /** Assign Jot */
         patch: operations["assign_jot_api_jots__jot_id__assignment_patch"];
+        trace?: never;
+    };
+    "/api/jots/{jot_id}/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Set Status */
+        patch: operations["set_status_api_jots__jot_id__status_patch"];
         trace?: never;
     };
     "/api/jots/{jot_id}/trash": {
@@ -3644,6 +4027,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/library/documents": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Documents */
+        get: operations["documents_api_library_documents_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/library/own": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Own Files */
+        get: operations["own_files_api_library_own_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/links": {
         parameters: {
             query?: never;
@@ -3721,6 +4138,23 @@ export interface paths {
         };
         /** Get Links */
         get: operations["get_links_api_links__kind___object_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/links/{kind}/{object_id}/context": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Context */
+        get: operations["get_context_api_links__kind___object_id__context_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -4639,6 +5073,41 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/pins": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Pins */
+        get: operations["list_pins_api_pins_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/pins/{kind}/{object_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Pin */
+        put: operations["pin_api_pins__kind___object_id__put"];
+        post?: never;
+        /** Unpin */
+        delete: operations["unpin_api_pins__kind___object_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/primuss/enrollment": {
         parameters: {
             query?: never;
@@ -5240,6 +5709,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/search/ranked": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Ranked */
+        get: operations["ranked_api_search_ranked_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/semesters": {
         parameters: {
             query?: never;
@@ -5706,6 +6192,76 @@ export interface paths {
         get: operations["system_api_system_get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/tasks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Tasks */
+        get: operations["list_tasks_api_tasks_get"];
+        put?: never;
+        /** Create Task */
+        post: operations["create_task_api_tasks_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/tasks/{task_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read Task */
+        get: operations["read_task_api_tasks__task_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Change Task */
+        patch: operations["change_task_api_tasks__task_id__patch"];
+        trace?: never;
+    };
+    "/api/tasks/{task_id}/move": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Move Task */
+        post: operations["move_task_api_tasks__task_id__move_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/tasks/{task_id}/trash": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Trash Task */
+        post: operations["trash_task_api_tasks__task_id__trash_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -6538,7 +7094,7 @@ export interface components {
             /** Course Id */
             course_id?: number | null;
             /** Kind */
-            kind?: ("topics" | "materials" | "deadlines" | "questions" | "notes" | "cards") | null;
+            kind?: ("topics" | "materials" | "deadlines" | "questions" | "notes" | "cards" | "tasks") | null;
             /** Max Percent */
             max_percent?: number | null;
             /**
@@ -7123,6 +7679,11 @@ export interface components {
             /** File */
             file: string;
         };
+        /** Body_upload_file_api_drop_upload_post */
+        Body_upload_file_api_drop_upload_post: {
+            /** File */
+            file: string;
+        };
         /** Body_upload_file_api_inbox_upload_post */
         Body_upload_file_api_inbox_upload_post: {
             /** File */
@@ -7304,6 +7865,11 @@ export interface components {
             back: string;
             /** Front */
             front: string;
+            /**
+             * Plain
+             * @default false
+             */
+            plain: boolean;
         };
         /** CardImport */
         CardImport: {
@@ -7868,7 +8434,7 @@ export interface components {
              * Kind
              * @enum {string}
              */
-            kind: "all" | "topics" | "materials" | "deadlines" | "questions" | "notes" | "cards";
+            kind: "all" | "topics" | "materials" | "deadlines" | "questions" | "notes" | "cards" | "tasks";
             /** Max Percent */
             max_percent?: number | null;
             /**
@@ -7878,6 +8444,11 @@ export interface components {
             own_group_only: boolean;
             /** Priority */
             priority?: ("low" | "medium" | "high") | null;
+            /**
+             * Query
+             * @default
+             */
+            query: string;
             /**
              * Sort
              * @default date
@@ -7898,6 +8469,12 @@ export interface components {
             submission_filter: "all" | "unsubmitted";
             /** Tag */
             tag?: string | null;
+            /**
+             * Task Due
+             * @default all
+             * @enum {string}
+             */
+            task_due: "all" | "overdue" | "today" | "week" | "undated";
             /**
              * Time Filter
              * @default all
@@ -7943,7 +8520,7 @@ export interface components {
              * @default topics
              * @enum {string}
              */
-            kind: "topics" | "materials" | "deadlines" | "questions" | "notes" | "cards";
+            kind: "topics" | "materials" | "deadlines" | "questions" | "notes" | "cards" | "tasks";
             /**
              * Own Group
              * @default false
@@ -7993,6 +8570,30 @@ export interface components {
             name: string;
             /** Revision */
             revision: number;
+        };
+        /** ComponentChange */
+        ComponentChange: {
+            /** Exam Id */
+            exam_id?: number | null;
+            /** Expected Revision */
+            expected_revision: number;
+            /** Grade */
+            grade?: number | string | null;
+            /** Title */
+            title?: string | null;
+            /** Weight */
+            weight?: number | string | null;
+        };
+        /** ComponentInput */
+        ComponentInput: {
+            /** Exam Id */
+            exam_id?: number | null;
+            /** Grade */
+            grade?: number | string | null;
+            /** Title */
+            title: string;
+            /** Weight */
+            weight?: number | string | null;
         };
         /** Confirm */
         Confirm: {
@@ -8196,6 +8797,18 @@ export interface components {
              */
             view: "all" | "current_semester" | "open_work" | "open_questions" | "unread_material" | "recent_changes";
         };
+        /**
+         * ContextItemView
+         * @description A relation the entry already carries itself (its course, its source file, ...).
+         */
+        ContextItemView: {
+            /**
+             * Relation
+             * @enum {string}
+             */
+            relation: "course" | "resource" | "jot" | "note" | "project" | "topic" | "assignment" | "exam" | "exercise" | "coding_task" | "coding_attempt" | "assessment_task" | "assessment_attempt" | "task" | "deadline" | "voice_memo" | "clip";
+            target: components["schemas"]["LinkTargetView"];
+        };
         /** CostEstimateView */
         CostEstimateView: {
             /** Estimated Tokens */
@@ -8265,6 +8878,33 @@ export interface components {
             /** Version Id */
             version_id: number;
         };
+        /** CourseCardView */
+        CourseCardView: {
+            /** Display Name */
+            display_name?: string | null;
+            /** Download Other Groups */
+            download_other_groups: boolean;
+            /** Id */
+            id: number;
+            /**
+             * Is Active
+             * @default true
+             */
+            is_active: boolean;
+            /** Name */
+            name: string;
+            next_event: components["schemas"]["CourseEventView"] | null;
+            next_exam: components["schemas"]["CourseExamView"] | null;
+            progress: components["schemas"]["CourseProgressView"];
+            /** Semester Id */
+            semester_id: number | null;
+            /** Short Name */
+            short_name: string | null;
+            /** Source */
+            source: string;
+            /** Source Id */
+            source_id: string;
+        };
         /** CourseCoverageInput */
         CourseCoverageInput: {
             /** Covered */
@@ -8292,6 +8932,79 @@ export interface components {
             versions: {
                 [key: string]: components["schemas"]["ResourceVersionView"][];
             };
+        };
+        /** CourseEventView */
+        CourseEventView: {
+            /** Ends At */
+            ends_at: string | null;
+            /**
+             * Starts At
+             * Format: date-time
+             */
+            starts_at: string;
+            /** Title */
+            title: string;
+            /** Url */
+            url: string | null;
+        };
+        /** CourseExamGradeView */
+        CourseExamGradeView: {
+            /**
+             * Checked At
+             * Format: date-time
+             */
+            checked_at: string;
+            /** Title */
+            title: string;
+            /** Value */
+            value: string;
+        };
+        /** CourseExamView */
+        CourseExamView: {
+            /**
+             * Exam At
+             * Format: date-time
+             */
+            exam_at: string;
+            /** Title */
+            title: string;
+        };
+        /** CourseGradeView */
+        CourseGradeView: {
+            /** Assignment Id */
+            assignment_id: number | null;
+            /** Feedback */
+            feedback: string | null;
+            /** Grade */
+            grade: string | null;
+            /** Grade Range */
+            grade_range: string | null;
+            /** Graded At */
+            graded_at: string | null;
+            /** Id */
+            id: number;
+            /** Item Type */
+            item_type: string;
+            /** Name */
+            name: string;
+            /** Percentage */
+            percentage: string | null;
+            /** Weight */
+            weight: string | null;
+        };
+        /** CourseLinkInput */
+        CourseLinkInput: {
+            /** Course Id */
+            course_id?: number | null;
+            /** Expected Revision */
+            expected_revision: number;
+        };
+        /** CourseListView */
+        CourseListView: {
+            /** Courses */
+            courses: components["schemas"]["CourseCardView"][];
+            /** Semesters */
+            semesters: components["schemas"]["SemesterView"][];
         };
         /** CourseMaterialCount */
         CourseMaterialCount: {
@@ -8337,6 +9050,41 @@ export interface components {
             excerpt: string;
             /** Semester Name */
             semester_name: string | null;
+        };
+        /** CoursePostView */
+        CoursePostView: {
+            /** Author */
+            author: string | null;
+            /** Body */
+            body: string;
+            /** Created At */
+            created_at: string | null;
+            /** Forum Name */
+            forum_name: string | null;
+            /** Id */
+            id: number;
+            /** Replies */
+            replies: number | null;
+            /** Title */
+            title: string;
+            /** Url */
+            url: string | null;
+        };
+        /**
+         * CourseProgressView
+         * @description Tasks still on Moodle; "past" are due ones whose hand-in is unknown.
+         */
+        CourseProgressView: {
+            /** Done */
+            done: number;
+            /** Open */
+            open: number;
+            /** Overdue */
+            overdue: number;
+            /** Past */
+            past: number;
+            /** Total */
+            total: number;
         };
         /** CourseQuestionView */
         CourseQuestionView: {
@@ -8385,6 +9133,60 @@ export interface components {
             search_url: string;
             /** Total */
             total: number;
+        };
+        /** CourseSummaryView */
+        CourseSummaryView: {
+            /** Assignments */
+            assignments: components["schemas"]["CourseTaskView"][];
+            course_grade: components["schemas"]["CourseGradeView"] | null;
+            /** Course Id */
+            course_id: number;
+            /** Exam Grades */
+            exam_grades: components["schemas"]["CourseExamGradeView"][];
+            /** Grade Items */
+            grade_items: components["schemas"]["CourseGradeView"][];
+            /** Grades Checked At */
+            grades_checked_at: string | null;
+            /** Moodle Grades Url */
+            moodle_grades_url: string | null;
+            /** Moodle Url */
+            moodle_url: string | null;
+            next_event: components["schemas"]["CourseEventView"] | null;
+            next_exam: components["schemas"]["CourseExamView"] | null;
+            /** Posts */
+            posts: components["schemas"]["CoursePostView"][];
+            progress: components["schemas"]["CourseProgressView"];
+        };
+        /** CourseTaskView */
+        CourseTaskView: {
+            /** Attachments */
+            attachments: components["schemas"]["TaskAttachmentView"][];
+            /** Delivery */
+            delivery: string;
+            /** Description */
+            description: string;
+            /** Due At */
+            due_at: string | null;
+            /** Feedback */
+            feedback: string | null;
+            /** Grade */
+            grade: string | null;
+            /** Id */
+            id: number;
+            /** Personal Status */
+            personal_status: string | null;
+            /** Removed Upstream */
+            removed_upstream: boolean;
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "done" | "open" | "overdue" | "past" | "removed";
+            submission: components["schemas"]["TaskSubmissionView"] | null;
+            /** Title */
+            title: string;
+            /** Url */
+            url: string | null;
         };
         /** CourseView */
         CourseView: {
@@ -8588,6 +9390,54 @@ export interface components {
         } & {
             [key: string]: unknown;
         };
+        /** DeadlineGroup */
+        DeadlineGroup: {
+            /**
+             * Id
+             * @enum {string}
+             */
+            id: "overdue" | "today" | "this_week" | "next_week" | "later" | "no_date" | "done";
+            /** Items */
+            items: components["schemas"]["DeadlineItem"][];
+            /** Total */
+            total: number;
+        };
+        /** DeadlineItem */
+        DeadlineItem: {
+            /** Assignment Id */
+            assignment_id: number | null;
+            /** Course Id */
+            course_id: number | null;
+            /** Course Name */
+            course_name: string | null;
+            /** Deadline Id */
+            deadline_id: number | null;
+            /** Due At */
+            due_at: string | null;
+            /** Key */
+            key: string;
+            /**
+             * Needs Confirmation
+             * @default false
+             */
+            needs_confirmation: boolean;
+            /** Origin */
+            origin: ("own" | "moodle" | "default") | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "not_started" | "in_progress" | "submitted" | "graded" | "done";
+            /** Title */
+            title: string;
+            /** Url */
+            url: string | null;
+        };
+        /** DeadlineOverview */
+        DeadlineOverview: {
+            /** Groups */
+            groups: components["schemas"]["DeadlineGroup"][];
+        };
         /** DeadlineView */
         DeadlineView: {
             /** Assignment Id */
@@ -8616,6 +9466,49 @@ export interface components {
             deadlines: components["schemas"]["DeadlineView"][];
             /** Events */
             events: components["schemas"]["CalendarEventView"][];
+        };
+        /** DeckCourse */
+        DeckCourse: {
+            /** Id */
+            id: number;
+            /** Name */
+            name: string;
+        };
+        /** DeckExam */
+        DeckExam: {
+            /** Exam At */
+            exam_at: string;
+            /** Id */
+            id: number;
+            /** Title */
+            title: string;
+        };
+        /** DeckSummariesResponse */
+        DeckSummariesResponse: {
+            /** Decks */
+            decks: components["schemas"]["DeckSummary"][];
+            /** Generated At */
+            generated_at: string;
+        };
+        /** DeckSummary */
+        DeckSummary: {
+            /** Cards */
+            cards: number;
+            counts: components["schemas"]["StudyCounts"];
+            course: components["schemas"]["DeckCourse"] | null;
+            /** Deck Id */
+            deck_id: number;
+            exam: components["schemas"]["DeckExam"] | null;
+            /** Filtered */
+            filtered: boolean;
+            /** Name */
+            name: string;
+            /** Next Due */
+            next_due: string | null;
+            /** Reviewed Today */
+            reviewed_today: number;
+            /** Scope Cards */
+            scope_cards: number;
         };
         /** DevicePairingInput */
         DevicePairingInput: {
@@ -8719,6 +9612,24 @@ export interface components {
             /** Ready For Takeover */
             ready_for_takeover: boolean;
         };
+        /** DocumentCollection */
+        DocumentCollection: {
+            /** Count */
+            count: number;
+            /** Id */
+            id: number;
+            /** Name */
+            name: string;
+        };
+        /** DocumentPage */
+        DocumentPage: {
+            /** Limit */
+            limit: number;
+            /** Offset */
+            offset: number;
+            /** Total */
+            total: number;
+        };
         /**
          * DocumentView
          * @description Any stored file as readable text: Moodle pages, HTML, Markdown and other non-PDF material.
@@ -8743,6 +9654,16 @@ export interface components {
              * @enum {string}
              */
             view: "page" | "image" | "audio" | "video" | "code" | "text" | "table" | "docx" | "xlsx";
+        };
+        /** Documents */
+        Documents: {
+            /** Collection Id */
+            collection_id: number | null;
+            /** Collections */
+            collections: components["schemas"]["DocumentCollection"][];
+            /** Files */
+            files: components["schemas"]["LibraryFile"][];
+            page: components["schemas"]["DocumentPage"];
         };
         /** Draft */
         Draft: {
@@ -8887,7 +9808,7 @@ export interface components {
              * Entity Kind
              * @enum {string}
              */
-            entity_kind: "course" | "resource" | "jot" | "note" | "project" | "topic" | "assignment" | "exam" | "exercise" | "coding_task" | "coding_attempt" | "assessment_task" | "assessment_attempt";
+            entity_kind: "course" | "resource" | "jot" | "note" | "project" | "topic" | "assignment" | "exam" | "exercise" | "coding_task" | "coding_attempt" | "assessment_task" | "assessment_attempt" | "task" | "deadline" | "voice_memo" | "clip";
             /** Handler */
             handler: string;
             /** Id */
@@ -8925,11 +9846,98 @@ export interface components {
              * Kind
              * @enum {string}
              */
-            kind: "course" | "resource" | "jot" | "note" | "project" | "topic" | "assignment" | "exam" | "exercise" | "coding_task" | "coding_attempt" | "assessment_task" | "assessment_attempt";
+            kind: "course" | "resource" | "jot" | "note" | "project" | "topic" | "assignment" | "exam" | "exercise" | "coding_task" | "coding_attempt" | "assessment_task" | "assessment_attempt" | "task" | "deadline" | "voice_memo" | "clip";
             /** Label */
             label: string;
             /** Rest Path */
             rest_path: string;
+        };
+        /** EntryView */
+        EntryView: {
+            /** Code */
+            code: string;
+            /** Course Id */
+            course_id: number | null;
+            /** Id */
+            id: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "note" | "jot";
+            /** Title */
+            title: string;
+            /** Url */
+            url: string;
+        };
+        /** ExamBlockInput */
+        ExamBlockInput: {
+            /** Duration Minutes */
+            duration_minutes: number;
+            /**
+             * Starts At
+             * Format: date-time
+             */
+            starts_at: string;
+            /** Topic Id */
+            topic_id: number;
+        };
+        /** ExamBlockView */
+        ExamBlockView: {
+            /** Duration Minutes */
+            duration_minutes: number;
+            /** Id */
+            id: number;
+            /**
+             * Starts At
+             * Format: date-time
+             */
+            starts_at: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "proposed" | "accepted";
+            /** Topic */
+            topic: string;
+            /** Topic Id */
+            topic_id: number;
+        };
+        /** ExamChange */
+        ExamChange: {
+            /** Course Id */
+            course_id?: number | null;
+            /** Exam At */
+            exam_at?: string | null;
+            /** Expected Revision */
+            expected_revision: number;
+            /** Location */
+            location?: string | null;
+            /** Status */
+            status?: ("upcoming" | "learning" | "done") | null;
+            /** Title */
+            title?: string | null;
+        };
+        /** ExamDeckInput */
+        ExamDeckInput: {
+            /** Deck Id */
+            deck_id: number;
+            /** Name */
+            name: string;
+        };
+        /** ExamDeckView */
+        ExamDeckView: {
+            /** Deck Id */
+            deck_id: number;
+            /** Name */
+            name: string;
+        };
+        /** ExamDecksInput */
+        ExamDecksInput: {
+            /** Decks */
+            decks: components["schemas"]["ExamDeckInput"][];
+            /** Expected Revision */
+            expected_revision: number;
         };
         /** ExamImpactView */
         ExamImpactView: {
@@ -8964,6 +9972,28 @@ export interface components {
             /** Revision */
             revision: string;
         };
+        /** ExamInput */
+        ExamInput: {
+            /** Course Id */
+            course_id?: number | null;
+            /** Exam At */
+            exam_at?: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Location */
+            location?: string | null;
+            /**
+             * Status
+             * @default upcoming
+             * @enum {string}
+             */
+            status: "upcoming" | "learning" | "done";
+            /** Title */
+            title: string;
+        };
         /** ExamPreview */
         ExamPreview: {
             /** Exam At */
@@ -8978,6 +10008,65 @@ export interface components {
             source_key?: string | null;
             /** Title */
             title: string;
+        };
+        /** ExamRevision */
+        ExamRevision: {
+            /** Expected Revision */
+            expected_revision: number;
+        };
+        /** ExamView */
+        ExamView: {
+            /** Archived At */
+            archived_at: string | null;
+            /** Blocks */
+            blocks: components["schemas"]["ExamBlockView"][];
+            /** Course Id */
+            course_id: number | null;
+            /** Course Name */
+            course_name: string | null;
+            /** Days Until */
+            days_until: number | null;
+            /** Decks */
+            decks: components["schemas"]["ExamDeckView"][];
+            /** Exam At */
+            exam_at: string | null;
+            /** Grade */
+            grade: string | null;
+            /** Grade Module Id */
+            grade_module_id: number | null;
+            /** Id */
+            id: number;
+            /** Is Past */
+            is_past: boolean;
+            /** Location */
+            location: string | null;
+            registration: components["schemas"]["RegistrationView"] | null;
+            /** Revision */
+            revision: number;
+            /**
+             * Source
+             * @enum {string}
+             */
+            source: "manual" | "primuss" | "imported";
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "upcoming" | "learning" | "done";
+            /** Title */
+            title: string;
+        };
+        /** ExamsView */
+        ExamsView: {
+            /** Exams */
+            exams: components["schemas"]["ExamView"][];
+            /** Next Exam Id */
+            next_exam_id: number | null;
+            /**
+             * Today
+             * Format: date
+             */
+            today: string;
         };
         /** ExerciseDecision */
         ExerciseDecision: {
@@ -9240,7 +10329,7 @@ export interface components {
              */
             read_only: boolean;
             /** Reference Type */
-            reference_type?: ("course" | "resource" | "jot" | "note" | "project" | "topic" | "assignment" | "exam" | "exercise" | "coding_task" | "coding_attempt" | "assessment_task" | "assessment_attempt") | null;
+            reference_type?: ("course" | "resource" | "jot" | "note" | "project" | "topic" | "assignment" | "exam" | "exercise" | "coding_task" | "coding_attempt" | "assessment_task" | "assessment_attempt" | "task" | "deadline" | "voice_memo" | "clip") | null;
             /**
              * Required
              * @default false
@@ -9256,6 +10345,16 @@ export interface components {
              * @default false
              */
             writable: boolean;
+        };
+        /** FilePreview */
+        FilePreview: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "image" | "pdf";
+            /** Url */
+            url: string;
         };
         /** FingerprintRequest */
         FingerprintRequest: {
@@ -9346,6 +10445,27 @@ export interface components {
             /** Url */
             url: string;
         };
+        /** GradeComponentView */
+        GradeComponentView: {
+            /** Exam At */
+            exam_at: string | null;
+            /** Exam Id */
+            exam_id: number | null;
+            /** Exam Title */
+            exam_title: string | null;
+            /** Grade */
+            grade: string | null;
+            /** Id */
+            id: number;
+            /** Revision */
+            revision: number;
+            /** Share */
+            share: string;
+            /** Title */
+            title: string;
+            /** Weight */
+            weight: string | null;
+        };
         /** GradeDashboard */
         GradeDashboard: {
             /** Average */
@@ -9375,12 +10495,24 @@ export interface components {
             archived_at: string | null;
             /** Attempt */
             attempt: number | null;
+            /** Components */
+            components: components["schemas"]["GradeComponentView"][];
+            /** Course Id */
+            course_id: number | null;
+            /** Course Name */
+            course_name: string | null;
             /** Ects */
             ects: string;
+            /** Entered Weight */
+            entered_weight: string | null;
             /** Grade */
             grade: string | null;
+            /** Graded Share */
+            graded_share: string;
             /** Id */
             id: number;
+            /** Interim Grade */
+            interim_grade: string | null;
             /** Revision */
             revision: number;
             /** Semester Id */
@@ -9744,6 +10876,17 @@ export interface components {
             /** Note Id */
             note_id?: string | null;
         };
+        /** JotCountsView */
+        JotCountsView: {
+            /** All */
+            all: number;
+            /** Incorporated */
+            incorporated: number;
+            /** Open */
+            open: number;
+            /** Week */
+            week: number;
+        };
         /** JotInput */
         JotInput: {
             /** Body */
@@ -9764,6 +10907,8 @@ export interface components {
         };
         /** JotSearchHitView */
         JotSearchHitView: {
+            /** Code */
+            code?: string | null;
             /** Course Id */
             course_id: number | null;
             /** Course Name */
@@ -9787,10 +10932,19 @@ export interface components {
             /** Semester Name */
             semester_name: string | null;
         };
+        /** JotStatusInput */
+        JotStatusInput: {
+            /** Incorporated */
+            incorporated: boolean;
+            /** Note Id */
+            note_id?: string | null;
+        };
         /** JotView */
         JotView: {
             /** Body */
             body: string;
+            /** Code */
+            code?: string | null;
             /** Course Id */
             course_id: number | null;
             /**
@@ -9800,6 +10954,10 @@ export interface components {
             created_at: string;
             /** Id */
             id: string;
+            /** Incorporated At */
+            incorporated_at?: string | null;
+            /** Incorporated Note Id */
+            incorporated_note_id?: string | null;
             /**
              * Kind
              * @enum {string}
@@ -9819,6 +10977,7 @@ export interface components {
         };
         /** JotsView */
         JotsView: {
+            counts?: components["schemas"]["JotCountsView"] | null;
             /** Courses */
             courses: components["schemas"]["CourseView"][];
             /** Jots */
@@ -9969,6 +11128,56 @@ export interface components {
             /** Questions */
             questions: components["schemas"]["LearningQuestionView"][];
         };
+        /** LibraryFile */
+        LibraryFile: {
+            /** Clip Id */
+            clip_id?: string | null;
+            /** Clip Revision */
+            clip_revision?: number | null;
+            /** Course Id */
+            course_id?: number | null;
+            /** Course Name */
+            course_name?: string | null;
+            /** Download Url */
+            download_url?: string | null;
+            /** Drop Name */
+            drop_name?: string | null;
+            /** Filename */
+            filename?: string | null;
+            /**
+             * Imported
+             * @default true
+             */
+            imported: boolean;
+            /** Key */
+            key: string;
+            /**
+             * Modified At
+             * Format: date-time
+             */
+            modified_at: string;
+            /** Name */
+            name: string;
+            /** Open Url */
+            open_url?: string | null;
+            preview?: components["schemas"]["FilePreview"] | null;
+            /**
+             * Removed Upstream
+             * @default false
+             */
+            removed_upstream: boolean;
+            /** Resource Id */
+            resource_id?: number | null;
+            /** Size */
+            size?: number | null;
+            /**
+             * Type
+             * @enum {string}
+             */
+            type: "file" | "link";
+            /** Url */
+            url?: string | null;
+        };
         /** LinkInput */
         LinkInput: {
             /** From Id */
@@ -9977,7 +11186,7 @@ export interface components {
              * From Type
              * @enum {string}
              */
-            from_type: "course" | "resource" | "jot" | "note" | "project" | "topic" | "assignment" | "exam" | "exercise" | "coding_task" | "coding_attempt" | "assessment_task" | "assessment_attempt";
+            from_type: "course" | "resource" | "jot" | "note" | "project" | "topic" | "assignment" | "exam" | "exercise" | "coding_task" | "coding_attempt" | "assessment_task" | "assessment_attempt" | "task" | "deadline" | "voice_memo" | "clip";
             /**
              * Relation
              * @default related
@@ -9990,7 +11199,7 @@ export interface components {
              * To Type
              * @enum {string}
              */
-            to_type: "course" | "resource" | "jot" | "note" | "project" | "topic" | "assignment" | "exam" | "exercise" | "coding_task" | "coding_attempt" | "assessment_task" | "assessment_attempt";
+            to_type: "course" | "resource" | "jot" | "note" | "project" | "topic" | "assignment" | "exam" | "exercise" | "coding_task" | "coding_attempt" | "assessment_task" | "assessment_attempt" | "task" | "deadline" | "voice_memo" | "clip";
         };
         /** LinkItemView */
         LinkItemView: {
@@ -10019,6 +11228,8 @@ export interface components {
         };
         /** LinkTargetView */
         LinkTargetView: {
+            /** Context */
+            context?: string | null;
             /** Id */
             id: string;
             /** Title */
@@ -10027,7 +11238,7 @@ export interface components {
              * Type
              * @enum {string}
              */
-            type: "course" | "resource" | "jot" | "note" | "project" | "topic" | "assignment" | "exam" | "exercise" | "coding_task" | "coding_attempt" | "assessment_task" | "assessment_attempt";
+            type: "course" | "resource" | "jot" | "note" | "project" | "topic" | "assignment" | "exam" | "exercise" | "coding_task" | "coding_attempt" | "assessment_task" | "assessment_attempt" | "task" | "deadline" | "voice_memo" | "clip";
             /** Url */
             url: string;
         };
@@ -10446,6 +11657,8 @@ export interface components {
         ModuleUpdate: {
             /** Attempt */
             attempt?: number | null;
+            /** Course Id */
+            course_id?: number | null;
             /** Ects */
             ects: number | string;
             /** Expected Revision */
@@ -10510,6 +11723,36 @@ export interface components {
             enabled: boolean;
             /** Scope */
             scope: string;
+        };
+        /** NewCardInput */
+        NewCardInput: {
+            /** Back */
+            back: string;
+            /** Front */
+            front: string;
+            /**
+             * Mutation Id
+             * Format: uuid
+             */
+            mutation_id: string;
+        };
+        /** NewCardResponse */
+        NewCardResponse: {
+            /** Already Applied */
+            already_applied: boolean;
+            card: components["schemas"]["StudyCard"];
+        };
+        /** NewDeck */
+        NewDeck: {
+            /** Deck Id */
+            deck_id: number;
+            /** Name */
+            name: string;
+        };
+        /** NewDeckInput */
+        NewDeckInput: {
+            /** Name */
+            name: string;
         };
         /** NoteCardInput */
         NoteCardInput: {
@@ -10672,6 +11915,8 @@ export interface components {
         };
         /** NoteSearchHitView */
         NoteSearchHitView: {
+            /** Code */
+            code?: string | null;
             /** Course Id */
             course_id: number;
             /** Course Name */
@@ -10689,6 +11934,8 @@ export interface components {
         };
         /** NoteSummaryView */
         NoteSummaryView: {
+            /** Code */
+            code?: string | null;
             /** Course Id */
             course_id: number;
             /** Course Name */
@@ -10702,6 +11949,8 @@ export interface components {
             current_revision: number;
             /** Id */
             id: string;
+            /** Preview */
+            preview?: string | null;
             /** Resource Id */
             resource_id: number | null;
             /** Title */
@@ -10913,6 +12162,13 @@ export interface components {
             /** Skipped */
             skipped: number;
         };
+        /** OwnFiles */
+        OwnFiles: {
+            /** Files */
+            files: components["schemas"]["LibraryFile"][];
+            /** Folder */
+            folder: string;
+        };
         /** PackageResource */
         PackageResource: {
             /** Course Id */
@@ -11003,6 +12259,8 @@ export interface components {
             source: string;
             /** Title */
             title: string;
+            /** Url */
+            url: string | null;
         };
         /** PhaseImpact */
         PhaseImpact: {
@@ -11024,6 +12282,45 @@ export interface components {
             old_starts_at: string;
             /** Phase Label */
             phase_label: string;
+        };
+        /** PinView */
+        PinView: {
+            /** Course Id */
+            course_id: number | null;
+            /** Course Name */
+            course_name: string | null;
+            /**
+             * Done
+             * @default false
+             */
+            done: boolean;
+            /** Due At */
+            due_at?: string | null;
+            /** Due On */
+            due_on?: string | null;
+            /** Filename */
+            filename?: string | null;
+            /** Id */
+            id: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "course" | "resource" | "note" | "jot" | "task" | "assignment" | "deadline" | "exam" | "project" | "topic" | "exercise" | "assessment_task" | "assessment_attempt" | "coding_task" | "coding_attempt" | "collection" | "voice" | "clip";
+            /**
+             * Pinned At
+             * Format: date-time
+             */
+            pinned_at: string;
+            /** Title */
+            title: string;
+            /** Url */
+            url: string;
+        };
+        /** PinsView */
+        PinsView: {
+            /** Pins */
+            pins: components["schemas"]["PinView"][];
         };
         /** PortalCapture */
         PortalCapture: {
@@ -11260,6 +12557,39 @@ export interface components {
             name: string;
             /** Url */
             url: string;
+        };
+        /** ProgressChange */
+        ProgressChange: {
+            /** Expected Revision */
+            expected_revision: number;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "not_started" | "in_progress" | "submitted" | "graded";
+        };
+        /** ProgressView */
+        ProgressView: {
+            /** Assignment Id */
+            assignment_id: number;
+            /** Moodle Checked At */
+            moodle_checked_at: string | null;
+            /** Moodle Status */
+            moodle_status: string | null;
+            /**
+             * Origin
+             * @enum {string}
+             */
+            origin: "own" | "moodle" | "default";
+            /** Revision */
+            revision: number;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "not_started" | "in_progress" | "submitted" | "graded";
+            /** Updated At */
+            updated_at: string | null;
         };
         /** ProjectAssignmentView */
         ProjectAssignmentView: {
@@ -11506,6 +12836,64 @@ export interface components {
             /** Status */
             status: string;
         };
+        /** RankedHitView */
+        RankedHitView: {
+            /** Course Id */
+            course_id: number | null;
+            /** Course Name */
+            course_name: string | null;
+            /** Date */
+            date: string | null;
+            /** Date Role */
+            date_role: ("updated" | "due" | "starts") | null;
+            /** Done */
+            done: boolean;
+            /** Excerpt */
+            excerpt: string | null;
+            /** External */
+            external: boolean;
+            /**
+             * Group
+             * @enum {string}
+             */
+            group: "notes" | "material" | "tasks" | "dates" | "cards" | "courses" | "other";
+            /** Href */
+            href: string;
+            /** Id */
+            id: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "course" | "note" | "course_note" | "jot" | "document" | "annotation" | "clip" | "task" | "assignment" | "event" | "deadline" | "exam" | "card" | "announcement" | "project" | "exercise" | "coding_task" | "assessment_task" | "mail";
+            /** Page */
+            page: number | null;
+            /** Removed */
+            removed: boolean;
+            /** Semester Name */
+            semester_name: string | null;
+            /** Title */
+            title: string;
+            /** Version Id */
+            version_id: number | null;
+        };
+        /** RankedSearchView */
+        RankedSearchView: {
+            /** Capped */
+            capped: string[];
+            /** Counts */
+            counts: {
+                [key: string]: number;
+            };
+            /** Hits */
+            hits: components["schemas"]["RankedHitView"][];
+            /** Partial */
+            partial: boolean;
+            /** Skipped */
+            skipped: string[];
+            /** Took Ms */
+            took_ms: number;
+        };
         /** ReadAllInput */
         ReadAllInput: {
             /** Through Id */
@@ -11551,6 +12939,18 @@ export interface components {
             expected_revision: number;
             /** Reflection */
             reflection: string;
+        };
+        /** RegistrationView */
+        RegistrationView: {
+            /**
+             * Checked At
+             * Format: date-time
+             */
+            checked_at: string;
+            /** Proof Id */
+            proof_id: string | null;
+            /** Status */
+            status: string;
         };
         /** RelatedNoteView */
         RelatedNoteView: {
@@ -12041,16 +13441,34 @@ export interface components {
         };
         /** SemesterEctsView */
         SemesterEctsView: {
+            /** Average */
+            average: string | null;
+            /**
+             * Average Basis
+             * @enum {string}
+             */
+            average_basis: "no_grades" | "ects" | "entered_weight";
             /** Earned Ects */
             earned_ects: string;
+            /** Graded Count */
+            graded_count: number;
             /** Hypothetical Ects */
             hypothetical_ects: string;
+            /**
+             * Is Current
+             * @default false
+             */
+            is_current: boolean;
+            /** Module Count */
+            module_count: number;
             /** Planned Ects */
             planned_ects: string;
             /** Semester Id */
             semester_id: number | null;
             /** Semester Name */
             semester_name?: string | null;
+            /** Starts At */
+            starts_at?: string | null;
         };
         /** SemesterInput */
         SemesterInput: {
@@ -12248,6 +13666,7 @@ export interface components {
             deck: string;
             /** Due */
             due: number;
+            editable?: components["schemas"]["StudyCardFaces"] | null;
             /** Front */
             front: string;
             /** Front Html */
@@ -12255,6 +13674,7 @@ export interface components {
             fsrs: components["schemas"]["StudyFSRS"];
             /** Id */
             id: number;
+            intervals?: components["schemas"]["StudyIntervals"] | null;
             /** Note Id */
             note_id: number;
             /** Queue */
@@ -12263,6 +13683,13 @@ export interface components {
             source?: components["schemas"]["ManualCardSource"] | components["schemas"]["NoteCardSource"] | null;
             /** Tags */
             tags: string[];
+        };
+        /** StudyCardFaces */
+        StudyCardFaces: {
+            /** Back */
+            back: string;
+            /** Front */
+            front: string;
         };
         /** StudyCounts */
         StudyCounts: {
@@ -12325,6 +13752,20 @@ export interface components {
             stability: number;
             /** State */
             state: number;
+        };
+        /**
+         * StudyIntervals
+         * @description Seconds until the card returns, per answer button, as Anki would schedule it.
+         */
+        StudyIntervals: {
+            /** Again */
+            again: number;
+            /** Easy */
+            easy: number;
+            /** Good */
+            good: number;
+            /** Hard */
+            hard: number;
         };
         /** StudyProgramChoice */
         StudyProgramChoice: {
@@ -12621,6 +14062,136 @@ export interface components {
             snapshot: components["schemas"]["SnapshotHealthView"];
             sync_continuity: components["schemas"]["SyncContinuityView"];
         };
+        /** TaskAttachmentView */
+        TaskAttachmentView: {
+            /** Mime Type */
+            mime_type: string | null;
+            /** Name */
+            name: string;
+            /** Removed Upstream */
+            removed_upstream: boolean;
+            /** Resource Id */
+            resource_id: number;
+            /** Size */
+            size: number | null;
+            /** Version Id */
+            version_id: number | null;
+        };
+        /** TaskChange */
+        TaskChange: {
+            /** Course Id */
+            course_id?: number | null;
+            /** Due On */
+            due_on?: string | null;
+            /** Expected Revision */
+            expected_revision: number;
+            /** Labels */
+            labels?: string[] | null;
+            /** Notes */
+            notes?: string | null;
+            /** Status */
+            status?: ("open" | "doing" | "done") | null;
+            /** Title */
+            title?: string | null;
+        };
+        /** TaskInput */
+        TaskInput: {
+            /** Course Id */
+            course_id?: number | null;
+            /** Due On */
+            due_on?: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Labels */
+            labels?: string[];
+            /**
+             * Notes
+             * @default
+             */
+            notes: string;
+            /** Parent Id */
+            parent_id?: string | null;
+            /** Title */
+            title: string;
+        };
+        /** TaskMove */
+        TaskMove: {
+            /** Before Id */
+            before_id: string | null;
+            /** Expected Revision */
+            expected_revision: number;
+            /** Status */
+            status?: ("open" | "doing" | "done") | null;
+        };
+        /** TaskSubmissionView */
+        TaskSubmissionView: {
+            /**
+             * Checked At
+             * Format: date-time
+             */
+            checked_at: string;
+            /** Extension At */
+            extension_at: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "none" | "draft" | "submitted" | "graded" | "unclear";
+            /** Submitted At */
+            submitted_at: string | null;
+        };
+        /** TaskView */
+        TaskView: {
+            /** Completed At */
+            completed_at: string | null;
+            /** Course Id */
+            course_id: number | null;
+            /** Course Name */
+            course_name: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Due On */
+            due_on: string | null;
+            /** Id */
+            id: string;
+            /** Labels */
+            labels: string[];
+            /** Notes */
+            notes: string;
+            /** Parent Id */
+            parent_id: string | null;
+            /** Position */
+            position: number;
+            /** Revision */
+            revision: number;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "open" | "doing" | "done";
+            /** Subtask Done */
+            subtask_done: number;
+            /** Subtask Total */
+            subtask_total: number;
+            /** Title */
+            title: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+        };
+        /** TasksView */
+        TasksView: {
+            /** Tasks */
+            tasks: components["schemas"]["TaskView"][];
+        };
         /** TimetableEvent */
         TimetableEvent: {
             /**
@@ -12770,7 +14341,7 @@ export interface components {
              * Kind
              * @enum {string}
              */
-            kind: "note" | "jot";
+            kind: "note" | "jot" | "task";
             /** Title */
             title: string;
         };
@@ -12789,7 +14360,7 @@ export interface components {
              * Kind
              * @enum {string}
              */
-            kind: "note" | "jot";
+            kind: "note" | "jot" | "task";
         };
         /** UniversityProfileView */
         UniversityProfileView: {
@@ -12944,6 +14515,8 @@ export interface components {
         app__grades__api__ModuleInput: {
             /** Attempt */
             attempt?: number | null;
+            /** Course Id */
+            course_id?: number | null;
             /** Ects */
             ects: number | string;
             /** Grade */
@@ -13874,7 +15447,7 @@ export interface operations {
                 "x-unios-mcp-token"?: string;
             };
             path: {
-                kind: "course" | "resource" | "jot" | "note" | "project" | "topic" | "assignment" | "exam" | "exercise" | "coding_task" | "coding_attempt" | "assessment_task" | "assessment_attempt";
+                kind: "course" | "resource" | "jot" | "note" | "project" | "topic" | "assignment" | "exam" | "exercise" | "coding_task" | "coding_attempt" | "assessment_task" | "assessment_attempt" | "task" | "deadline" | "voice_memo" | "clip";
                 object_id: string;
                 action_id: string;
             };
@@ -15576,6 +17149,122 @@ export interface operations {
             };
         };
     };
+    summaries_api_anki_study_decks_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeckSummariesResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    create_deck_api_anki_study_decks_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewDeckInput"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NewDeck"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    write_card_api_anki_study_decks__deck_id__cards_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                deck_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewCardInput"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NewCardResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     due_api_anki_study_due_get: {
         parameters: {
             query?: {
@@ -16010,6 +17699,72 @@ export interface operations {
             };
         };
     };
+    read_progress_api_assignments__assignment_id__progress_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                assignment_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProgressView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    change_progress_api_assignments__assignment_id__progress_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                assignment_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProgressChange"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProgressView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     get_backup_api_backup_get: {
         parameters: {
             query?: never;
@@ -16232,7 +17987,7 @@ export interface operations {
     preview_api_collections_preview_get: {
         parameters: {
             query: {
-                kind: "all" | "topics" | "materials" | "deadlines" | "questions" | "notes" | "cards";
+                kind: "all" | "topics" | "materials" | "deadlines" | "questions" | "notes" | "cards" | "tasks";
                 view?: "list" | "table" | "cards" | "board" | "calendar";
                 course_id?: number | null;
                 days?: number | null;
@@ -16253,6 +18008,8 @@ export interface operations {
                 unread_only?: boolean;
                 has_questions?: boolean;
                 submission_filter?: "all" | "unsubmitted";
+                task_due?: "all" | "overdue" | "today" | "week" | "undated";
+                query?: string;
             };
             header?: never;
             path?: never;
@@ -16635,6 +18392,37 @@ export interface operations {
             };
         };
     };
+    course_list_api_course_overview_get: {
+        parameters: {
+            query?: {
+                include_inactive?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CourseListView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     courses_api_courses_get: {
         parameters: {
             query?: {
@@ -16977,6 +18765,37 @@ export interface operations {
             };
         };
     };
+    course_summary_api_courses__course_id__summary_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                course_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CourseSummaryView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     proposals_api_deadline_proposals_get: {
         parameters: {
             query?: never;
@@ -17079,6 +18898,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["DeadlinesView"];
+                };
+            };
+        };
+    };
+    overview_api_deadlines_overview_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeadlineOverview"];
                 };
             };
         };
@@ -17227,6 +19066,39 @@ export interface operations {
             };
         };
     };
+    upload_file_api_drop_upload_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_upload_file_api_drop_upload_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DropFileView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     assign_file_api_drop__name__assign_post: {
         parameters: {
             query?: never;
@@ -17262,6 +19134,37 @@ export interface operations {
             };
         };
     };
+    preview_file_api_drop__name__preview_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                name: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_entities_route_api_entities__kind__get: {
         parameters: {
             query?: {
@@ -17271,7 +19174,7 @@ export interface operations {
             };
             header?: never;
             path: {
-                kind: "course" | "resource" | "jot" | "note" | "project" | "topic" | "assignment" | "exam" | "exercise" | "coding_task" | "coding_attempt" | "assessment_task" | "assessment_attempt";
+                kind: "course" | "resource" | "jot" | "note" | "project" | "topic" | "assignment" | "exam" | "exercise" | "coding_task" | "coding_attempt" | "assessment_task" | "assessment_attempt" | "task" | "deadline" | "voice_memo" | "clip";
             };
             cookie?: never;
         };
@@ -17304,7 +19207,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                kind: "course" | "resource" | "jot" | "note" | "project" | "topic" | "assignment" | "exam" | "exercise" | "coding_task" | "coding_attempt" | "assessment_task" | "assessment_attempt";
+                kind: "course" | "resource" | "jot" | "note" | "project" | "topic" | "assignment" | "exam" | "exercise" | "coding_task" | "coding_attempt" | "assessment_task" | "assessment_attempt" | "task" | "deadline" | "voice_memo" | "clip";
                 object_id: string;
             };
             cookie?: never;
@@ -17338,7 +19241,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                kind: "course" | "resource" | "jot" | "note" | "project" | "topic" | "assignment" | "exam" | "exercise" | "coding_task" | "coding_attempt" | "assessment_task" | "assessment_attempt";
+                kind: "course" | "resource" | "jot" | "note" | "project" | "topic" | "assignment" | "exam" | "exercise" | "coding_task" | "coding_attempt" | "assessment_task" | "assessment_attempt" | "task" | "deadline" | "voice_memo" | "clip";
                 object_id: string;
             };
             cookie?: never;
@@ -17370,7 +19273,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                kind: "course" | "resource" | "jot" | "note" | "project" | "topic" | "assignment" | "exam" | "exercise" | "coding_task" | "coding_attempt" | "assessment_task" | "assessment_attempt";
+                kind: "course" | "resource" | "jot" | "note" | "project" | "topic" | "assignment" | "exam" | "exercise" | "coding_task" | "coding_attempt" | "assessment_task" | "assessment_attempt" | "task" | "deadline" | "voice_memo" | "clip";
                 object_id: string;
                 action_id: string;
             };
@@ -17405,7 +19308,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                kind: "course" | "resource" | "jot" | "note" | "project" | "topic" | "assignment" | "exam" | "exercise" | "coding_task" | "coding_attempt" | "assessment_task" | "assessment_attempt";
+                kind: "course" | "resource" | "jot" | "note" | "project" | "topic" | "assignment" | "exam" | "exercise" | "coding_task" | "coding_attempt" | "assessment_task" | "assessment_attempt" | "task" | "deadline" | "voice_memo" | "clip";
                 object_id: string;
                 action_id: string;
             };
@@ -17458,6 +19361,308 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ActivityItem"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    entry_api_entries__code__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EntryView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    overview_api_exams_get: {
+        parameters: {
+            query?: {
+                include_archived?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExamsView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_exam_api_exams_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExamInput"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExamView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    change_exam_api_exams__exam_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                exam_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExamChange"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExamView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    archive_exam_api_exams__exam_id__archive_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                exam_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExamRevision"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExamView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    plan_block_api_exams__exam_id__blocks_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                exam_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExamBlockInput"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExamView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    remove_block_api_exams__exam_id__blocks__block_id__remove_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                exam_id: number;
+                block_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExamView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    set_decks_api_exams__exam_id__decks_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                exam_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExamDecksInput"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExamView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    restore_exam_api_exams__exam_id__restore_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                exam_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExamRevision"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExamView"];
                 };
             };
             /** @description Validation Error */
@@ -17588,6 +19793,111 @@ export interface operations {
             };
         };
     };
+    change_component_api_grades_components__component_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                component_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ComponentChange"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GradeModuleView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    archive_component_api_grades_components__component_id__archive_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                component_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ArchiveInput"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GradeModuleView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    restore_component_api_grades_components__component_id__restore_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                component_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ArchiveInput"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GradeModuleView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     scenario_api_grades_scenario_post: {
         parameters: {
             query?: never;
@@ -17668,6 +19978,76 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["ArchiveInput"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GradeModuleView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_component_api_grades__module_id__components_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                module_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ComponentInput"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GradeModuleView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    link_course_api_grades__module_id__course_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                module_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CourseLinkInput"];
             };
         };
         responses: {
@@ -18267,6 +20647,7 @@ export interface operations {
                 offset?: number;
                 limit?: number;
                 jot_id?: string | null;
+                preset?: "open" | "incorporated" | "week" | "all";
             };
             header?: never;
             path?: never;
@@ -18339,6 +20720,41 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["JotAssignmentInput"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JotView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    set_status_api_jots__jot_id__status_patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                jot_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["JotStatusInput"];
             };
         };
         responses: {
@@ -20080,6 +22496,61 @@ export interface operations {
             };
         };
     };
+    documents_api_library_documents_get: {
+        parameters: {
+            query?: {
+                collection?: number | null;
+                q?: string;
+                sort?: "date" | "name";
+                offset?: number;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Documents"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    own_files_api_library_own_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OwnFiles"];
+                };
+            };
+        };
+    };
     create_link_api_links_post: {
         parameters: {
             query?: never;
@@ -20149,7 +22620,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                kind: "course" | "resource" | "jot" | "note" | "project" | "topic" | "assignment" | "exam" | "exercise" | "coding_task" | "coding_attempt" | "assessment_task" | "assessment_attempt";
+                kind: "course" | "resource" | "jot" | "note" | "project" | "topic" | "assignment" | "exam" | "exercise" | "coding_task" | "coding_attempt" | "assessment_task" | "assessment_attempt" | "task" | "deadline" | "voice_memo" | "clip";
                 object_id: string;
             };
             cookie?: never;
@@ -20210,7 +22681,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                kind: "course" | "resource" | "jot" | "note" | "project" | "topic" | "assignment" | "exam" | "exercise" | "coding_task" | "coding_attempt" | "assessment_task" | "assessment_attempt";
+                kind: "course" | "resource" | "jot" | "note" | "project" | "topic" | "assignment" | "exam" | "exercise" | "coding_task" | "coding_attempt" | "assessment_task" | "assessment_attempt" | "task" | "deadline" | "voice_memo" | "clip";
                 object_id: string;
             };
             cookie?: never;
@@ -20224,6 +22695,38 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["LinkItemView"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_context_api_links__kind___object_id__context_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                kind: "course" | "resource" | "jot" | "note" | "project" | "topic" | "assignment" | "exam" | "exercise" | "coding_task" | "coding_attempt" | "assessment_task" | "assessment_attempt" | "task" | "deadline" | "voice_memo" | "clip";
+                object_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ContextItemView"][];
                 };
             };
             /** @description Validation Error */
@@ -21412,6 +23915,8 @@ export interface operations {
                 offset?: number;
                 limit?: number;
                 q?: string;
+                sort?: "title" | "course" | "updated";
+                order?: "asc" | "desc";
             };
             header?: never;
             path?: never;
@@ -22004,6 +24509,88 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["PeekView"];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_pins_api_pins_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PinsView"];
+                };
+            };
+        };
+    };
+    pin_api_pins__kind___object_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                kind: "course" | "resource" | "note" | "jot" | "task" | "assignment" | "deadline" | "exam" | "project" | "topic" | "exercise" | "assessment_task" | "assessment_attempt" | "coding_task" | "coding_attempt" | "collection" | "voice" | "clip";
+                object_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PinView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    unpin_api_pins__kind___object_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                kind: "course" | "resource" | "note" | "jot" | "task" | "assignment" | "deadline" | "exam" | "project" | "topic" | "exercise" | "assessment_task" | "assessment_attempt" | "coding_task" | "coding_attempt" | "collection" | "voice" | "clip";
+                object_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {
@@ -23039,7 +25626,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                kind: "course" | "resource" | "jot" | "note" | "project" | "topic" | "assignment" | "exam" | "exercise" | "coding_task" | "coding_attempt" | "assessment_task" | "assessment_attempt";
+                kind: "course" | "resource" | "jot" | "note" | "project" | "topic" | "assignment" | "exam" | "exercise" | "coding_task" | "coding_attempt" | "assessment_task" | "assessment_attempt" | "task" | "deadline" | "voice_memo" | "clip";
             };
             cookie?: never;
         };
@@ -23115,6 +25702,46 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["OfflineSearchIndexView"];
+                };
+            };
+        };
+    };
+    ranked_api_search_ranked_get: {
+        parameters: {
+            query?: {
+                q?: string;
+                group?: ("notes" | "material" | "tasks" | "dates" | "cards" | "courses" | "other") | null;
+                course_id?: number | null;
+                semester_id?: number | null;
+                label?: string[] | null;
+                questions?: boolean;
+                before?: string | null;
+                titles_only?: boolean;
+                exclude?: ("course" | "note" | "course_note" | "jot" | "document" | "annotation" | "clip" | "task" | "assignment" | "event" | "deadline" | "exam" | "card" | "announcement" | "project" | "exercise" | "coding_task" | "assessment_task" | "mail")[] | null;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RankedSearchView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
@@ -23911,6 +26538,191 @@ export interface operations {
             };
         };
     };
+    list_tasks_api_tasks_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TasksView"];
+                };
+            };
+        };
+    };
+    create_task_api_tasks_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TaskInput"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TaskView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_task_api_tasks__task_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                task_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TaskView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    change_task_api_tasks__task_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                task_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TaskChange"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TaskView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    move_task_api_tasks__task_id__move_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                task_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TaskMove"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TaskView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    trash_task_api_tasks__task_id__trash_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                task_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TrashedView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     undo_change_api_timetable_changes__identifier__undo_post: {
         parameters: {
             query?: never;
@@ -23946,6 +26758,7 @@ export interface operations {
         parameters: {
             query: {
                 day: string;
+                days?: number;
             };
             header?: never;
             path?: never;
@@ -24302,7 +27115,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                kind: "note" | "jot";
+                kind: "note" | "jot" | "task";
                 item_id: string;
             };
             cookie?: never;
@@ -24332,7 +27145,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                kind: "note" | "jot";
+                kind: "note" | "jot" | "task";
                 item_id: string;
             };
             cookie?: never;

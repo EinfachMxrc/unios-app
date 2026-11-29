@@ -12,7 +12,7 @@ import { PersonalTaskStatus } from './PersonalTaskStatus'
 import '@/i18n'
 
 vi.mock('@/hooks/host', () => ({ useWritableHost: () => true }))
-const path = '/api/metadata/assignment/7'
+const path = '/api/metadata/deadline/7'
 let metadata: TaskMetadata
 let writes: Record<string, unknown>[]
 beforeEach(() => {
@@ -21,7 +21,7 @@ beforeEach(() => {
   markHostVerified(1)
   setRuntimeVerified(true)
   metadata = {
-    object_type: 'assignment',
+    object_type: 'deadline',
     object_id: '7',
     revision: 0,
     tags: ['math'],
@@ -60,8 +60,8 @@ afterEach(() => {
 async function show(withStatus = false) {
   render(
     <QueryClientProvider client={queryClient}>
-      {withStatus && <PersonalTaskStatus kind="assignment" id={7} />}
-      <MetadataEditor kind="assignment" id="7" />
+      {withStatus && <PersonalTaskStatus id={7} />}
+      <MetadataEditor kind="deadline" id="7" />
     </QueryClientProvider>,
   )
   fireEvent.click(screen.getByText('Tags & Eigenschaften'))
@@ -130,4 +130,21 @@ it('uses the draft baseline for CAS, keeps the failed draft and clears the error
   await waitFor(() => expect(tags.value).toBe('#external-confirmed'))
   expect(screen.queryByRole('alert')).toBeNull()
   expect((screen.getByRole('combobox', { name: 'Status' }) as HTMLSelectElement).value).toBe('done')
+})
+
+it('leaves an assignment without a second status field beside its hand-in status', async () => {
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async (url: string) =>
+      Response.json(url === '/api/metadata/tags' ? [] : { ...metadata, object_type: 'assignment' }),
+    ),
+  )
+  render(
+    <QueryClientProvider client={queryClient}>
+      <MetadataEditor kind="assignment" id="7" />
+    </QueryClientProvider>,
+  )
+  fireEvent.click(screen.getByText('Tags & Eigenschaften'))
+  await waitFor(() => expect(screen.getByRole('combobox', { name: 'Priorität' })).toBeTruthy())
+  expect(screen.queryByRole('combobox', { name: 'Status' })).toBeNull()
 })

@@ -2,21 +2,31 @@
 
 import { expect, test } from './fixtures'
 
-test('host preferences save without restart and remain readable on mobile', async ({ page }) => {
-  await page.goto('/settings#reminders')
-  await page.getByText('Details: Sync und Sicherung', { exact: true }).click()
-  const interval = page.getByLabel('Synchronisation alle Minuten')
+test('host preferences save row by row without restart and remain readable on mobile', async ({ page }) => {
+  await page.goto('/settings#connections')
+  await page.locator('#connections').getByText('Erweitert', { exact: true }).click()
+  const interval = page.getByLabel('Synchronisation alle Minuten', { exact: true })
   await expect(interval).toHaveValue('60')
   await interval.fill('30')
-  await page.getByLabel('Fristwarnung (Tage vorher)').fill('7, 2')
-  await page.getByRole('button', { name: 'Einstellungen speichern' }).click()
-  await expect(page.getByRole('status')).toContainText('aktiv')
-  await interval.fill('31')
+  await interval.press('Enter')
+  await expect(page.getByRole('status').filter({ hasText: 'aktiv' })).toBeVisible()
+  await interval.fill('3')
+  await interval.press('Enter')
+  await expect(page.getByRole('alert')).toContainText('zwischen 5 und 1440')
+  await interval.fill('30')
   await expect(page.getByRole('status').filter({ hasText: 'aktiv' })).toHaveCount(0)
+
+  await page.goto('/settings#calendar')
+  const warnings = page.getByLabel('Fristwarnung (Tage vorher)', { exact: true })
+  await warnings.fill('7, 2')
+  await warnings.blur()
+  await expect(page.getByRole('status').filter({ hasText: 'aktiv' })).toBeVisible()
+
   await page.reload()
-  await page.getByText('Details: Sync und Sicherung', { exact: true }).click()
-  await expect(page.getByLabel('Synchronisation alle Minuten')).toHaveValue('30')
-  await expect(page.getByLabel('Fristwarnung (Tage vorher)')).toHaveValue('7, 2')
+  await expect(page.getByLabel('Fristwarnung (Tage vorher)', { exact: true })).toHaveValue('7, 2')
+  await page.goto('/settings#connections')
+  await page.locator('#connections').getByText('Erweitert', { exact: true }).click()
+  await expect(page.getByLabel('Synchronisation alle Minuten', { exact: true })).toHaveValue('30')
   await page.setViewportSize({ width: 390, height: 844 })
   await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390)
 })

@@ -25,7 +25,7 @@ test('Erwähnung wird per Klick zu einem versionierten Rückverweis', async ({ p
   const sourceId = (await source.json()).note.id
 
   await page.goto(`/notes?id=${targetId}`)
-  await page.locator('.note-context-details > summary').click()
+  await page.getByRole('button', { name: 'Details einblenden' }).click()
   const references = page.getByRole('region', { name: 'Verweise auf diese Notiz' })
   await expect(references.getByText('Ohne Link erwähnt')).toBeVisible()
   await expect(references.getByText('Heute haben wir Stapelrekursion verwendet.')).toBeVisible()

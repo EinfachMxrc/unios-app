@@ -56,6 +56,33 @@ test('Unklare Abgabe erscheint und lässt sich mit Uhrzeit und Abgabeort bestät
       },
     }),
   )
+  await page.route('**/api/deadlines/overview', (route) =>
+    route.fulfill({
+      json: {
+        groups: [
+          {
+            id: confirmed ? 'later' : 'no_date',
+            total: 1,
+            items: [
+              {
+                key: 'assignment:701',
+                title: task.title,
+                due_at: confirmed ? '2027-03-10T13:45:00Z' : null,
+                course_id: 1,
+                course_name: 'Beispielkurs',
+                assignment_id: 701,
+                deadline_id: confirmed ? 701 : null,
+                url: null,
+                status: 'not_started',
+                origin: 'default',
+                needs_confirmation: !confirmed,
+              },
+            ],
+          },
+        ],
+      },
+    }),
+  )
   await page.route('**/api/assignments/701/deadline', (route) => {
     const payload = route.request().postDataJSON()
     expect(payload.delivery).toBe('in_person')
@@ -64,11 +91,10 @@ test('Unklare Abgabe erscheint und lässt sich mit Uhrzeit und Abgabeort bestät
     return route.fulfill({ json: { ok: true } })
   })
   await page.goto('/deadlines')
-  await page.locator('.deadline-page-switch').getByRole('button', { name: 'Abgaben', exact: true }).click()
-  await expect(page.getByRole('heading', { name: 'Abgaben mit offenem Datum' })).toBeVisible()
+  await expect(page.getByRole('button', { name: /^Ohne Datum/ })).toBeVisible()
   await page.getByText('Termin bestätigen', { exact: true }).first().click()
   await page.locator('input[type=datetime-local]').fill('2027-03-10T14:45')
   await page.getByRole('button', { name: 'Termin bestätigen', exact: true }).click()
-  await expect(page.getByRole('heading', { name: 'Abgaben mit offenem Datum' })).toHaveCount(0)
+  await expect(page.getByRole('button', { name: /^Ohne Datum/ })).toHaveCount(0)
   await expect(page.getByRole('button', { name: task.title, exact: true })).toBeVisible()
 })

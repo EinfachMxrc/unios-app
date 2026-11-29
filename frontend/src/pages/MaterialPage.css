@@ -568,19 +568,6 @@
   background: var(--app-surface-strong);
   color: var(--app-text);
 }
-.reader-connections {
-  border-top: 1px solid var(--app-border);
-  padding-top: 12px;
-}
-.reader-connections > summary {
-  padding: 5px 0;
-  font-size: 0.85rem;
-  font-weight: 600;
-  cursor: pointer;
-}
-.reader-connections[open] > summary {
-  margin-bottom: 10px;
-}
 .material-annotation {
   padding: 12px 0;
   border-bottom: 1px solid var(--app-border);

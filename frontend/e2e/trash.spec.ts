@@ -18,14 +18,17 @@ test('a deleted note can be undone, found in the trash and erased for good', asy
   // Undo brings it straight back and opens it again.
   await undo.getByRole('button', { name: 'Rückgängig' }).click()
   await expect(page.getByRole('heading', { name: 'Papierkorb Probe' })).toBeVisible()
+  await page.getByRole('link', { name: 'Alle Notizen' }).click()
   await expect(page.locator('.note-list-item', { hasText: 'Papierkorb Probe' })).toHaveCount(1)
+  await page.getByRole('link', { name: 'Papierkorb Probe' }).first().click()
 
   // Deleted again, it waits in the trash until it is erased.
   await page.getByRole('button', { name: '„Papierkorb Probe“ in den Papierkorb legen' }).click()
   await page.getByRole('link', { name: 'Papierkorb öffnen' }).click()
   await expect(page).toHaveURL(/\/trash$/)
-  const row = page.getByRole('listitem').filter({ hasText: 'Papierkorb Probe' })
+  const row = page.getByRole('row').filter({ hasText: 'Papierkorb Probe' })
   await expect(row).toContainText('Notiz')
+  await expect(page.getByRole('columnheader', { name: 'Gelöscht' })).toBeVisible()
   const search = await (await page.request.get('/api/search?q=Wegwerfgedanken')).json()
   expect(search.note_results).toEqual([])
 
@@ -51,8 +54,11 @@ test('quick notes go to the same trash and come back from there', async ({ page 
 
   await page.goto('/more')
   await page.getByRole('link', { name: 'Papierkorb' }).click()
-  const row = page.getByRole('listitem').filter({ hasText: 'Bibliotheksbuch zurückgeben' })
+  const row = page.getByRole('row').filter({ hasText: 'Bibliotheksbuch zurückgeben' })
   await expect(row).toContainText('Schnellnotiz')
+  await page.getByRole('searchbox', { name: 'Papierkorb filtern' }).fill('gibt es nicht')
+  await expect(page.getByText('Nichts passt zum Filter')).toBeVisible()
+  await page.getByRole('button', { name: 'Filter zurücksetzen' }).click()
   await row.getByRole('button', { name: 'Wiederherstellen' }).click()
   await expect(page.getByText('„Bibliotheksbuch zurückgeben“ ist wiederhergestellt.')).toBeVisible()
   await page.goto('/jots')

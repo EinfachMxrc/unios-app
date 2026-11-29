@@ -44,13 +44,15 @@ import collections from './locales/de/collections'
 import analytics from './locales/de/analytics'
 import projects from './locales/de/projects'
 import grades from './locales/de/grades'
+import exams from './locales/de/exams'
 import ai from './locales/de/ai'
 import cardQueue from './locales/de/cardQueue'
 import exerciseQueue from './locales/de/exerciseQueue'
 import explanations from './locales/de/explanations'
 import mail from './locales/de/mail'
 import activity from './locales/de/activity'
-import drop from './locales/de/drop'
+import library from './locales/de/library'
+import pins from './locales/de/pins'
 import digest from './locales/de/digest'
 import jots from './locales/de/jots'
 import rules from './locales/de/rules'
@@ -80,6 +82,12 @@ import studyWorkspace from './locales/de/studyWorkspace'
 import reviewUndo from './locales/de/reviewUndo'
 import ownTaskSupport from './locales/de/ownTaskSupport'
 import examImpact from './locales/de/examImpact'
+import tasks from './locales/de/tasks'
+import submissionStatus from './locales/de/submissionStatus'
+import deadlineList from './locales/de/deadlineList'
+import shortcuts from './locales/de/shortcuts'
+import settingsCatalog from './locales/de/settingsCatalog'
+import entry from './locales/de/entry'
 
 export const deResources = {
   lectureCoverage,
@@ -91,6 +99,8 @@ export const deResources = {
   studyWorkspace,
   reviewUndo,
   ownTaskSupport,
+  submissionStatus,
+  deadlineList,
   examImpact,
   quality,
   releaseUpdates,
@@ -128,13 +138,15 @@ export const deResources = {
   analytics,
   projects,
   grades,
+  exams,
   ai,
   cardQueue,
   exerciseQueue,
   explanations,
   mail,
   activity,
-  drop,
+  library,
+  pins,
   digest,
   jots,
   rules,
@@ -156,6 +168,10 @@ export const deResources = {
   addons,
   feedback,
   campus,
+  tasks,
+  shortcuts,
+  settingsCatalog,
+  entry,
 } as const
 
 export type Namespace = keyof typeof deResources

@@ -10,6 +10,7 @@ import { CourseResourceList } from './CourseResourceList'
 vi.mock('@/i18n/useT', () => ({ useT: () => ({ t: (key: string) => key }) }))
 vi.mock('@/api', () => ({ localDate: (value: string) => value }))
 vi.mock('@/components/ResourceHistory', () => ({ ResourceHistory: () => null }))
+vi.mock('@/components/PinButton', () => ({ PinButton: () => null }))
 
 afterEach(cleanup)
 

@@ -3,6 +3,7 @@
 from datetime import UTC, datetime, timedelta
 from urllib.parse import quote
 
+from app.assignments.progress import HANDED_IN, Choice, confirmed, effective
 from app.collections import repository
 from app.collections.cards import due_cards
 from app.collections.schema import (
@@ -13,13 +14,14 @@ from app.collections.schema import (
     CollectionResult,
     CollectionView,
 )
+from app.collections.task_items import task_items
 from app.config import Settings
 from app.db.models import (
     SmartCollection,
     utc_now,
 )
 from app.learning.progress import progress_for_topics
-from app.submissions.service import latest_check
+from app.submissions.service import readable_check
 from app.timeutil import as_utc
 
 
@@ -58,7 +60,8 @@ def _apply(item: SmartCollection, name: str, config: CollectionConfig) -> None:
     item.group_by = config.group_by
     item.any_groups = [group.model_dump(exclude_none=True) for group in config.any_groups]
     item.options = config.model_dump(include={"sort_direction", "visible_fields", "time_filter",
-                                             "unread_only", "has_questions", "submission_filter"})
+                                             "unread_only", "has_questions", "submission_filter",
+                                             "task_due", "query"})
     item.updated_at = utc_now()
 
 
@@ -83,6 +86,14 @@ def _results(session, settings: Settings, config: CollectionConfig, limit: int |
         _sort_items(combined, config)
         return CollectionResult(items=combined[:limit] if limit is not None else combined, total=len(combined))
     items: list[CollectionItem] = []
+    if config.kind == "tasks":
+        # Tasks carry their own labels and status, so the shared object properties below do not apply.
+        items = task_items(repository.view_rows(session, config, now), config,
+                           now.astimezone(settings.timezone).date(), settings.timezone)
+        if config.any_groups:
+            items = [item for item in items if any(_matches(item, group) for group in config.any_groups)]
+        _sort_items(items, config)
+        return CollectionResult(items=items[:limit] if limit is not None else items, total=len(items))
     if config.kind == "topics":
         rows = repository.view_rows(session, config, now)
         progresses = progress_for_topics(session, settings, [topic for topic, _ in rows])
@@ -124,16 +135,26 @@ def _results(session, settings: Settings, config: CollectionConfig, limit: int |
                 status="Eigene Gruppe" if resource.group_category == "own_group" else "Allgemein",
                 source=resource.source, own_group=resource.group_category == "own_group"))
     elif config.kind == "deadlines":
+        choices = repository.assignment_progress(session)
         for deadline, course in repository.view_rows(session, config, now):
-            if config.submission_filter == "unsubmitted":
-                if deadline.assignment_id is None:
-                    continue
-                check = latest_check(settings, deadline.assignment_id)
-                # Missing or unclear checks never mean "not submitted".
-                if check is None or check.status not in {"none", "draft"}:
-                    continue
+            check = None
+            own = None
+            if deadline.assignment_id is not None:
+                check = readable_check(settings, deadline.assignment_id)
+                row = choices.get(deadline.assignment_id)
+                own = Choice(row.status, row.evidence) if row else None
+            handed_in = effective(own, confirmed(check.status if check else None))[0] in HANDED_IN
+            # Missing or unclear checks never mean "not submitted".
+            if config.submission_filter == "unsubmitted" and (
+                    handed_in or check is None or check.status not in {"none", "draft"}):
+                continue
+            # Nothing is late once it is handed in, whether Moodle or the student says so.
+            submitted = handed_in
+            if submitted and config.time_filter == "overdue":
+                continue
             due = as_utc(deadline.due_at)
-            status = "Überfällig" if due < now else "Bald" if due < now + timedelta(days=3) else "Anstehend"
+            status = ("Abgegeben" if submitted else "Überfällig" if due < now
+                      else "Bald" if due < now + timedelta(days=3) else "Anstehend")
             items.append(CollectionItem(id=str(deadline.id), title=deadline.title,
                 subtitle=f"Fällig am {due.astimezone(settings.timezone):%d.%m.%Y}",
                 course_name=course.name if course else None, course_id=course.id if course else None,
@@ -194,7 +215,7 @@ def _sort_items(items: list[CollectionItem], config: CollectionConfig) -> None:
         items.sort(key=lambda item: (item.score is None, item.score if item.score is not None else 101,
                                      item.title.casefold()))
     else:
-        direction = (1 if config.kind == "deadlines" else -1) if config.sort_direction == "auto" else (1 if config.sort_direction == "asc" else -1)
+        direction = (1 if config.kind in ("deadlines", "tasks") else -1) if config.sort_direction == "auto" else (1 if config.sort_direction == "asc" else -1)
         items.sort(key=lambda item: (item.date is None, direction * (item.date.timestamp() if item.date else 0),
                                      item.title.casefold()))
     if config.sort != "date" and config.sort_direction == "desc":

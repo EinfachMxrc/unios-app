@@ -36,9 +36,10 @@ test('existing notes remain readable and editable', async ({ page }, testInfo) =
   await page.getByRole('button', { name: 'Bearbeiten' }).click()
   await page.getByRole('button', { name: 'Schließen', exact: true }).click()
   await page.goto(`/courses/${courseId}`)
-  await expect(
-    page.getByRole('navigation', { name: 'Kursansichten' }).getByRole('link', { name: /Notizen/ }),
-  ).toBeVisible()
+  await page
+    .getByRole('navigation', { name: 'Kursansichten' })
+    .getByRole('link', { name: /Notizen/ })
+    .click()
   await expect(page.getByRole('link', { name: 'Frühere Frage' })).toBeVisible()
 })
 
@@ -52,7 +53,7 @@ test('a new lecture note uses a template and remains searchable', async ({ page 
   await expect(page.getByText('Rekursionsbaum und Terminierung')).toBeVisible()
   await page.screenshot({ path: testInfo.outputPath('note-document.png'), fullPage: true })
   await page.goto('/search?q=Rekursionsbaum')
-  await expect(page.getByRole('link', { name: 'Vorlesung 04' })).toBeVisible()
+  await expect(page.locator('.search-result').getByRole('link', { name: /Vorlesung 04/ })).toBeVisible()
 })
 
 test('a sleeping device reconciles a local draft with a newer host version', async ({ page }) => {

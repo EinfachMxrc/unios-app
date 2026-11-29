@@ -1,7 +1,15 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-from sqlalchemy import select
+from sqlalchemy import select, update
+from sqlalchemy.dialects.sqlite import insert
 
-from app.db.models import Assignment, Deadline
+from app.db.models import (
+    Assignment,
+    AssignmentProgress,
+    AssignmentSubmission,
+    Deadline,
+    ObjectMetadata,
+    utc_now,
+)
 from app.timeutil import as_utc
 
 
@@ -40,3 +48,58 @@ class AssignmentRepository:
             deadline.removed_upstream = False
             coordinator.assert_writer()
             session.commit()
+
+
+class ProgressRepository:
+    def __init__(self, factory):
+        self.factory = factory
+
+    def exists(self, assignment_id: int) -> bool:
+        with self.factory() as session:
+            return session.get(Assignment, assignment_id) is not None
+
+    def find(self, assignment_id: int) -> AssignmentProgress | None:
+        with self.factory() as session:
+            return session.get(AssignmentProgress, assignment_id)
+
+    def mirrored_submission(self, assignment_id: int) -> AssignmentSubmission | None:
+        with self.factory() as session:
+            return session.scalar(select(AssignmentSubmission).where(
+                AssignmentSubmission.assignment_id == assignment_id))
+
+    def save(self, assignment_id: int, expected_revision: int, status: str, evidence: str | None,
+             property_status: str, before_commit) -> bool:
+        """Compare-and-swap on the revision; False means someone else saved first.
+
+        ``property_status`` keeps the assignment's property row in step, in the
+        same transaction, for the readers that only know that column.
+        """
+        with self.factory() as session:
+            values = {"status": status, "evidence": evidence, "updated_at": utc_now()}
+            if expected_revision == 0:
+                inserted = session.scalar(insert(AssignmentProgress)
+                                          .values(assignment_id=assignment_id, revision=1, **values)
+                                          .on_conflict_do_nothing()
+                                          .returning(AssignmentProgress.assignment_id))
+                if inserted is None:
+                    return False
+            else:
+                changed = session.scalar(update(AssignmentProgress)
+                                         .where(AssignmentProgress.assignment_id == assignment_id,
+                                                AssignmentProgress.revision == expected_revision)
+                                         .values(**values, revision=expected_revision + 1)
+                                         .returning(AssignmentProgress.assignment_id))
+                if changed is None:
+                    return False
+            properties = session.scalar(select(ObjectMetadata).where(
+                ObjectMetadata.object_type == "assignment", ObjectMetadata.object_id == str(assignment_id)))
+            if properties is None:
+                properties = ObjectMetadata(object_type="assignment", object_id=str(assignment_id), revision=0)
+                session.add(properties)
+            if properties.workflow_status != property_status:
+                properties.workflow_status = property_status
+                properties.revision += 1
+                properties.updated_at = values["updated_at"]
+            before_commit()
+            session.commit()
+            return True

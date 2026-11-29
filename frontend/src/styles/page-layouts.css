@@ -1,0 +1,1927 @@
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+/*
+ * Layout of individual pages (setup, mensa, rules, notes
+ * editor frame, …). Shell, shared components and every colour live in the
+ * design files next to this one; this sheet only places page parts.
+ */
+/* Shared layout. Theme and spacing tokens live in index.css; pages own their component CSS. */
+
+/* App.css */
+.course-scratchpad {
+  display: grid;
+  gap: 9px;
+  margin-top: 16px;
+}
+.course-scratchpad textarea {
+  width: 100%;
+  border: 1px solid var(--app-border);
+  border-radius: var(--ui-radius-panel);
+  padding: 10px;
+  color: var(--app-text);
+  background: var(--app-surface-strong);
+}
+.jot-capture {
+  display: grid;
+  gap: 10px;
+}
+.jot-capture-fields {
+  display: flex;
+  align-items: stretch;
+  gap: 10px;
+}
+.jot-textarea {
+  min-height: 48px;
+  width: 100%;
+  min-width: 0;
+  resize: vertical;
+  border: 1px solid var(--app-border);
+  border-radius: var(--ui-radius-panel);
+  background: var(--app-surface-strong);
+  color: var(--app-text);
+  padding: 11px 13px;
+}
+.jot-capture-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+@media (max-width: 600px) {
+  .jot-capture-fields {
+    flex-direction: column;
+  }
+}
+.system-top {
+  margin-bottom: 18px;
+}
+.system-top:empty {
+  display: none;
+}
+/* Filters and view switches group on the right of a page's action row. */
+.study-start-button {
+  width: fit-content;
+  justify-self: start;
+  align-self: flex-start;
+}
+/* File pickers look like the app's outline buttons instead of the browser default. */
+/* Page titles name the place; the content carries the weight. */
+.file-symbol,
+.course-icon,
+.panel-symbol {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  border-radius: var(--ui-radius-panel);
+  background: var(--app-blue-soft);
+  color: var(--app-blue);
+}
+.resource-row {
+  display: flex;
+  gap: 17px;
+  align-items: flex-start;
+  padding: 15px 0;
+  line-height: 1.5;
+  font-size: 0.85rem;
+}
+.resource-row:first-child {
+  padding-top: 0;
+}
+.resource-row:last-child {
+  padding-bottom: 0;
+}
+.anchor-target {
+  scroll-margin-top: 24px;
+}
+.anchor-target.is-target {
+  border-radius: var(--ui-radius-control);
+  background: var(--app-blue-soft);
+}
+.activity-actions {
+  align-items: end;
+}
+.activity-selects {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.activity-dates {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  width: min(410px, 100%);
+}
+.activity-date {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  color: var(--app-muted);
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+.course-icon {
+  width: 37px;
+  height: 37px;
+  margin-bottom: 17px;
+}
+.course-icon.small {
+  width: 28px;
+  height: 28px;
+  margin: 0;
+}
+/* Selects get the app's own chevron and hover state instead of the browser's default control. */
+.file-symbol {
+  width: 34px;
+  height: 34px;
+}
+.resource-row > div:last-child {
+  min-width: 0;
+}
+.resource-row strong {
+  display: block;
+  overflow-wrap: anywhere;
+}
+.resource-row span:not(.file-symbol) {
+  color: var(--app-muted);
+  display: block;
+  font-size: 0.74rem;
+}
+.version-links {
+  display: flex;
+  gap: 11px;
+  flex-wrap: wrap;
+  margin-top: 7px;
+}
+.version-links span {
+  display: flex !important;
+  gap: 9px;
+}
+.version-links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 0.75rem;
+}
+.version-links .markdown-link {
+  color: var(--app-muted);
+}
+.semester-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+.setup-note {
+  display: flex;
+  gap: 12px;
+  padding: 13px;
+  border-radius: var(--ui-radius-panel);
+}
+.setup-note > svg {
+  flex: none;
+}
+.setup-note strong {
+  font-size: 0.82rem;
+}
+.setup-note p {
+  margin-top: 4px;
+  color: var(--app-muted);
+  font-size: 0.76rem;
+  line-height: 1.55;
+}
+.health-item {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+  align-items: center;
+  padding: 12px 0;
+}
+.health-item strong {
+  display: block;
+}
+.health-item p {
+  width: 100%;
+  color: var(--app-muted);
+  font-size: 0.76rem;
+}
+.doctor-checks {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  gap: 8px;
+  margin-bottom: 20px;
+}
+.doctor-check {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 11px;
+  border: 1px solid var(--app-border);
+  border-radius: var(--ui-radius-panel);
+  background: var(--app-blue-soft);
+  font-size: 0.76rem;
+}
+.panel-symbol {
+  width: 36px;
+  height: 36px;
+  margin-bottom: 10px;
+}
+.semester-form {
+  margin-top: 20px;
+}
+.semester-field {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  flex: 1 1 145px;
+  color: var(--app-muted);
+  font-size: 0.75rem;
+}
+.semester-field:first-child {
+  flex-basis: 220px;
+}
+.semester-field input {
+  width: 100%;
+  min-width: 0;
+}
+@media (max-width: 620px) {
+  .activity-selects,
+  .activity-dates {
+    width: 100%;
+  }
+  .semester-form {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: end;
+  }
+  .semester-field:first-child,
+  .semester-form button {
+    grid-column: 1 / -1;
+  }
+  .semester-form button {
+    width: 100%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
+.group-assignment {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--app-border);
+}
+.group-assignment > div {
+  flex: 1 1 220px;
+}
+.group-assignment strong {
+  font-size: 0.85rem;
+}
+.group-download {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-top: 18px;
+  font-size: 0.83rem;
+}
+
+.handoff-dialog {
+  width: min(92vw, 500px);
+  max-height: 90vh;
+  margin: auto;
+  padding: 28px;
+  border: 1px solid var(--app-border);
+  border-radius: var(--ui-radius-panel);
+  color: var(--app-text);
+  background: var(--app-surface-strong);
+}
+.handoff-dialog h2 {
+  font-size: 1.24rem;
+  font-weight: 700;
+}
+.handoff-dialog p {
+  margin-top: 14px;
+  line-height: 1.55;
+  font-size: 0.88rem;
+}
+.handoff-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 25px;
+}
+.note-form {
+  display: grid;
+  gap: 16px;
+}
+.note-form label {
+  display: grid;
+  gap: 6px;
+  color: var(--app-muted);
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+.note-form input,
+.note-form select,
+.note-form textarea {
+  color: var(--app-text);
+  background: var(--app-surface-strong);
+}
+.note-textarea {
+  width: 100%;
+  min-height: 300px;
+  padding: 14px 15px;
+  border: 1px solid var(--app-border);
+  border-radius: var(--ui-radius-panel);
+  resize: vertical;
+  font:
+    0.88rem/1.55 ui-monospace,
+    SFMono-Regular,
+    Menlo,
+    monospace;
+}
+.note-textarea:focus-visible {
+  outline: 2px solid var(--app-blue);
+  outline-offset: 2px;
+}
+.note-meta {
+  margin-bottom: 14px;
+}
+.note-history {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-bottom: 20px;
+}
+.linked-items {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+.linked-items h3 {
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+.linked-items-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.linked-items-group {
+  display: grid;
+  gap: 6px;
+}
+.linked-items-group h4 {
+  color: var(--app-muted);
+  font-size: 0.78rem;
+  font-weight: 650;
+}
+.linked-items-group li {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.linked-items ul {
+  display: grid;
+  gap: 8px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.linked-items li {
+  overflow-wrap: anywhere;
+}
+.linked-items-search {
+  display: grid;
+  gap: 8px;
+}
+.linked-items-search label {
+  color: var(--app-muted);
+  font-size: 0.8rem;
+}
+.linked-items-search input {
+  width: 100%;
+  min-width: 0;
+  border: 1px solid var(--app-border);
+  border-radius: var(--ui-radius-control);
+  background: var(--app-surface-strong);
+  color: var(--app-text);
+  padding: 8px 10px;
+}
+.drop-folder {
+  display: block;
+  overflow-wrap: anywhere;
+  border: 1px solid var(--app-border);
+  border-radius: var(--ui-radius-control);
+  padding: 10px;
+}
+.note-search-results {
+  margin-top: 24px;
+}
+.note-search-results h3 {
+  margin-bottom: 10px;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+@media (max-width: 390px) {
+  .handoff-dialog {
+    padding: 21px;
+  }
+  .handoff-actions button {
+    flex: 1 1 100%;
+  }
+}
+/* First-run setup */
+.setup-page {
+  min-height: 100vh;
+  padding: 2rem 1rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  place-items: center;
+  background: var(--background);
+}
+.setup-card {
+  min-width: 0;
+  width: min(100%, 620px);
+  padding: clamp(1.5rem, 5vw, 2.5rem);
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--ui-radius-panel);
+}
+.setup-card h1 {
+  font-size: clamp(1.8rem, 5vw, 2.5rem);
+  margin: 0.25rem 0 1rem;
+}
+.setup-step {
+  border-top: 1px solid var(--border);
+  padding: 1.25rem 0;
+}
+.setup-step h2 {
+  font-size: 1.2rem;
+  margin: 0 0 0.5rem;
+}
+.setup-fields {
+  display: grid;
+  gap: 0.65rem;
+  margin-top: 1rem;
+}
+.setup-fields input {
+  width: 100%;
+  padding: 0.7rem;
+  border: 1px solid var(--border);
+  border-radius: var(--ui-radius-panel);
+  color: var(--foreground);
+  background: var(--background);
+}
+.campus-program-list {
+  max-height: 19rem;
+  overflow-y: auto;
+  display: grid;
+  gap: 0.35rem;
+}
+.campus-program-option {
+  width: 100%;
+  display: grid;
+  gap: 0.2rem;
+  padding: 0.65rem 0.8rem;
+  text-align: left;
+  color: var(--foreground);
+  background: var(--background);
+  border: 1px solid var(--border);
+  border-radius: var(--ui-radius-panel);
+  cursor: pointer;
+}
+.campus-program-option:hover,
+.campus-program-option[aria-selected='true'] {
+  border-color: var(--primary);
+  background: var(--muted);
+}
+.campus-program-option span {
+  color: var(--muted-foreground);
+  font-size: 0.82rem;
+}
+.setup-topic {
+  display: block;
+  overflow-wrap: anywhere;
+  margin: 1rem 0;
+  padding: 0.8rem;
+  border-radius: var(--ui-radius-panel);
+  background: var(--muted);
+}
+.setup-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.7rem;
+}
+.setup-actions > button {
+  min-width: 0;
+  max-width: 100%;
+  height: auto;
+  min-height: 2.25rem;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.setup-error {
+  padding: 0.8rem;
+  border-radius: var(--ui-radius-panel);
+}
+
+/* workspace.css */
+
+/* A quiet document workspace: warm paper, graphite chrome, one restrained accent. */
+.resource-row {
+  gap: 14px;
+  padding: 13px 0;
+}
+.course-icon {
+  margin-bottom: 15px;
+}
+.note-textarea {
+  border-radius: var(--ui-radius-control);
+}
+.rendered-note {
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+.rendered-note p {
+  margin: 5px 0;
+}
+.rendered-note .note-heading {
+  margin: 20px 0 7px;
+  font-size: 1rem;
+  font-weight: 660;
+}
+.rendered-note .note-heading-1 {
+  font-size: 1.4rem;
+}
+.rendered-note .note-heading-2 {
+  font-size: 1.14rem;
+}
+.rendered-note .note-blank {
+  height: 0.55rem;
+}
+.rendered-note .note-bullet {
+  padding-left: 17px;
+  position: relative;
+}
+.rendered-note .note-bullet::before {
+  content: '•';
+  position: absolute;
+  left: 3px;
+  color: var(--app-muted);
+}
+.rendered-note .note-code {
+  overflow-x: auto;
+  padding: 12px;
+  border-radius: var(--ui-radius-control);
+  background: var(--app-surface-alt);
+  font-size: 0.8rem;
+}
+.rendered-note .note-wikilink {
+  padding: 1px 3px;
+  border-radius: var(--ui-radius-control);
+  background: var(--app-blue-soft);
+  text-decoration: none;
+}
+.rendered-note .note-unresolved-link {
+  color: var(--app-muted);
+}
+.note-editor-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+.note-history-details {
+  margin: 20px 0;
+  padding-top: 15px;
+  border-top: 1px solid var(--app-border);
+}
+.note-history-details summary {
+  color: var(--app-muted);
+  cursor: pointer;
+  font-size: 0.76rem;
+}
+.note-history-details .note-history {
+  margin: 14px 0 8px;
+}
+.note-file-path {
+  overflow-wrap: anywhere;
+}
+.search-result p {
+  line-height: 1.55;
+}
+.semester-matrix {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 14px;
+  margin-top: 16px;
+}
+.semester-matrix section {
+  padding: 13px;
+  border: 1px solid var(--app-border);
+  border-radius: var(--ui-radius-control);
+}
+.semester-matrix h3 {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 0 0 10px;
+  font-size: 0.85rem;
+}
+.semester-matrix h3 small {
+  color: var(--app-muted);
+  font-weight: 450;
+  white-space: nowrap;
+}
+.semester-matrix-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: 9px;
+  align-items: baseline;
+  padding: 9px 0;
+  border-top: 1px solid var(--app-border);
+  font-size: 0.78rem;
+}
+.semester-matrix-row strong {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-weight: 560;
+}
+.semester-matrix-row span {
+  color: var(--app-muted);
+  white-space: nowrap;
+}
+.budget-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+  gap: 12px;
+  align-items: end;
+  margin: 15px 0;
+}
+.budget-fields label {
+  display: grid;
+  gap: 6px;
+  font-size: 0.78rem;
+  font-weight: 560;
+}
+.budget-fields input {
+  min-height: 37px;
+  border: 1px solid var(--app-border);
+  border-radius: var(--ui-radius-control);
+  padding: 6px 9px;
+  background: var(--app-surface);
+}
+.budget-result {
+  padding: 14px;
+  border: 1px solid var(--app-border);
+  border-radius: var(--ui-radius-control);
+  background: var(--app-surface-alt);
+}
+.budget-result strong {
+  font-size: 1.05rem;
+}
+.budget-result p {
+  margin-top: 7px;
+  font-size: 0.8rem;
+  line-height: 1.5;
+}
+.linked-suggestions {
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid var(--app-border);
+}
+.linked-suggestions h4 {
+  font-size: 0.83rem;
+  font-weight: 620;
+}
+.linked-suggestions > p {
+  margin: 5px 0 10px;
+  font-size: 0.76rem;
+}
+.linked-suggestion {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 0;
+  border-top: 1px solid var(--app-border);
+}
+.linked-suggestion div {
+  display: grid;
+  gap: 3px;
+}
+.linked-suggestion small {
+  color: var(--app-muted);
+}
+.deadline-proposal {
+  display: grid;
+  gap: 8px;
+  padding: 16px 0;
+  border-top: 1px solid var(--app-border);
+  font-size: 0.84rem;
+}
+.deadline-proposal:first-of-type {
+  margin-top: 12px;
+}
+.deadline-proposal-quote {
+  padding: 10px 13px;
+  border-left: 2px solid var(--app-accent);
+  background: var(--app-surface-alt);
+  line-height: 1.5;
+}
+.deadline-proposal-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+  gap: 12px;
+}
+.deadline-proposal-fields label {
+  display: grid;
+  gap: 6px;
+  font-size: 0.76rem;
+}
+.deadline-proposal-fields input {
+  min-height: 37px;
+  border: 1px solid var(--app-border);
+  border-radius: var(--ui-radius-control);
+  padding: 6px 9px;
+  background: var(--app-surface);
+}
+.setup-card {
+  border-radius: var(--ui-radius-panel);
+}
+
+/* overhaul.css */
+
+/* A study workspace with a real navigation spine, quiet document panes and a clear daily briefing. */
+.resource-row {
+  gap: 15px;
+  padding: 13px 0;
+}
+.course-icon {
+  width: 39px;
+  height: 39px;
+  border-radius: var(--ui-radius-panel);
+  background: var(--app-blue-soft);
+}
+
+.note-meta {
+  font-size: 0.73rem;
+}
+.note-history-details {
+  border-top: 1px solid var(--app-border);
+  padding-top: 13px;
+}
+.note-textarea {
+  min-height: 350px;
+  border-radius: var(--ui-radius-control);
+  line-height: 1.7;
+}
+.note-form [data-slot='button'][data-variant='default'] {
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+
+.material-toolbar {
+  gap: 11px;
+  border-bottom: 1px solid var(--app-border);
+  padding-bottom: 14px;
+}
+.material-reader {
+  border-radius: var(--ui-radius-panel);
+  padding: 22px;
+}
+.material-search {
+  padding: 12px;
+  background: var(--app-surface);
+  border: 1px solid var(--app-border);
+  border-radius: var(--ui-radius-panel);
+}
+.material-pager {
+  background: var(--app-surface);
+  border: 1px solid var(--app-border);
+}
+.material-side-drawer {
+  background: var(--app-surface);
+}
+
+.learning-sections {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 16px;
+  align-items: start;
+}
+.learning-column {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+.learning-column > * {
+  margin: 0;
+}
+.note-form input,
+.note-form textarea {
+  border-color: var(--app-border);
+}
+@media (max-width: 900px) {
+  .learning-sections {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 650px) {
+  .note-document {
+    margin-top: 16px;
+  }
+}
+
+/* Calm document workspace: content first, with color reserved for actions. */
+
+.resource-title-link {
+  color: var(--app-text);
+  font-size: 0.9rem;
+  font-weight: 660;
+}
+.resource-title-link:hover {
+  color: var(--app-blue);
+}
+.version-links .resource-open {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-weight: 650;
+}
+.material-reader {
+  border: 0;
+  border-radius: var(--ui-radius-control);
+}
+
+/* unios-workspace.css */
+
+/* UniOS workspace surfaces and layout tokens. */
+
+/* A course gallery gives the library recognizable places instead of sparse rows. */
+
+/* Dashboard: concise daily overview and a clear next action. */
+
+/* Each course reads like a workspace: a summary, materials, then supporting tools. */
+
+/* right below the own materials (DOM order) */
+
+.note-canvas {
+  container: note-page / inline-size;
+  min-height: 540px;
+  border: 1px solid var(--app-border);
+  border-radius: var(--ui-radius-control);
+  background: var(--app-surface);
+}
+.note-canvas-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  min-width: 0;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 45px;
+  gap: 12px;
+  padding: 7px 19px;
+  border-bottom: 1px solid var(--app-border);
+  color: var(--app-muted);
+  font-size: 0.76rem;
+}
+.note-canvas-toolbar > span {
+  flex: 1 1 12rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.note-canvas-toolbar > :is(a, button, section) {
+  min-width: 0;
+  max-width: 100%;
+}
+.note-canvas-toolbar :is(a, button) {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.note-canvas-toolbar > button {
+  height: auto;
+  min-height: 2rem;
+}
+.note-document,
+.note-canvas-content {
+  width: min(100% - 48px, 750px);
+  max-width: none;
+  margin: 49px auto 65px;
+}
+.note-document h2,
+.note-title-input {
+  margin: 0 0 6px;
+  font-size: clamp(1.6rem, 1.3rem + 0.9vw, 2rem);
+  font-weight: 680;
+  line-height: 1.25;
+}
+.note-meta {
+  margin-bottom: 31px;
+  font-size: 0.73rem;
+}
+.rendered-note {
+  font-size: 0.93rem;
+  line-height: 1.78;
+}
+.rendered-note .note-heading {
+  font-size: 1.08rem;
+  margin-top: 30px;
+}
+.note-canvas-content {
+  display: grid;
+  gap: 14px;
+}
+.note-title-input {
+  width: 100%;
+  min-height: 54px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--app-text);
+  outline: none;
+}
+/* Read mode invites writing: the text cursor says a click starts editing. */
+.note-document.is-editable {
+  cursor: text;
+}
+.note-document.is-editable :is(a, button, summary) {
+  cursor: pointer;
+}
+/* The title is part of the page, not a form field (overrides .note-form input). */
+.note-form .note-title-input {
+  border: 0;
+  background: transparent;
+}
+.note-title-input::placeholder {
+  color: color-mix(in srgb, var(--app-muted) 70%, transparent);
+}
+/* Beside a PDF the note shares the window: size the title to the panel, not the viewport. */
+.reader-continuous-note .note-document h2,
+.reader-continuous-note .note-title-input {
+  min-height: 0;
+  font-size: clamp(1.35rem, 1.1rem + 0.6vw, 1.7rem);
+  overflow-wrap: anywhere;
+}
+.note-canvas-content .note-textarea {
+  width: 100%;
+  min-height: 390px;
+  padding: 5px 0;
+  border: 0;
+  border-radius: var(--ui-radius-control);
+  resize: vertical;
+  background: transparent;
+  color: var(--app-text);
+  font-size: 0.92rem;
+  line-height: 1.8;
+  outline: none;
+}
+.note-writing {
+  overflow: hidden;
+  border: 1px solid var(--app-border);
+  border-radius: var(--ui-radius-control);
+  background: var(--app-surface);
+}
+.note-writing:focus-within {
+  border-color: var(--ring);
+}
+.note-writing-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 3px;
+  min-height: 47px;
+  padding: 5px 7px;
+  border-bottom: 1px solid var(--app-border);
+  background: var(--app-surface-alt);
+}
+.note-writing-bar button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 34px;
+  min-height: 34px;
+  padding: 6px;
+  border-radius: var(--ui-radius-control);
+  color: var(--app-muted);
+  font-size: 0.74rem;
+}
+.note-writing-bar button:hover,
+.note-writing-bar button:focus-visible {
+  color: var(--app-text);
+  background: var(--app-surface);
+}
+.note-writing-bar .note-preview-toggle {
+  min-width: 0;
+  margin-left: auto;
+  padding-inline: 9px;
+  color: var(--app-blue);
+  font-weight: 650;
+}
+.note-writing-field {
+  position: relative;
+}
+.note-canvas-content .note-writing-field .note-textarea {
+  display: block;
+  min-height: 330px;
+  padding: 17px 18px;
+}
+.note-writing-field.is-dragging {
+  outline: 2px dashed var(--app-blue);
+  outline-offset: -6px;
+  background: var(--app-blue-soft);
+}
+.note-writing-preview {
+  min-height: 330px;
+  padding: 17px 18px;
+}
+.note-writing-hint {
+  margin: 0;
+  padding: 8px 13px;
+  border-top: 1px solid var(--app-border);
+  color: var(--app-muted);
+  font-size: 0.69rem;
+}
+.note-drop-message {
+  margin: 0;
+  padding: 8px 13px;
+  border-top: 1px solid var(--app-border);
+  color: var(--app-text);
+  font-size: 0.75rem;
+}
+.note-drop-message a {
+  color: var(--app-blue);
+}
+.note-suggestions {
+  position: absolute;
+  z-index: 8;
+  right: 13px;
+  bottom: 13px;
+  left: 13px;
+  display: grid;
+  max-height: 200px;
+  overflow-y: auto;
+  padding: 4px;
+  border: 1px solid var(--app-border);
+  border-radius: var(--ui-radius-control);
+  background: var(--app-surface);
+}
+.note-suggestions button {
+  padding: 8px 10px;
+  border-radius: var(--ui-radius-control);
+  text-align: left;
+  color: var(--app-text);
+  font-size: 0.8rem;
+}
+.note-suggestions button.active,
+.note-suggestions button:hover {
+  background: var(--app-blue-soft);
+}
+.rendered-note code {
+  padding: 1px 4px;
+  border-radius: var(--ui-radius-control);
+  background: var(--app-surface-alt);
+  font-size: 0.88em;
+}
+.rendered-note .note-code-block {
+  margin: 18px 0;
+  overflow: hidden;
+  border: 1px solid var(--app-border);
+  border-radius: var(--ui-radius-control);
+  background: var(--app-surface-alt);
+}
+.rendered-note .note-code-language {
+  display: block;
+  padding: 5px 12px;
+  border-bottom: 1px solid var(--app-border);
+  color: var(--app-muted);
+  font-size: 0.69rem;
+}
+.rendered-note .note-code-block pre {
+  margin: 0;
+  overflow-x: auto;
+  padding: 12px;
+  font-size: 0.82rem;
+  line-height: 1.5;
+}
+.rendered-note .note-code-block code {
+  padding: 0;
+  background: transparent;
+  font-size: inherit;
+}
+.rendered-note .note-table-scroll {
+  max-width: 100%;
+  margin: 17px 0;
+  overflow-x: auto;
+}
+.rendered-note table {
+  width: 100%;
+  min-width: 300px;
+  border-collapse: collapse;
+  font-size: 0.84rem;
+}
+.rendered-note th,
+.rendered-note td {
+  padding: 8px 11px;
+  border: 1px solid var(--app-border);
+  text-align: left;
+  vertical-align: top;
+}
+.rendered-note th {
+  background: var(--app-surface-alt);
+  font-weight: 650;
+}
+.rendered-note .note-check {
+  display: flex;
+  gap: 9px;
+}
+.rendered-note .note-check span {
+  color: var(--app-blue);
+}
+.rendered-note blockquote {
+  margin: 15px 0;
+  padding: 3px 15px;
+  border-left: 3px solid var(--app-blue);
+  color: var(--app-muted);
+}
+.rendered-note hr {
+  margin: 22px 0;
+  border: 0;
+  border-top: 1px solid var(--app-border);
+}
+.note-course-picker {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--app-muted);
+  font-size: 0.76rem;
+}
+/* One property line below the title, not a second form field. */
+.note-form .note-course-picker {
+  display: flex;
+}
+.note-course-picker select {
+  width: auto;
+  min-width: 0;
+  max-width: 100%;
+}
+.note-save-status {
+  min-height: 1.25rem;
+  font-size: 0.75rem;
+}
+.note-conflict {
+  display: grid;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid var(--app-border);
+  border-radius: var(--ui-radius-control);
+  background: var(--app-surface);
+}
+.note-conflict h3,
+.note-conflict p {
+  margin: 0;
+}
+.note-conflict-versions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.note-conflict-versions section {
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid var(--app-border);
+  border-radius: var(--ui-radius-control);
+}
+.note-conflict-versions pre {
+  max-height: 260px;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font: inherit;
+  font-size: 0.8rem;
+}
+.note-archived-draft {
+  display: grid;
+  gap: 8px;
+  margin-top: 12px;
+  padding: 12px;
+  border: 1px solid var(--app-border);
+  border-radius: var(--ui-radius-control);
+}
+.note-archived-draft pre {
+  max-height: 180px;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font: inherit;
+  font-size: 0.78rem;
+}
+.note-archived-draft button {
+  justify-self: start;
+}
+@media (max-width: 700px) {
+  .note-conflict-versions {
+    grid-template-columns: 1fr;
+  }
+}
+.note-canvas-content > button {
+  justify-self: start;
+}
+.note-history-details,
+.note-canvas > .linked-items {
+  margin: 0 auto 25px;
+  width: min(100% - 48px, 750px);
+}
+/* With room beside the text the details become a rail, whether the note sits on
+   its own page or next to a PDF; otherwise they wrap below it. The one-pixel gap
+   over the line colour draws the separator in both cases. */
+.note-content-grid {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: stretch;
+  gap: 1px;
+  min-height: 490px;
+  background: var(--app-border);
+}
+/* A wide page keeps its facts beside the text; narrow ones (reader, phone) put them below. */
+@container note-page (min-width: 900px) {
+  .note-content-grid {
+    grid-template-columns: minmax(0, 1fr) 288px;
+  }
+  .note-side-panel {
+    border-top: 0;
+    border-left: 1px solid var(--app-border);
+    border-bottom-right-radius: var(--ui-radius-overlay);
+  }
+}
+.note-back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+/* Narrow pages: identity on one line, the actions together below it. */
+@container note-page (max-width: 560px) {
+  .note-identity {
+    flex-basis: 100%;
+  }
+  .note-canvas-toolbar {
+    justify-content: flex-start;
+  }
+  .note-trash-label {
+    display: none;
+  }
+  .note-content-grid {
+    min-height: 0;
+  }
+}
+.note-identity {
+  display: flex;
+  flex: 1 1 12rem;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.note-facts {
+  display: grid;
+  gap: 10px;
+  margin: 8px 0 14px;
+}
+.note-facts > div {
+  display: grid;
+  grid-template-columns: 76px minmax(0, 1fr);
+  gap: 8px;
+  font-size: 0.76rem;
+}
+.note-facts dt {
+  color: var(--app-muted);
+}
+.note-facts dd {
+  min-width: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.note-facts a {
+  color: var(--app-accent);
+}
+.note-main {
+  flex: 999 1 390px;
+  min-width: 0;
+  background: var(--app-bg);
+}
+.note-content-grid > .note-side-panel {
+  flex: 1 1 260px;
+  border-top: 0;
+}
+.note-content-grid > .note-side-panel.is-collapsed {
+  flex: 1 0 auto;
+}
+@media (max-width: 700px) {
+  .note-document,
+  .note-canvas-content {
+    width: min(100% - 32px, 750px);
+    margin-top: 29px;
+  }
+  .note-canvas {
+    min-height: 430px;
+  }
+}
+
+/* UI polish: one visible next action, with secondary controls behind a clear boundary. */
+.learning-now-kicker {
+  color: var(--app-muted);
+  font-size: 0.68rem;
+  font-weight: 700;
+}
+.learning-now {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 22px;
+  margin-bottom: 18px;
+  padding: 24px 27px;
+  border: 1px solid var(--app-border);
+  border-radius: var(--ui-radius-panel);
+  background: var(--app-surface-alt);
+}
+.learning-now h2 {
+  margin: 8px 0 5px;
+  font-size: clamp(1.35rem, 2vw, 1.8rem);
+  font-weight: 660;
+}
+.learning-now p {
+  margin: 0;
+  color: var(--app-muted);
+  font-size: 0.84rem;
+}
+.learning-now > a {
+  flex: 0 0 auto;
+}
+.learning-now-text {
+  flex: 1;
+  min-width: 0;
+}
+@media (max-width: 600px) {
+  .learning-mascot {
+    display: none;
+  }
+}
+.learning-tabs {
+  flex-wrap: wrap;
+  display: flex;
+  gap: 5px;
+  width: fit-content;
+  max-width: 100%;
+  margin: -7px 0 20px;
+  padding: 4px;
+  border: 1px solid var(--app-border);
+  border-radius: var(--ui-radius-control);
+  background: var(--app-surface-alt);
+}
+.learning-tabs a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 7px 12px;
+  border-radius: var(--ui-radius-control);
+  color: var(--app-muted);
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.learning-tabs a.active {
+  color: var(--app-text);
+  background: var(--app-surface);
+}
+.learning-tabs a:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+.learning-focus-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 18px;
+}
+.learning-focus-grid > * {
+  min-width: 0;
+}
+.study-block-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 6px 12px;
+}
+.study-block-row > * {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.study-block-row > strong {
+  grid-column: 1;
+}
+.study-block-row > .study-block-time {
+  grid-column: 2;
+  grid-row: 1 / 3;
+  max-width: 8rem;
+}
+.study-block-row > .study-block-actions {
+  grid-column: 1 / -1;
+}
+.learning-planning {
+  margin-top: 24px;
+  padding: 16px 0;
+  border-top: 1px solid var(--app-border);
+}
+.learning-planning > h2 {
+  margin-bottom: 18px;
+  font-size: 0.96rem;
+  font-weight: 650;
+}
+.learning-planning-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  align-items: start;
+  gap: 16px;
+  margin-bottom: 14px;
+}
+@media (max-width: 900px) {
+  .learning-planning-grid {
+    grid-template-columns: 1fr;
+  }
+}
+.study-cycle-list {
+  display: grid;
+  gap: 9px;
+}
+.study-cycle {
+  border: 1px solid var(--app-border);
+  border-radius: var(--ui-radius-control);
+  padding: 12px;
+  background: var(--app-surface-alt);
+}
+.study-cycle > div {
+  display: grid;
+  gap: 6px;
+}
+.study-cycle strong {
+  font-size: 0.9rem;
+}
+.study-cycle p {
+  color: var(--app-muted);
+}
+.study-cycle-progress {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 3px 10px;
+  align-items: center;
+  margin-top: 6px;
+}
+.study-cycle-progress progress {
+  width: 100%;
+  height: 7px;
+  accent-color: var(--app-blue);
+}
+.study-cycle-progress span {
+  font-size: 0.78rem;
+  font-weight: 680;
+}
+.study-cycle-progress small {
+  grid-column: 1 / -1;
+  color: var(--app-muted);
+  font-size: 0.7rem;
+}
+.study-import {
+  width: 100%;
+  padding-top: 3px;
+}
+.study-import > summary {
+  width: fit-content;
+  color: var(--app-blue);
+  cursor: pointer;
+  font-size: 0.82rem;
+  font-weight: 590;
+}
+
+.resource-more {
+  position: relative;
+  align-self: center;
+  color: var(--app-muted);
+  font-size: 0.74rem;
+}
+.resource-more > summary {
+  cursor: pointer;
+}
+/* Cards clip what overflows them; while a "Mehr" menu is open its card lets it float out. */
+[data-slot='card']:has(.resource-more[open]) {
+  overflow: visible;
+}
+.resource-row:has(.resource-more[open]) {
+  position: relative;
+  z-index: 4;
+}
+.resource-more > div {
+  position: absolute;
+  z-index: 5;
+  top: 21px;
+  left: 0;
+  display: grid;
+  gap: 8px;
+  min-width: 180px;
+  padding: 11px;
+  border: 1px solid var(--app-border);
+  border-radius: var(--ui-radius-control);
+  background: var(--app-surface);
+}
+.more-intro {
+  margin: -11px 0 25px;
+  color: var(--app-muted);
+  font-size: 0.84rem;
+}
+.more-groups {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px 45px;
+  max-width: 1050px;
+}
+.more-group {
+  min-width: 0;
+}
+.more-group h2 {
+  padding-bottom: 9px;
+  border-bottom: 1px solid var(--app-border);
+  color: var(--app-muted);
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+.more-group > div {
+  display: grid;
+  gap: 2px;
+  padding-top: 6px;
+}
+.more-source {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin: 25px 0;
+  color: var(--app-muted);
+  font-size: 0.75rem;
+}
+.more-tools {
+  max-width: 1050px;
+  margin: 32px 0;
+  padding: 16px 0;
+  border-top: 1px solid var(--app-border);
+  border-bottom: 1px solid var(--app-border);
+}
+.more-tools > summary {
+  cursor: pointer;
+  color: var(--app-muted);
+  font-size: 0.84rem;
+  font-weight: 600;
+}
+.more-tools > p {
+  margin: 12px 0 20px;
+  max-width: 60ch;
+  color: var(--app-muted);
+  font-size: 0.8rem;
+}
+.setup-card {
+  border-radius: var(--ui-radius-panel);
+}
+.setup-step > label,
+.setup-step form > label {
+  display: block;
+  margin: 12px 0 7px;
+  font-size: 0.85rem;
+  font-weight: 550;
+}
+.setup-card h1 {
+  font-weight: 660;
+  line-height: 1.15;
+}
+.setup-page.setup-welcome-page {
+  align-items: center;
+}
+.setup-welcome {
+  max-width: 550px;
+}
+.setup-welcome h1 {
+  max-width: 460px;
+}
+.setup-welcome-note {
+  margin: 24px 0;
+  padding: 17px 19px;
+  border-left: 2px solid var(--app-blue);
+  background: var(--app-surface-alt);
+}
+.setup-welcome-note p {
+  margin: 0;
+  line-height: 1.65;
+}
+.setup-welcome-note p + p {
+  margin-top: 4px;
+  color: var(--app-muted);
+}
+.setup-step h2 {
+  font-size: 1rem;
+  font-weight: 650;
+}
+.setup-profile-list {
+  display: grid;
+  gap: 7px;
+  max-height: 270px;
+  margin: 10px 0 15px;
+  overflow-y: auto;
+}
+.setup-profile {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid var(--app-border);
+  border-radius: var(--ui-radius-control);
+  background: var(--app-surface);
+  text-align: left;
+}
+.setup-profile:hover,
+.setup-profile.selected {
+  border-color: var(--app-blue);
+  background: var(--app-blue-soft);
+}
+.setup-profile > span:first-child {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+.setup-profile strong {
+  color: var(--app-text);
+  font-size: 0.86rem;
+}
+.setup-profile small {
+  color: var(--app-muted);
+  font-size: 0.73rem;
+}
+.setup-profile-state {
+  flex: 0 0 auto;
+  color: var(--app-blue);
+  font-size: 0.73rem;
+  font-weight: 650;
+}
+.setup-profile:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+@media (max-width: 700px) {
+  .learning-now {
+    align-items: stretch;
+    flex-direction: column;
+    padding: 20px;
+  }
+  .learning-now > a {
+    align-self: start;
+  }
+  .learning-tabs a {
+    min-height: 44px;
+  }
+  .learning-focus-grid,
+  .more-groups {
+    grid-template-columns: 1fr;
+  }
+  .study-block-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .study-block-row > .study-block-time {
+    grid-column: 1;
+    grid-row: auto;
+    max-width: none;
+  }
+  .more-groups {
+    gap: 17px;
+  }
+  .setup-page {
+    align-items: start;
+    padding: 15px 12px 45px;
+  }
+  .setup-card {
+    padding: 20px;
+  }
+  .setup-actions > button {
+    min-height: 44px;
+  }
+  .setup-card h1 {
+    font-size: 1.75rem;
+  }
+  .setup-welcome-button {
+    width: 100%;
+  }
+}
+
+/* Official menus share the calm workspace cards. */
+.mensa-settings {
+  display: flex;
+  gap: 1rem;
+  align-items: end;
+  flex-wrap: wrap;
+  margin-top: 1.2rem;
+}
+.mensa-settings label {
+  display: grid;
+  gap: 0.5rem;
+  font-size: 0.85rem;
+}
+.mensa-settings input[type='time'],
+.mensa-settings select {
+  padding: 0.5rem 0.7rem;
+  border: 1px solid var(--border);
+  border-radius: var(--ui-radius-control);
+  background: transparent;
+  color: inherit;
+}
+.mensa-settings .mensa-toggle {
+  display: flex;
+  align-items: center;
+  padding-bottom: 0.5rem;
+}
+.mensa-preview {
+  margin: 0.8rem 0;
+  list-style: none;
+  padding: 0;
+}
+.mensa-preview li {
+  display: flex;
+  gap: 1rem;
+  justify-content: space-between;
+  padding: 0.6rem 0;
+  border-bottom: 1px solid var(--border);
+}
+.mensa-preview strong {
+  white-space: nowrap;
+}
+.mensa-preview-meal {
+  display: grid;
+  gap: 0.35rem;
+  min-width: 0;
+}
+.mensa-diet-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  width: fit-content;
+  font-size: 0.75rem;
+  color: var(--muted-foreground);
+}
+.mensa-diet-badge.is-preferred {
+  color: var(--foreground);
+  background: var(--muted);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 0.3rem 0.5rem;
+}
+.mensa-diet-badge svg {
+  flex-shrink: 0;
+}
+.mensa-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  gap: 1rem;
+  margin: 1.2rem 0;
+}
+.mensa-meal {
+  border: 1px solid var(--border);
+  border-radius: var(--ui-radius-control);
+  padding: 1.3rem;
+}
+.mensa-meal h3 {
+  font-size: 1rem;
+  margin: 0.8rem 0;
+}
+.mensa-price {
+  font-weight: 600;
+}
+.mensa-price span {
+  font-weight: 400;
+  font-size: 0.75rem;
+  opacity: 0.7;
+}
+@media (max-width: 600px) {
+  .mensa-settings label {
+    width: 100%;
+  }
+}
+
+.mensa-preview-photo {
+  width: 64px;
+  height: 44px;
+  object-fit: cover;
+  border-radius: var(--ui-radius-control);
+  flex-shrink: 0;
+}
+.mensa-preview-photo[hidden] {
+  display: none;
+}
+.mensa-preview-meal {
+  flex: 1;
+  min-width: 0;
+}
+
+/* components/Shell.css */
+
+/* Three explicit header areas keep controls on one row at every window width. */
+
+/* Quality.css */
+[aria-invalid='true'] {
+  border-color: var(--destructive);
+}
+.search-highlight {
+  background: var(--app-blue-soft);
+  color: inherit;
+  font-weight: 650;
+  border-radius: var(--ui-radius-control);
+}
+@media (pointer: coarse) {
+  [data-slot='button'],
+  .study-peek-open {
+    min-height: 44px;
+  }
+  [data-slot='button'][data-size^='icon'],
+  .study-peek-open {
+    min-width: 44px;
+  }
+}
+@media (max-width: 600px) {
+  .study-peek-card.is-sheet {
+    position: fixed;
+    inset: auto 0 0;
+    width: 100%;
+    max-height: 65dvh;
+    overflow-y: auto;
+    padding: 22px 20px calc(22px + env(safe-area-inset-bottom));
+    border-radius: var(--ui-radius-panel);
+    background: var(--app-surface-strong);
+  }
+}
+
+.notification-preview-group > h3 {
+  padding: 12px 20px 6px;
+  margin: 0;
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--app-muted);
+}
+
+.save-indicator {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 0.8rem;
+  line-height: 1.5;
+}
+.save-indicator svg {
+  flex: none;
+}
+.first-use-hint {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  margin-bottom: 18px;
+  border-radius: var(--ui-radius-panel);
+  border: 1px solid var(--app-border);
+  font-size: 0.82rem;
+  color: var(--app-muted);
+}
+.recommendation-reason {
+  margin-top: 8px;
+  font-size: 0.8rem;
+  color: var(--app-muted);
+}
+.recommendation-reason p {
+  max-width: 65ch;
+  margin-top: 8px;
+}
+
+.study-peek-close {
+  float: right;
+  margin: -4px -4px 0 8px;
+}
+
+/* Route announcements are headings, not interactive focus targets. */
+
+.search-form {
+  align-items: end;
+}

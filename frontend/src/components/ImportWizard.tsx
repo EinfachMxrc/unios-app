@@ -153,7 +153,7 @@ export function ImportWizard() {
             {t('openCards')}
           </Link>
         ) : kind === 'calendar' ? (
-          <Link className="subtle-link" to="/deadlines#timetable">
+          <Link className="subtle-link" to="/calendar">
             {t('openCalendar')}
           </Link>
         ) : (

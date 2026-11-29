@@ -157,7 +157,6 @@ export default {
   annotationsDialogTitle: 'Highlights & questions',
   annotationsDialogDescription: 'Questions, highlights and connections for this document.',
   closeAnnotationsAria: 'Close highlights',
-  connectionsTitle: 'Connections',
   reviewAnnotationsTitle: 'Highlights to check',
   pendingSyncTitle: 'Queued to sync',
   pendingQuestion: 'Open question: “{{quote}}”',

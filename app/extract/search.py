@@ -15,7 +15,8 @@ GERMAN_EQUIVALENTS: dict[str, str | int | None] = {"ä": "ae", "ö": "oe", "ü":
 GERMAN_TRANSLATION = str.maketrans(GERMAN_EQUIVALENTS)
 
 
-def _query_terms(query: str) -> tuple[list[str], bool]:
+def query_terms(query: str) -> tuple[list[str], bool]:
+    """The words worth searching for, and whether all of them must match."""
     terms = re.findall(r"\w+", query, flags=re.UNICODE)[:10]
     if len(terms) > 3:
         meaningful = [term for term in terms if len(term) >= 4 and term.casefold() not in QUESTION_STOPWORDS]
@@ -24,14 +25,28 @@ def _query_terms(query: str) -> tuple[list[str], bool]:
     return terms, True
 
 
-def search_expression(query: str) -> str:
-    terms, all_required = _query_terms(query)
-    return (" AND " if all_required else " OR ").join(f'"{term}"' for term in terms)
+PREFIX_MIN_LENGTH = 2
+
+
+def search_expression(query: str, prefix: bool = False, every_word: bool = False) -> str:
+    """FTS5 expression; with ``prefix`` the last word of a short query also matches longer words.
+
+    Interactive search boxes pass ``prefix`` so "Übungs" finds "Übungsblatt" while typing.
+    ``every_word`` extends that to each word, matching how titles are compared.
+    Long questions stay exact because they are matched with OR across their key terms.
+    """
+    terms, all_required = query_terms(query)
+    quoted = [f'"{term}"' for term in terms]
+    if prefix and all_required:
+        for index, term in enumerate(terms):
+            if len(term) >= PREFIX_MIN_LENGTH and (every_word or index == len(terms) - 1):
+                quoted[index] += "*"
+    return (" AND " if all_required else " OR ").join(quoted)
 
 
 def search_announcements(session, query: str, course_id: int | None = None,
                          semester_id: int | None = None, limit: int = 50) -> list[dict]:
-    terms, all_required = _query_terms(query)
+    terms, all_required = query_terms(query)
     if not terms:
         return []
     conditions = [or_(Announcement.title.contains(term, autoescape=True),
@@ -62,7 +77,7 @@ def search_announcements(session, query: str, course_id: int | None = None,
 
 def search_documents(session, query: str, course_id: int | None = None,
                      semester_id: int | None = None, limit: int = 50) -> list[dict]:
-    expression = search_expression(query)
+    expression = search_expression(query, prefix=True)
     if not expression:
         return []
     maximum = min(max(limit, 1), 100)
@@ -92,7 +107,7 @@ def search_documents(session, query: str, course_id: int | None = None,
     for original, replacement in (("ä", "ae"), ("Ä", "ae"), ("ö", "oe"), ("Ö", "oe"),
                                   ("ü", "ue"), ("Ü", "ue"), ("ß", "ss"), ("ẞ", "ss")):
         title = func.replace(title, original, replacement)
-    terms, all_required = _query_terms(query)
+    terms, all_required = query_terms(query)
     folded = [unicodedata.normalize("NFC", term).casefold().translate(GERMAN_TRANSLATION) for term in terms]
     conditions = [title.contains(term, autoescape=True) for term in folded]
     latest = (select(func.max(ResourceVersion.version)).where(ResourceVersion.resource_id == Resource.id)
@@ -125,7 +140,7 @@ def search_documents(session, query: str, course_id: int | None = None,
 
 def search_annotations(session, query: str, course_id: int | None = None,
                        semester_id: int | None = None, limit: int = 50) -> list[dict]:
-    expression = search_expression(query)
+    expression = search_expression(query, prefix=True)
     if not expression:
         return []
     rows = session.execute(text("""
@@ -150,7 +165,7 @@ def search_annotations(session, query: str, course_id: int | None = None,
 
 def search_course_notes(session, query: str, course_id: int | None = None,
                         semester_id: int | None = None, limit: int = 50) -> list[dict]:
-    expression = search_expression(query)
+    expression = search_expression(query, prefix=True)
     if not expression:
         return []
     rows = session.execute(text("""

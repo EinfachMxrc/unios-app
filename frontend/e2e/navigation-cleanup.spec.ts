@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { expect, test } from './fixtures'
 
-test('mobile has five main areas, one More shortcut and visible next steps', async ({ page }) => {
+test('mobile has six main areas, one More shortcut and visible next steps', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('/')
   const nav = page.getByRole('navigation', { name: 'Mobile Navigation' })
-  await expect(nav.getByRole('link')).toHaveText(['Heute', 'Kurse', 'Lernen', 'Notizen', 'Termine'])
+  await expect(nav.getByRole('link')).toHaveText(['Heute', 'Kurse', 'Lernen', 'Notizen', 'Kalender', 'Fristen'])
   await expect(nav.getByRole('link', { name: 'Mehr' })).toHaveCount(0)
   await expect(page.locator('.more-top-link')).toBeVisible()
   const next = (await page.getByRole('heading', { name: 'Als Nächstes' }).boundingBox())!
@@ -53,12 +53,12 @@ test('palette finds all enabled areas and hides disabled modules even on direct 
   await page.getByRole('button', { name: 'Befehlspalette öffnen' }).click()
   const dialog = page.getByRole('dialog', { name: 'Befehlspalette' })
   for (const area of ['Notizen', 'Eingang', 'Lernanalyse', 'Noten und ECTS', 'Projekte', 'Sprachnotizen', 'myCampus']) {
-    await dialog.getByRole('textbox', { name: 'Befehl suchen' }).fill(area)
-    await expect(dialog.getByRole('button', { name: area, exact: true })).toBeVisible()
+    await dialog.getByRole('combobox', { name: 'Suchen', exact: true }).fill(area)
+    await expect(dialog.getByRole('option', { name: area, exact: true })).toBeVisible()
   }
   for (const area of ['Marketplace', 'Uni-Mail']) {
-    await dialog.getByRole('textbox', { name: 'Befehl suchen' }).fill(area)
-    await expect(dialog.getByRole('button', { name: area, exact: true })).toHaveCount(0)
+    await dialog.getByRole('combobox', { name: 'Suchen', exact: true }).fill(area)
+    await expect(dialog.getByRole('option', { name: area, exact: true })).toHaveCount(0)
   }
   await page.keyboard.press('Escape')
   for (const route of ['/mail', '/addons', '/marketplace']) {
@@ -84,9 +84,14 @@ test('legacy theme migrates once, then Settings owns the new persistent choice',
   await expect(page.getByRole('navigation', { name: 'Einstellungsbereiche' }).getByRole('link')).toHaveText([
     'Allgemein',
     'Darstellung',
-    'Erinnerungen',
-    'Daten & Sync',
-    'Feedback',
+    'Kalender',
+    'Editor',
+    'Lernen',
+    'Verbindungen',
+    'Sicherung',
+    'KI/Agent',
+    'Tastenkürzel',
+    'Über',
   ])
 })
 
