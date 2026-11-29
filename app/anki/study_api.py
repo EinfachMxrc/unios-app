@@ -65,6 +65,8 @@ _due_ids = due_ids
 class CardEdit(BaseModel):
     front: str = Field(min_length=1, max_length=4000)
     back: str = Field(min_length=1, max_length=8000)
+    # True when the editor sends literal text (see StudyCard.editable), not HTML.
+    plain: bool = False
 
 
 def _require_integrated(settings: Settings) -> None:
@@ -167,9 +169,9 @@ def study_router(settings: Settings, factory, coordinator: HostCoordinator,
             except Exception as exc:
                 raise HTTPException(404, "Karte nicht gefunden") from exc
             model = note.note_type()
-            manual = is_manual_note_marker(dict(note.items()).get("UniOSId"))
-            front = plain_card_html(payload.front) if manual else payload.front
-            back = plain_card_html(payload.back) if manual else payload.back
+            literal = payload.plain or is_manual_note_marker(dict(note.items()).get("UniOSId"))
+            front = plain_card_html(payload.front) if literal else payload.front
+            back = plain_card_html(payload.back) if literal else payload.back
             if model is not None and model["type"] == 1:
                 note["Text"] = front
                 note["Back Extra"] = back

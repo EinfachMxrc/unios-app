@@ -1302,6 +1302,41 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/anki/study/decks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Summaries */
+        get: operations["summaries_api_anki_study_decks_get"];
+        put?: never;
+        /** Create Deck */
+        post: operations["create_deck_api_anki_study_decks_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/anki/study/decks/{deck_id}/cards": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Write Card */
+        post: operations["write_card_api_anki_study_decks__deck_id__cards_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/anki/study/due": {
         parameters: {
             query?: never;
@@ -7356,6 +7391,11 @@ export interface components {
             back: string;
             /** Front */
             front: string;
+            /**
+             * Plain
+             * @default false
+             */
+            plain: boolean;
         };
         /** CardImport */
         CardImport: {
@@ -8668,6 +8708,49 @@ export interface components {
             deadlines: components["schemas"]["DeadlineView"][];
             /** Events */
             events: components["schemas"]["CalendarEventView"][];
+        };
+        /** DeckCourse */
+        DeckCourse: {
+            /** Id */
+            id: number;
+            /** Name */
+            name: string;
+        };
+        /** DeckExam */
+        DeckExam: {
+            /** Exam At */
+            exam_at: string;
+            /** Id */
+            id: number;
+            /** Title */
+            title: string;
+        };
+        /** DeckSummariesResponse */
+        DeckSummariesResponse: {
+            /** Decks */
+            decks: components["schemas"]["DeckSummary"][];
+            /** Generated At */
+            generated_at: string;
+        };
+        /** DeckSummary */
+        DeckSummary: {
+            /** Cards */
+            cards: number;
+            counts: components["schemas"]["StudyCounts"];
+            course: components["schemas"]["DeckCourse"] | null;
+            /** Deck Id */
+            deck_id: number;
+            exam: components["schemas"]["DeckExam"] | null;
+            /** Filtered */
+            filtered: boolean;
+            /** Name */
+            name: string;
+            /** Next Due */
+            next_due: string | null;
+            /** Reviewed Today */
+            reviewed_today: number;
+            /** Scope Cards */
+            scope_cards: number;
         };
         /** DevicePairingInput */
         DevicePairingInput: {
@@ -10563,6 +10646,36 @@ export interface components {
             /** Scope */
             scope: string;
         };
+        /** NewCardInput */
+        NewCardInput: {
+            /** Back */
+            back: string;
+            /** Front */
+            front: string;
+            /**
+             * Mutation Id
+             * Format: uuid
+             */
+            mutation_id: string;
+        };
+        /** NewCardResponse */
+        NewCardResponse: {
+            /** Already Applied */
+            already_applied: boolean;
+            card: components["schemas"]["StudyCard"];
+        };
+        /** NewDeck */
+        NewDeck: {
+            /** Deck Id */
+            deck_id: number;
+            /** Name */
+            name: string;
+        };
+        /** NewDeckInput */
+        NewDeckInput: {
+            /** Name */
+            name: string;
+        };
         /** NoteCardInput */
         NoteCardInput: {
             /** Back */
@@ -12300,6 +12413,7 @@ export interface components {
             deck: string;
             /** Due */
             due: number;
+            editable?: components["schemas"]["StudyCardFaces"] | null;
             /** Front */
             front: string;
             /** Front Html */
@@ -12307,6 +12421,7 @@ export interface components {
             fsrs: components["schemas"]["StudyFSRS"];
             /** Id */
             id: number;
+            intervals?: components["schemas"]["StudyIntervals"] | null;
             /** Note Id */
             note_id: number;
             /** Queue */
@@ -12315,6 +12430,13 @@ export interface components {
             source?: components["schemas"]["ManualCardSource"] | components["schemas"]["NoteCardSource"] | null;
             /** Tags */
             tags: string[];
+        };
+        /** StudyCardFaces */
+        StudyCardFaces: {
+            /** Back */
+            back: string;
+            /** Front */
+            front: string;
         };
         /** StudyCounts */
         StudyCounts: {
@@ -12377,6 +12499,20 @@ export interface components {
             stability: number;
             /** State */
             state: number;
+        };
+        /**
+         * StudyIntervals
+         * @description Seconds until the card returns, per answer button, as Anki would schedule it.
+         */
+        StudyIntervals: {
+            /** Again */
+            again: number;
+            /** Easy */
+            easy: number;
+            /** Good */
+            good: number;
+            /** Hard */
+            hard: number;
         };
         /** StudyProgramChoice */
         StudyProgramChoice: {
@@ -15689,6 +15825,122 @@ export interface operations {
                 content: {
                     "application/json": unknown;
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    summaries_api_anki_study_decks_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeckSummariesResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    create_deck_api_anki_study_decks_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewDeckInput"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NewDeck"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    write_card_api_anki_study_decks__deck_id__cards_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                deck_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewCardInput"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NewCardResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {

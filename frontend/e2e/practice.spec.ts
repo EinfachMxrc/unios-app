@@ -26,7 +26,7 @@ test('approved exercise can be answered and reviewed on a narrow screen', async 
   const created = await page.request.post('/api/ai/exercises/import', { data: payload })
   expect(created.ok()).toBeTruthy()
   const item = (await created.json())[0]
-  await page.goto('/learning')
+  await page.goto('/assessment')
   await expect(page.getByText('Warum endet eine while-Schleife?')).toHaveCount(0)
   const approved = await page.request.put(`/api/ai/exercises/${item.id}`, {
     data: { ...payload.exercises[0], status: 'approved' },

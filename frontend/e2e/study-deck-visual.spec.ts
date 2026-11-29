@@ -29,7 +29,7 @@ test('real deck list and scoped B session remain readable on desktop and mobile 
   test.setTimeout(60_000)
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto('/study')
-  await expect(page.getByRole('heading', { name: 'Deine Kartenstapel', exact: true })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Bereit zum Lernen', exact: true })).toBeVisible()
   const bPath = `/study/session/${encodeURIComponent(scenario.deck_b.name)}`
   const transfer = page.getByRole('button', { name: 'Freigegebene Karten übernehmen', exact: true })
   await expect(transfer).toBeEnabled()
@@ -50,10 +50,10 @@ test('real deck list and scoped B session remain readable on desktop and mobile 
       await page.setViewportSize({ width, height: 900 })
       await page.goto('/study')
       const bLink = page.locator(`.study-deck-link[href="${bPath}"]`)
-      await expect(bLink).toContainText('1 heute geplant · 1 Karte mit Unterstapeln')
+      await expect(bLink).toHaveText('1 lernen')
       await expect(
         page.locator(`.study-deck-link[href="/study/session/${encodeURIComponent(scenario.deck_a.name)}"]`),
-      ).toContainText('101 heute geplant · 101 Karten mit Unterstapeln')
+      ).toHaveText('101 lernen')
       await page.evaluate(async () => {
         await document.fonts.ready
       })
@@ -84,7 +84,7 @@ test('real deck list and scoped B session remain readable on desktop and mobile 
     }
   }
 
-  const details = page.locator('.study-session-heading details')
+  const details = page.locator('.study-session-about')
   const summary = details.locator('summary')
   await expect(details).not.toHaveAttribute('open')
   await summary.focus()

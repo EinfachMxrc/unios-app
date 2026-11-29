@@ -2,7 +2,7 @@
 
 export default {
   notifications: 'Notifications',
-  practice: 'Practice',
+  practice: 'Exercises',
   coding: 'Coding',
   jobs: 'Background jobs',
   marketplace: 'Marketplace',

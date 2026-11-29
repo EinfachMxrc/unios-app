@@ -9,7 +9,11 @@ from app.anki.card_schema import manual_note_marker
 from app.config import Settings
 from app.cycles.service import PHASE_LABELS
 from app.db.models import StudyBlockSuggestion, StudyCycle
-from app.learning.focus_repository import CourseCardBinding, FocusRepository
+from app.learning.focus_repository import (
+    CourseCardBinding,
+    FocusRepository,
+    NativeFocusProjection,
+)
 from app.learning.focus_schema import (
     FocusCardScope,
     FocusDeck,
@@ -29,22 +33,43 @@ class FocusError(Exception):
         self.detail = detail
 
 
+def _marker(binding: CourseCardBinding) -> str | None:
+    if binding.origin == "ai":
+        return f"unios-{binding.queue_id}"
+    if binding.origin == "manual" and binding.mutation_id is not None:
+        try:
+            marker = manual_note_marker(binding.mutation_id)
+            return marker if marker.removeprefix("unios-manual-") == binding.mutation_id else None
+        except ValueError:
+            return None
+    return None
+
+
+def attribute_cards(bindings: list[CourseCardBinding],
+                    native: NativeFocusProjection) -> tuple[dict[int, int], set[int]]:
+    """Cards whose course an unambiguous identity proves, and the matched queue rows."""
+    by_marker = {_marker(binding): binding for binding in bindings if _marker(binding) is not None}
+    native_notes: dict[str, set[str]] = {}
+    for card in native.cards:
+        if card.identity is not None:
+            native_notes.setdefault(card.identity, set()).add(card.note_id)
+    card_courses: dict[int, int] = {}
+    matched_queues: set[int] = set()
+    for card in native.cards:
+        binding = by_marker.get(card.identity)
+        if binding is None or len(native_notes.get(card.identity or "", set())) != 1 or len(binding.note_ids) > 1:
+            continue
+        if binding.origin == "ai" and binding.note_ids != (card.note_id,):
+            continue
+        card_courses[card.id] = binding.course_id
+        matched_queues.add(binding.queue_id)
+    return card_courses, matched_queues
+
+
 class FocusService:
     def __init__(self, repository: FocusRepository, settings: Settings):
         self._repository = repository
         self._settings = settings
-
-    @staticmethod
-    def _marker(binding: CourseCardBinding) -> str | None:
-        if binding.origin == "ai":
-            return f"unios-{binding.queue_id}"
-        if binding.origin == "manual" and binding.mutation_id is not None:
-            try:
-                marker = manual_note_marker(binding.mutation_id)
-                return marker if marker.removeprefix("unios-manual-") == binding.mutation_id else None
-            except ValueError:
-                return None
-        return None
 
     def card_scope(self, course_id: int) -> FocusCardScope:
         try:
@@ -66,21 +91,7 @@ class FocusService:
             return empty
         if native is None:
             return empty
-        by_marker = {self._marker(binding): binding for binding in bindings if self._marker(binding) is not None}
-        native_notes: dict[str, set[str]] = {}
-        for card in native.cards:
-            if card.identity is not None:
-                native_notes.setdefault(card.identity, set()).add(card.note_id)
-        card_courses: dict[int, int] = {}
-        matched_queues: set[int] = set()
-        for card in native.cards:
-            binding = by_marker.get(card.identity)
-            if binding is None or len(native_notes.get(card.identity or "", set())) != 1 or len(binding.note_ids) > 1:
-                continue
-            if binding.origin == "ai" and binding.note_ids != (card.note_id,):
-                continue
-            card_courses[card.id] = binding.course_id
-            matched_queues.add(binding.queue_id)
+        card_courses, matched_queues = attribute_cards(bindings, native)
         deck_ids = {card.deck_id for card in native.cards if card_courses.get(card.id) == course_id}
         uncertain = any(binding.course_id == course_id and binding.queue_id not in matched_queues for binding in bindings)
         for deck_id in deck_ids:

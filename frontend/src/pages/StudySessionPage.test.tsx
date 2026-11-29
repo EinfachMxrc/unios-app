@@ -441,7 +441,7 @@ it('explains an uncached offline deck without substituting the global daily wind
   render(tree('Uni::B'))
   expect(screen.getByRole('heading', { name: 'offlineDeckMissingTitle' })).toBeTruthy()
   expect(screen.getByRole('link', { name: 'openConnection' }).getAttribute('href')).toBe('/system')
-  expect(screen.queryByText('noCardsDueText')).toBeNull()
+  expect(screen.queryByText('deckNothingDueTitle')).toBeNull()
   expect(screen.queryByText('Question 1')).toBeNull()
 })
 
