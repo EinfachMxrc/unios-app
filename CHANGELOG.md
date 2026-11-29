@@ -11,6 +11,7 @@
 - Neu: Gefundene eigene Aufgaben öffnen sich direkt zum Bearbeiten, Karten an ihrer Stelle in der Kartenliste.
 - Neu: Abfrage `GET /api/search/ranked` mit einer gemeinsamen Rangfolge und Zeitbudget. Reicht die Zeit nicht, nennt die Antwort die nicht durchsuchten Arten. Umlaute und angefangene Wörter werden gefunden („uebung“ und „ubung“ finden „Übung“). Keine neue Datenbankmigration.
 - Geändert: Die Suchseite ist eine Ergebnisseite mit derselben Liste, denselben Reitern und Chips; die Adresse bleibt teilbar, ältere Suchlinks funktionieren weiter. Tippen sucht sofort.
+- Geändert: Jede Unterlage erscheint einmal, mit der besten Fundstelle (bisher eine Zeile je Seite mit Treffer).
 - Geändert: In der Befehlspalette bleibt der Cursor im Feld; die Pfeiltasten wählen, Enter öffnet den markierten Treffer (bisher: die Suchseite).
 - Entfallen: Die vier Felder der alten Suchseite (Suchbegriff mit Schaltfläche „Suchen“, Kurs, Semester, Art) und die Filterknöpfe der Palette; dafür gibt es Reiter und Chips. Die aufklappbare Dokumentvorschau entfällt, weil die Fundstelle direkt unter dem Treffer steht.
 - Entfallen: Das ständig sichtbare Erfassungsfeld unten in der Palette. Schnell festhalten ist eine eigene Ansicht (Strg/⌘+Alt+N oder der Eintrag „Schnell festhalten“).
