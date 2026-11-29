@@ -225,6 +225,8 @@ export function NotesPage() {
                   type="button"
                   className={`note-list-item ${selectedId === note.id ? 'is-selected' : ''}`}
                   key={note.id}
+                  data-entry={`note:${note.id}`}
+                  data-entry-title={note.title}
                   onClick={() => choose(note.id)}
                 >
                   <FileText size={18} />

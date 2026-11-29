@@ -48,7 +48,7 @@ export function NotesWelcome({
           <h3 id="notes-continue">{t('continueWriting')}</h3>
           <ul>
             {recent.map((note) => (
-              <li key={note.id}>
+              <li key={note.id} data-entry={`note:${note.id}`} data-entry-title={note.title}>
                 <button type="button" className="note-card" onClick={() => onChoose(note.id)}>
                   <strong>{note.title}</strong>
                   <time dateTime={note.updated_at}>{localDate(note.updated_at)}</time>

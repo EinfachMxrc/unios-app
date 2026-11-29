@@ -161,7 +161,6 @@ export default {
   annotationsDialogTitle: 'Markierungen & Fragen',
   annotationsDialogDescription: 'Fragen, Markierungen und Zusammenhänge zu diesem Dokument.',
   closeAnnotationsAria: 'Markierungen schließen',
-  connectionsTitle: 'Zusammenhänge',
   reviewAnnotationsTitle: 'Markierungen prüfen',
   pendingSyncTitle: 'Zur Übertragung vorgemerkt',
   pendingQuestion: 'Offene Frage: „{{quote}}“',

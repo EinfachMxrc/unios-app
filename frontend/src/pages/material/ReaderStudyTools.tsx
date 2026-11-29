@@ -46,7 +46,7 @@ import './ReaderStudyTools.css'
 /** Limits count readable characters, not the stored block lines. */
 const textLength = (body: string) => docText(parseBody(body)).length
 
-export type ReaderStudyTab = 'annotations' | 'notes' | 'recall'
+export type ReaderStudyTab = 'annotations' | 'notes' | 'recall' | 'details'
 
 export function ReaderStudyTools({
   material,
@@ -61,6 +61,7 @@ export function ReaderStudyTools({
   selectedNoteId,
   currentPage,
   pageCount,
+  details,
   children,
 }: {
   material: Material
@@ -75,21 +76,25 @@ export function ReaderStudyTools({
   selectedNoteId?: string
   currentPage?: number
   pageCount?: number
+  /** Properties and relations of the file; adds the tab for them. */
+  details?: ReactNode
   children: ReactNode
 }) {
   const { t } = useT('material')
+  const { t: entry } = useT('entry')
   return (
     <Tabs.Root
       className="reader-study-tools"
       value={tab}
       onValueChange={(next) => {
-        if (next === 'annotations' || next === 'notes' || next === 'recall') onTabChange(next)
+        if (next === 'annotations' || next === 'notes' || next === 'recall' || next === 'details') onTabChange(next)
       }}
     >
       <Tabs.List className="reader-study-tabs" aria-label={t('studyToolsTabsAria')}>
         <Tabs.Trigger value="annotations">{t('studyAnnotationsTab')}</Tabs.Trigger>
         <Tabs.Trigger value="notes">{t('studyNotesTab')}</Tabs.Trigger>
         <Tabs.Trigger value="recall">{t('studyRecallTab')}</Tabs.Trigger>
+        {details && <Tabs.Trigger value="details">{entry('details')}</Tabs.Trigger>}
       </Tabs.List>
       <Tabs.Content value="annotations">{children}</Tabs.Content>
       <Tabs.Content value="notes" forceMount>
@@ -108,6 +113,7 @@ export function ReaderStudyTools({
       <Tabs.Content value="recall">
         <ReaderRecall material={material} onPage={onPage} onCreateCard={onCreateCard} />
       </Tabs.Content>
+      {details && <Tabs.Content value="details">{details}</Tabs.Content>}
     </Tabs.Root>
   )
 }

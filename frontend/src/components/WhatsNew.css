@@ -1,0 +1,68 @@
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+
+.command-dialog.studio-floating-dialog.whats-new {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: min(560px, calc(100vw - 24px));
+  max-height: min(640px, calc(100dvh - 32px));
+  padding: 20px;
+}
+.whats-new header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding-right: 28px;
+}
+.whats-new header h2 {
+  margin: 0;
+  font-size: 1.2rem;
+  font-weight: 650;
+}
+.whats-new header p {
+  margin: 2px 0 0;
+  color: var(--app-muted);
+  font-size: 0.82rem;
+}
+.whats-new-releases {
+  display: grid;
+  gap: 18px;
+  min-height: 0;
+  overflow-y: auto;
+}
+.whats-new-releases section > p {
+  margin: 0;
+  color: var(--app-accent);
+  font-size: 0.72rem;
+  font-weight: 650;
+}
+.whats-new-releases h3 {
+  margin: 2px 0 8px;
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+.whats-new-releases ul {
+  display: grid;
+  gap: 7px;
+  margin: 0;
+  padding-left: 18px;
+  font-size: 0.83rem;
+  line-height: 1.5;
+  list-style: disc;
+}
+.whats-new-releases code {
+  padding: 0 4px;
+  border-radius: 4px;
+  background: var(--app-surface-alt);
+  font-size: 0.78rem;
+  overflow-wrap: anywhere;
+}
+.whats-new-older {
+  margin: 0;
+  color: var(--app-muted);
+  font-size: 0.78rem;
+}
+.whats-new footer {
+  display: flex;
+  justify-content: flex-end;
+}

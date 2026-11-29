@@ -1,0 +1,95 @@
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+
+.task-page {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 20px;
+}
+.task-editor {
+  display: grid;
+  flex: 999 1 460px;
+  gap: 16px;
+  min-width: 0;
+}
+.task-editor label,
+.task-properties label {
+  display: grid;
+  gap: 6px;
+  color: var(--app-muted);
+  font-size: 0.74rem;
+  font-weight: 550;
+}
+.task-editor :is(input, textarea),
+.task-properties :is(input, select) {
+  width: 100%;
+  min-width: 0;
+  border: 1px solid var(--input);
+  border-radius: var(--ui-radius-control);
+  background: var(--app-surface);
+  color: var(--app-text);
+  font-weight: 400;
+}
+.task-editor input {
+  height: 44px;
+  padding: 0 12px;
+  font-size: 1.05rem;
+}
+.task-editor textarea {
+  min-height: 220px;
+  padding: 12px;
+  font-size: 0.9rem;
+  line-height: 1.6;
+  resize: vertical;
+}
+.task-editor-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.task-editor-actions p {
+  flex: 1;
+  margin: 0;
+  color: var(--app-muted);
+  font-size: 0.76rem;
+}
+.task-editor-error {
+  margin: 0;
+  color: var(--destructive);
+  font-size: 0.8rem;
+}
+.task-page > .entry-rail {
+  flex: 1 1 288px;
+  border: 1px solid var(--app-border);
+  border-radius: var(--ui-radius-panel);
+}
+.task-page > .entry-rail.is-collapsed {
+  flex: 1 0 auto;
+}
+.task-properties {
+  display: grid;
+  gap: 10px;
+}
+.task-properties label {
+  grid-template-columns: minmax(70px, 36%) minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+}
+.task-properties :is(input, select) {
+  height: 32px;
+  padding: 0 8px;
+  font-size: 0.8rem;
+}
+.task-properties .course-chip {
+  justify-self: start;
+}
+.task-page-back {
+  margin-top: 16px;
+  font-size: 0.82rem;
+}
+@media (pointer: coarse) {
+  .task-properties :is(input, select) {
+    height: 44px;
+  }
+}

@@ -2,8 +2,6 @@
 
 import { useState, type ReactNode } from 'react'
 import type { PendingAnnotation } from '@/annotationQueue'
-import { LinkedItems } from '@/components/LinkedItems'
-import { EntityActions } from '@/components/EntityActions'
 import { Panel } from '@/components/State'
 import { useT } from '@/i18n/useT'
 import type { Material, MaterialAnnotation } from '@/types'
@@ -93,11 +91,6 @@ export function ReaderAnnotations({
         )}
       </Panel>
       {citations && <div id="reader-citations">{citations}</div>}
-      <details className="reader-connections">
-        <summary>{t('connectionsTitle')}</summary>
-        <LinkedItems kind="resource" id={String(material.resource_id)} />
-        <EntityActions resourceId={material.resource_id} />
-      </details>
     </div>
   )
 }

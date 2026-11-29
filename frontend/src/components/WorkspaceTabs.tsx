@@ -69,6 +69,8 @@ export function WorkspaceTabs() {
             <div
               key={tab.id}
               className={`workspace-tab ${tab.id === tabs.active ? 'is-active' : ''}`}
+              data-workspace-tab-id={tab.id}
+              data-entry-title={label(tab)}
               draggable
               onDragStart={(event) => {
                 dragging.current = tab.id

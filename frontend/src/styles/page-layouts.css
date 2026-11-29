@@ -1627,43 +1627,28 @@
   margin: 0 auto 25px;
   width: min(100% - 48px, 750px);
 }
+/* With room beside the text the details become a rail, whether the note sits on
+   its own page or next to a PDF; otherwise they wrap below it. The one-pixel gap
+   over the line colour draws the separator in both cases. */
 .note-content-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
+  display: flex;
+  flex-wrap: wrap;
+  align-content: stretch;
+  gap: 1px;
   min-height: 490px;
+  background: var(--app-border);
 }
 .note-main {
+  flex: 999 1 500px;
   min-width: 0;
+  background: var(--app-bg);
 }
-.note-side-panel {
-  min-width: 0;
-  padding: 8px 13px 24px;
-  border-top: 1px solid var(--app-border);
-  background: var(--app-surface-alt);
+.note-content-grid > .note-side-panel {
+  flex: 1 1 288px;
+  border-top: 0;
 }
-.note-context-details > summary {
-  cursor: pointer;
-  color: var(--app-muted);
-  font-size: 0.85rem;
-  padding: 8px 0;
-}
-.note-side-panel .entity-properties {
-  margin-top: 0;
-}
-.note-side-panel .entity-properties-body {
-  padding: 7px 11px 11px;
-}
-.note-side-panel .entity-properties dl > div {
-  grid-template-columns: minmax(65px, 35%) minmax(0, 1fr);
-  gap: 6px;
-}
-.note-side-panel .metadata-editor-fields {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-}
-.note-side-panel .note-references,
-.note-side-panel .linked-items {
-  margin: 18px 0 0;
-  width: 100%;
+.note-content-grid > .note-side-panel.is-collapsed {
+  flex: 1 0 auto;
 }
 @media (max-width: 700px) {
   .course-sections {
@@ -1673,13 +1658,6 @@
   .note-canvas-content {
     width: min(100% - 32px, 750px);
     margin-top: 29px;
-  }
-  .note-content-grid {
-    grid-template-columns: 1fr;
-  }
-  .note-side-panel {
-    border-left: 0;
-    border-top: 1px solid var(--app-border);
   }
   .note-canvas {
     min-height: 430px;

@@ -101,6 +101,8 @@ export function CourseResourceList({
           <div
             className={`resource-row anchor-target ${hash === `#resource-${resource.id}` ? 'is-target' : ''}`}
             id={`resource-${resource.id}`}
+            data-entry-path={opener ?? undefined}
+            data-entry-title={resource.name}
             tabIndex={-1}
             key={resource.id}
           >

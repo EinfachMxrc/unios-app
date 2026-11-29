@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import { request, useApi } from '@/api'
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/editor/StudioDialog'
 import { Button } from '@/components/ui/button'
@@ -23,6 +24,7 @@ export function TaskDialog({
   onDelete: (task: Task) => void
 }) {
   const { t } = useT('tasks')
+  const { t: entry } = useT('entry')
   const statusName = useStatusName()
   const { data: courses } = useApi<CoursesResponse>('/api/courses')
   // The revision the draft was opened with: a later save elsewhere must surface as a conflict, not be overwritten.
@@ -122,6 +124,9 @@ export function TaskDialog({
               {failure}
             </p>
           )}
+          <Link className="task-dialog-page task-field-wide" to={`/tasks/${opened.id}`} onClick={onClose}>
+            {entry('taskAsPage')}
+          </Link>
           <div className="task-dialog-actions task-field-wide">
             <Button type="button" variant="ghost" disabled={disabled || busy} onClick={() => onDelete(opened)}>
               {t('delete')}

@@ -11,9 +11,26 @@ import { usePreferences } from '@/preferences'
 import { StudyPeekLink } from '@/components/StudyPeekLink'
 import { extractApiErrorMessage } from '@/hooks/useApiMutation'
 
-type LinkKind = 'course' | 'resource' | 'jot' | 'note' | 'project' | 'topic' | 'assignment' | 'exam' | 'exercise'
+export type LinkKind =
+  | 'course'
+  | 'resource'
+  | 'jot'
+  | 'note'
+  | 'project'
+  | 'topic'
+  | 'assignment'
+  | 'exam'
+  | 'exercise'
+  | 'coding_task'
+  | 'coding_attempt'
+  | 'assessment_task'
+  | 'assessment_attempt'
+  | 'task'
+  | 'deadline'
+  | 'voice_memo'
+  | 'clip'
 type Relation = 'related' | 'prerequisite' | 'explains' | 'exercise_for' | 'part_of' | 'duplicate' | 'prepares_for'
-type Target = { type: LinkKind; id: string; title: string; url: string }
+type Target = { type: LinkKind; id: string; title: string; url: string; context?: string | null }
 type Linked = {
   id: number
   relation: Relation
@@ -198,6 +215,7 @@ export function LinkedItems({ kind, id }: { kind: LinkKind; id: string }) {
                 .map((item) => (
                   <li key={`${item.type}-${item.id}`}>
                     <span className="row-subtitle">{labelFor(item.type)}</span> {item.title}{' '}
+                    {item.context && item.type !== 'course' && <small className="muted-text">{item.context}</small>}{' '}
                     <Button size="sm" variant="outline" disabled={busy} onClick={() => void add(item)}>
                       {t('linkButton')}
                     </Button>

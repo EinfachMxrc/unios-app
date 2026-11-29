@@ -93,5 +93,16 @@ def test_a_trashed_task_is_hidden_and_can_come_back(settings, factory, coordinat
         assert client.get("/api/trash").json()["items"] == []
 
 
+def test_one_task_can_be_read_until_it_is_in_the_trash(settings, factory, coordinator):
+    prepare(factory)
+    task_id = str(uuid4())
+    with client_for(settings, factory, coordinator) as client:
+        client.post("/api/tasks", json={"id": task_id, "title": "Blatt 5", "notes": "Seite 3"})
+        assert client.get(f"/api/tasks/{task_id}").json()["notes"] == "Seite 3"
+        assert client.get(f"/api/tasks/{uuid4()}").status_code == 404
+        assert client.post(f"/api/tasks/{task_id}/trash").status_code == 200
+        assert client.get(f"/api/tasks/{task_id}").status_code == 404
+
+
 def test_tasks_belong_to_the_personal_export():
     assert TABLES["tasks"] == "tasks"
