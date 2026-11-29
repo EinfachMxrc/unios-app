@@ -104,6 +104,8 @@ from app.learning.focus_api import focus_router
 from app.learning.focus_repository import FocusRepository
 from app.learning.focus_service import FocusService
 from app.learning.practice import practice_router
+from app.library.api import library_router
+from app.library.service import LibraryService
 from app.links.api import links_router
 from app.local_actions.api import local_actions_router
 from app.local_actions.service import LocalActions
@@ -325,6 +327,7 @@ def create_app(settings: Settings | None = None, connectors=None, start_schedule
     app.include_router(journal_router(settings, factory, coordinator))
     app.include_router(trash_router(settings, factory, coordinator))
     app.include_router(pins_router(PinService(factory), coordinator))
+    app.include_router(library_router(LibraryService(settings, factory)))
     app.include_router(tasks_router(TaskService(TaskRepository(factory)), coordinator))
     app.include_router(backup_router(settings, coordinator))
     app.include_router(inbox_router(settings, factory, coordinator))

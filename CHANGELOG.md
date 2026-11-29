@@ -5,6 +5,7 @@
 ## Unveröffentlicht
 
 - Neu (Backend): Anpinnen für alle Eintragsarten (Kurse, Unterlagen, Notizen, Schnellnotizen, Aufgaben, Abgaben, Fristen, Prüfungen, Projekte, Lernthemen, Übungen, Lern- und Coding-Aufgaben, Sammlungen, Sprachnotizen, Links) unter `/api/pins`. Einträge im Papierkorb behalten ihren Pin und erscheinen nach dem Wiederherstellen wieder; die Pins sind im Export enthalten. Neue Datenbankmigration `ffa2c8d5e1f6`.
+- Neu (Backend): `/api/library/own` führt Dateien aus dem Ordner, daraus übernommene Unterlagen und gespeicherte Links zusammen; `/api/library/documents` listet Hochschulunterlagen mit Suche, Sortierung und Seiten. Eigene Dateien lassen sich über `/api/drop/upload` hinzufügen (vorhandene Dateien werden nie überschrieben), Bilder im Ordner haben eine Vorschau.
 
 ## 0.1.32 – Neues Design, neue Startseite und eigene Aufgaben (25.11.2026)
 

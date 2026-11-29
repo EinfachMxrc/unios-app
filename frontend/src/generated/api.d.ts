@@ -2192,6 +2192,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/drop/upload": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Upload File */
+        post: operations["upload_file_api_drop_upload_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/drop/{name}/assign": {
         parameters: {
             query?: never;
@@ -2203,6 +2220,26 @@ export interface paths {
         put?: never;
         /** Assign File */
         post: operations["assign_file_api_drop__name__assign_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/drop/{name}/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Preview File
+         * @description A picture waiting in the folder, for its tile. Nothing a browser could run is served.
+         */
+        get: operations["preview_file_api_drop__name__preview_get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -3636,6 +3673,40 @@ export interface paths {
         };
         /** Weekly */
         get: operations["weekly_api_learning_weekly_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/library/documents": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Documents */
+        get: operations["documents_api_library_documents_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/library/own": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Own Files */
+        get: operations["own_files_api_library_own_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -7210,6 +7281,11 @@ export interface components {
             /** File */
             file: string;
         };
+        /** Body_upload_file_api_drop_upload_post */
+        Body_upload_file_api_drop_upload_post: {
+            /** File */
+            file: string;
+        };
         /** Body_upload_file_api_inbox_upload_post */
         Body_upload_file_api_inbox_upload_post: {
             /** File */
@@ -8806,6 +8882,24 @@ export interface components {
             /** Ready For Takeover */
             ready_for_takeover: boolean;
         };
+        /** DocumentCollection */
+        DocumentCollection: {
+            /** Count */
+            count: number;
+            /** Id */
+            id: number;
+            /** Name */
+            name: string;
+        };
+        /** DocumentPage */
+        DocumentPage: {
+            /** Limit */
+            limit: number;
+            /** Offset */
+            offset: number;
+            /** Total */
+            total: number;
+        };
         /**
          * DocumentView
          * @description Any stored file as readable text: Moodle pages, HTML, Markdown and other non-PDF material.
@@ -8830,6 +8924,16 @@ export interface components {
              * @enum {string}
              */
             view: "page" | "image" | "audio" | "video" | "code" | "text" | "table" | "docx" | "xlsx";
+        };
+        /** Documents */
+        Documents: {
+            /** Collection Id */
+            collection_id: number | null;
+            /** Collections */
+            collections: components["schemas"]["DocumentCollection"][];
+            /** Files */
+            files: components["schemas"]["LibraryFile"][];
+            page: components["schemas"]["DocumentPage"];
         };
         /** Draft */
         Draft: {
@@ -9343,6 +9447,16 @@ export interface components {
              * @default false
              */
             writable: boolean;
+        };
+        /** FilePreview */
+        FilePreview: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "image" | "pdf";
+            /** Url */
+            url: string;
         };
         /** FingerprintRequest */
         FingerprintRequest: {
@@ -10055,6 +10169,56 @@ export interface components {
         LearningQuestionsView: {
             /** Questions */
             questions: components["schemas"]["LearningQuestionView"][];
+        };
+        /** LibraryFile */
+        LibraryFile: {
+            /** Clip Id */
+            clip_id?: string | null;
+            /** Clip Revision */
+            clip_revision?: number | null;
+            /** Course Id */
+            course_id?: number | null;
+            /** Course Name */
+            course_name?: string | null;
+            /** Download Url */
+            download_url?: string | null;
+            /** Drop Name */
+            drop_name?: string | null;
+            /** Filename */
+            filename?: string | null;
+            /**
+             * Imported
+             * @default true
+             */
+            imported: boolean;
+            /** Key */
+            key: string;
+            /**
+             * Modified At
+             * Format: date-time
+             */
+            modified_at: string;
+            /** Name */
+            name: string;
+            /** Open Url */
+            open_url?: string | null;
+            preview?: components["schemas"]["FilePreview"] | null;
+            /**
+             * Removed Upstream
+             * @default false
+             */
+            removed_upstream: boolean;
+            /** Resource Id */
+            resource_id?: number | null;
+            /** Size */
+            size?: number | null;
+            /**
+             * Type
+             * @enum {string}
+             */
+            type: "file" | "link";
+            /** Url */
+            url?: string | null;
         };
         /** LinkInput */
         LinkInput: {
@@ -10999,6 +11163,13 @@ export interface components {
             read: number;
             /** Skipped */
             skipped: number;
+        };
+        /** OwnFiles */
+        OwnFiles: {
+            /** Files */
+            files: components["schemas"]["LibraryFile"][];
+            /** Folder */
+            folder: string;
         };
         /** PackageResource */
         PackageResource: {
@@ -17426,6 +17597,39 @@ export interface operations {
             };
         };
     };
+    upload_file_api_drop_upload_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_upload_file_api_drop_upload_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DropFileView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     assign_file_api_drop__name__assign_post: {
         parameters: {
             query?: never;
@@ -17448,6 +17652,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["DropImportView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    preview_file_api_drop__name__preview_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                name: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
                 };
             };
             /** @description Validation Error */
@@ -20275,6 +20510,61 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["WeeklyOverview"];
+                };
+            };
+        };
+    };
+    documents_api_library_documents_get: {
+        parameters: {
+            query?: {
+                collection?: number | null;
+                q?: string;
+                sort?: "date" | "name";
+                offset?: number;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Documents"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    own_files_api_library_own_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OwnFiles"];
                 };
             };
         };
