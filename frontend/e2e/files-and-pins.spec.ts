@@ -72,6 +72,7 @@ test('a file and a link are added, assigned, pinned and found on the pinned page
     expect(await page.evaluate(horizontalOverflow), path).toBeLessThanOrEqual(0)
   }
   await page.goto('/pinned')
+  await expect(course.getByRole('link', { name: 'Kachel Probe.txt' })).toBeVisible()
   await page.screenshot({ path: screenshotPath('../.tmp/pinned-mobile.png') })
   await page.getByRole('button', { name: '„Kachel Probe.txt“ lösen' }).click()
   await page.getByRole('button', { name: '„example.invalid – kachel-link“ lösen' }).click()

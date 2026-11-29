@@ -148,4 +148,3 @@ def test_the_month_view_reads_six_weeks_at_once(settings, factory, coordinator):
         assert len(client.get('/api/timetable/events?day=2026-09-28&days=42').json()) == 2
         assert client.get('/api/timetable/events?day=2026-09-28&days=43').status_code == 422
         assert client.get('/api/timetable/events?day=2026-09-28&days=0').status_code == 422
-
