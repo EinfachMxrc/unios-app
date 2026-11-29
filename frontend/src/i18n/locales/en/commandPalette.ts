@@ -21,12 +21,7 @@ export default {
   backup: 'Create verified snapshot',
   backupConfirm: 'Create a snapshot of the current state on the host?',
   keyboardHint:
-    'Ctrl/⌘K: open · Ctrl+←/→: back/forward · N: new note · /: actions · J/K: lists · Enter: open · Esc: close. Text keys are preserved while typing.',
-
-  shortcutHintMac: '⌘ K',
-  shortcutHintOther: 'Ctrl K',
-  captureShortcutMac: '⌥⌘ N',
-  captureShortcutOther: 'Ctrl Alt N',
+    '{{palette}}: open · {{back}} / {{forward}}: back/forward · {{note}}: new note · {{actions}}: actions · {{next}} / {{previous}}: lists · Enter: open · Esc: close. Text keys are preserved while typing. Change them under Settings › Shortcuts.',
   openButtonLabel: 'Open command palette',
   openButtonTitle: 'Command palette (⌘K / Ctrl+K)',
   triggerText: 'Search courses and files',

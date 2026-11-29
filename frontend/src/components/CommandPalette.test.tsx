@@ -45,13 +45,17 @@ vi.mock('@/components/RegistryActions', () => ({ RegistryActions: () => null }))
 vi.mock('@/i18n/useT', async () => {
   const { default: german } = await import('@/i18n/locales/de/commandPalette')
   const { default: english } = await import('@/i18n/locales/en/commandPalette')
+  const { default: germanKeys } = await import('@/i18n/locales/de/shortcuts')
+  const { default: englishKeys } = await import('@/i18n/locales/en/shortcuts')
   return {
-    useT: () => ({
+    useT: (namespace: string) => ({
       t: (key: string, values: Record<string, unknown> = {}) => {
-        const strings = api.language === 'en' ? english : german
-        return (strings[key as keyof typeof strings] ?? key).replace(/{{(\w+)}}/g, (_match, name: string) =>
-          String(values[name] ?? ''),
-        )
+        const keys = namespace === 'shortcuts'
+        const strings = (api.language === 'en' ? (keys ? englishKeys : english) : keys ? germanKeys : german) as Record<
+          string,
+          string
+        >
+        return (strings[key] ?? key).replace(/{{(\w+)}}/g, (_match, name: string) => String(values[name] ?? ''))
       },
     }),
   }
@@ -98,7 +102,7 @@ describe('command palette interactions', () => {
       vi.spyOn(navigator, 'platform', 'get').mockReturnValue(platform)
       const strings = language === 'de' ? de : en
       const label = searchEnabled ? strings.triggerText : strings.navigationText
-      const shortcut = platform === 'MacIntel' ? strings.shortcutHintMac : strings.shortcutHintOther
+      const shortcut = platform === 'MacIntel' ? '⌘ K' : language === 'de' ? 'Strg K' : 'Ctrl K'
       render(<CommandPalette />)
       const trigger = screen.getByRole('button', { name: `${label} ${shortcut} ${strings.openButtonLabel}` })
       expect(trigger.hasAttribute('aria-label')).toBe(false)

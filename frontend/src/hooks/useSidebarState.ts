@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react'
 import { useLocation } from 'react-router-dom'
 import { readMigratedStorage } from '@/lib/uiStorage'
+import { matchesShortcut } from '@/lib/shortcuts'
 type Section = 'workspace' | 'library' | 'courses'
 const read = (suffix: string) => readMigratedStorage(`unios-sidebar-${suffix}`, `marc-sidebar-${suffix}`)
 const write = (suffix: string, value: string) => localStorage.setItem(`unios-sidebar-${suffix}`, value)
@@ -53,7 +54,7 @@ export function useSidebarState() {
   }
   useEffect(() => {
     const shortcut = (event: KeyboardEvent) => {
-      if ((event.metaKey || event.ctrlKey) && event.key === '\\') {
+      if (matchesShortcut(event, 'sidebar.toggle')) {
         event.preventDefault()
         setHidden((previous) => {
           write('hidden', previous ? '0' : '1')

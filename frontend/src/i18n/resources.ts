@@ -81,6 +81,7 @@ import reviewUndo from './locales/de/reviewUndo'
 import ownTaskSupport from './locales/de/ownTaskSupport'
 import examImpact from './locales/de/examImpact'
 import tasks from './locales/de/tasks'
+import shortcuts from './locales/de/shortcuts'
 
 export const deResources = {
   lectureCoverage,
@@ -158,6 +159,7 @@ export const deResources = {
   feedback,
   campus,
   tasks,
+  shortcuts,
 } as const
 
 export type Namespace = keyof typeof deResources
