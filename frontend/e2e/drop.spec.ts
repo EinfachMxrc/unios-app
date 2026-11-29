@@ -41,7 +41,6 @@ test('own file is assigned to a course section and becomes searchable', async ({
 
   await page.goto('/search')
   await page.getByRole('textbox', { name: 'Suchbegriff' }).fill('Testmatrix')
-  await page.getByRole('button', { name: 'Suchen' }).click()
   await expect(page.getByRole('link', { name: /Eigene_Frage.txt/ })).toBeVisible()
   await page.setViewportSize({ width: 390, height: 844 })
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390)

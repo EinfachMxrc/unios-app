@@ -89,7 +89,13 @@ export function WorkspaceNavigation() {
       previous.pathname === '/activity' &&
       location.pathname === '/activity' &&
       previous.hash === location.hash
-    const passivePage = passiveFilter || passiveReaderPage(previous, location, action)
+    // Typing on the results page rewrites its address; the field keeps the focus.
+    const passiveSearch =
+      action === 'REPLACE' &&
+      location.state?.searchSync === true &&
+      previous.pathname === '/search' &&
+      location.pathname === '/search'
+    const passivePage = passiveFilter || passiveSearch || passiveReaderPage(previous, location, action)
     previousLocation.current = location
     const key = `history:${location.pathname}${location.search}${location.hash}:${location.key}`
     const restoredKey = location.state?.workspaceTabRestoreKey

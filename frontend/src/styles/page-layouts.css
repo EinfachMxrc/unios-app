@@ -75,8 +75,7 @@
   background: var(--app-blue-soft);
   color: var(--app-blue);
 }
-.resource-row,
-.search-result {
+.resource-row {
   display: flex;
   gap: 17px;
   align-items: flex-start;
@@ -84,12 +83,10 @@
   line-height: 1.5;
   font-size: 0.85rem;
 }
-.resource-row:first-child,
-.search-result:first-child {
+.resource-row:first-child {
   padding-top: 0;
 }
-.resource-row:last-child,
-.search-result:last-child {
+.resource-row:last-child {
   padding-bottom: 0;
 }
 .anchor-target {
@@ -167,34 +164,11 @@
 .version-links .markdown-link {
   color: var(--app-muted);
 }
-.search-form,
 .semester-form {
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
   align-items: center;
-}
-.search-input-wrap {
-  position: relative;
-  flex: 1 1 270px;
-}
-.search-input-wrap > svg {
-  position: absolute;
-  left: 11px;
-  top: 10px;
-  color: var(--app-muted);
-}
-.search-input-wrap input {
-  padding-left: 35px;
-  width: 100%;
-}
-.search-result .result-title {
-  font-weight: 680;
-}
-.search-result p {
-  color: var(--app-muted);
-  margin: 6px 0;
-  overflow-wrap: anywhere;
 }
 .setup-note {
   display: flex;
@@ -285,9 +259,6 @@
   }
   .semester-form button {
     width: 100%;
-  }
-  .search-form button {
-    flex: 1 1 100%;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -596,8 +567,7 @@
 /* workspace.css */
 
 /* A quiet document workspace: warm paper, graphite chrome, one restrained accent. */
-.resource-row,
-.search-result {
+.resource-row {
   gap: 14px;
   padding: 13px 0;
 }
@@ -821,13 +791,9 @@
 /* overhaul.css */
 
 /* A study workspace with a real navigation spine, quiet document panes and a clear daily briefing. */
-.resource-row,
-.search-result {
+.resource-row {
   gap: 15px;
   padding: 13px 0;
-}
-.search-result p {
-  line-height: 1.4;
 }
 .course-icon {
   width: 39px;
@@ -891,15 +857,8 @@
 .learning-column > * {
   margin: 0;
 }
-.search-result {
-  align-items: flex-start;
-}
-.result-title {
-  font-weight: 680;
-}
 .note-form input,
-.note-form textarea,
-.search-input-wrap {
+.note-form textarea {
   border-color: var(--app-border);
 }
 @media (max-width: 900px) {
@@ -1936,19 +1895,6 @@
   color: inherit;
   font-weight: 650;
   border-radius: var(--ui-radius-control);
-}
-.source-preview {
-  margin-top: 8px;
-}
-.source-preview summary {
-  color: var(--app-blue);
-  cursor: pointer;
-  font-size: 0.8rem;
-}
-.source-preview p {
-  max-width: 70ch;
-  line-height: 1.6;
-  margin-block: 10px;
 }
 @media (pointer: coarse) {
   [data-slot='button'],

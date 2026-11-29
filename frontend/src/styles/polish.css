@@ -144,15 +144,6 @@
 :root {
   accent-color: var(--primary);
 }
-.search-form {
-  gap: 12px 14px;
-  margin-top: 14px;
-}
-.search-form .form-field label,
-.search-form > label {
-  font-size: 0.78rem;
-  font-weight: 600;
-}
 
 /* ---- Learning: the next step uses the start page's calm strip ---- */
 .learning-now {

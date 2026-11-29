@@ -122,16 +122,16 @@ test.describe.serial('Phase 1 dashboard with isolated fake Moodle', () => {
     await page.keyboard.press('ControlOrMeta+k')
     const palette = page.getByRole('dialog', { name: 'Befehlspalette' })
     await expect(palette).toBeVisible()
-    await palette.getByRole('textbox', { name: 'Befehl suchen' }).fill('Termine')
-    await palette.getByRole('textbox', { name: 'Befehl suchen' }).press('Enter')
+    await palette.getByRole('combobox', { name: 'Suchen', exact: true }).fill('Termine')
+    await palette.getByRole('combobox', { name: 'Suchen', exact: true }).press('Enter')
     await expect(page).toHaveURL(/\/deadlines$/)
     await expect(palette).toHaveCount(0)
 
     await page.setViewportSize({ width: 390, height: 850 })
     await page.getByRole('button', { name: 'Befehlspalette öffnen' }).click()
-    await palette.getByRole('textbox', { name: 'Befehl suchen' }).fill('aktualisieren')
-    await expect(palette.getByRole('button', { name: 'Daten aktualisieren' })).toBeEnabled()
-    await palette.getByRole('button', { name: 'Daten aktualisieren' }).click()
+    await palette.getByRole('combobox', { name: 'Suchen', exact: true }).fill('aktualisieren')
+    await expect(palette.getByRole('option', { name: 'Daten aktualisieren' })).toBeEnabled()
+    await palette.getByRole('option', { name: 'Daten aktualisieren' }).click()
     await expect(palette.getByText('Daten sind aktuell.')).toBeVisible()
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390)
     const output = path.resolve(import.meta.dirname, '../test-results/screenshots/phase1')
@@ -168,7 +168,7 @@ test.describe.serial('Phase 1 dashboard with isolated fake Moodle', () => {
           await expect(
             page
               .locator(
-                '.course-grid:visible,.course-list:visible,.course-facts:visible,.glass-card:visible,.metric-grid:visible,.today-intro:visible,.deadline-list:visible',
+                '.course-grid:visible,.course-list:visible,.course-facts:visible,.glass-card:visible,.metric-grid:visible,.today-intro:visible,.deadline-list:visible,.search-page:visible',
               )
               .first(),
           ).toBeVisible()
@@ -769,9 +769,9 @@ test.describe.serial('Phase 1 dashboard with isolated fake Moodle', () => {
     expect(queued.ok()).toBeTruthy()
     await page.getByRole('button', { name: 'Befehlspalette öffnen' }).click()
     const palette = page.getByRole('dialog', { name: 'Befehlspalette' })
-    await palette.getByRole('textbox', { name: 'Befehl suchen' }).fill('aktualisieren')
-    await expect(palette.getByRole('button', { name: 'Daten aktualisieren' })).toBeEnabled()
-    await palette.getByRole('button', { name: 'Daten aktualisieren' }).click()
+    await palette.getByRole('combobox', { name: 'Suchen', exact: true }).fill('aktualisieren')
+    await expect(palette.getByRole('option', { name: 'Daten aktualisieren' })).toBeEnabled()
+    await palette.getByRole('option', { name: 'Daten aktualisieren' }).click()
     await expect(palette.getByText('Daten sind aktuell.')).toBeVisible()
     await palette.getByRole('button', { name: 'Befehlspalette schließen' }).click()
     await expect(page.getByText(fileChange)).toBeVisible()
@@ -792,7 +792,7 @@ test.describe.serial('Phase 1 dashboard with isolated fake Moodle', () => {
     await page.goto('/courses')
     await page.getByRole('button', { name: 'Befehlspalette öffnen' }).click()
     const palette = page.getByRole('dialog', { name: 'Befehlspalette' })
-    await palette.getByRole('button', { name: 'Daten aktualisieren' }).click()
+    await palette.getByRole('option', { name: 'Daten aktualisieren' }).click()
     await expect(palette.getByText('Daten sind aktuell.')).toBeVisible({ timeout: 30_000 })
     await palette.getByRole('button', { name: 'Befehlspalette schließen' }).click()
     const afterFirst = await page.request.get('/api/__test__/download-count')
@@ -818,7 +818,7 @@ test.describe.serial('Phase 1 dashboard with isolated fake Moodle', () => {
     }
 
     await page.getByRole('button', { name: 'Befehlspalette öffnen' }).click()
-    await palette.getByRole('button', { name: 'Daten aktualisieren' }).click()
+    await palette.getByRole('option', { name: 'Daten aktualisieren' }).click()
     await expect(palette.getByText('Daten sind aktuell.')).toBeVisible()
     const afterSecond = await page.request.get('/api/__test__/download-count')
     expect((await afterSecond.json()).download_count).toBe(fixture.download_count + 5)
@@ -832,7 +832,7 @@ test.describe.serial('Phase 1 dashboard with isolated fake Moodle', () => {
     await page.goto('/courses')
     await page.getByRole('button', { name: 'Befehlspalette öffnen' }).click()
     const palette = page.getByRole('dialog', { name: 'Befehlspalette' })
-    await palette.getByRole('button', { name: 'Daten aktualisieren' }).click()
+    await palette.getByRole('option', { name: 'Daten aktualisieren' }).click()
     await expect(palette.getByText('Daten sind aktuell.')).toBeVisible()
     await palette.getByRole('button', { name: 'Befehlspalette schließen' }).click()
     const afterFirst = await page.request.get('/api/__test__/download-count')
@@ -857,7 +857,7 @@ test.describe.serial('Phase 1 dashboard with isolated fake Moodle', () => {
     ).toBe(fixture.sha256)
 
     await page.getByRole('button', { name: 'Befehlspalette öffnen' }).click()
-    await palette.getByRole('button', { name: 'Daten aktualisieren' }).click()
+    await palette.getByRole('option', { name: 'Daten aktualisieren' }).click()
     await expect(palette.getByText('Daten sind aktuell.')).toBeVisible()
     const afterSecond = await page.request.get('/api/__test__/download-count')
     expect((await afterSecond.json()).download_count).toBe(fixture.download_count + 2)

@@ -12,8 +12,8 @@ test('the deadline list groups by due date and the palette opens an exact PDF pa
   await expect(group).toHaveAttribute('aria-expanded', 'true')
 
   await page.keyboard.press('Control+k')
-  await page.getByRole('textbox', { name: 'Befehl suchen' }).fill('Rekursionstiefe')
-  const hit = page.getByRole('button', { name: /04_Schleifen.pdf.*Folie\/Seite 2/ })
+  await page.getByRole('combobox', { name: 'Suchen', exact: true }).fill('Rekursionstiefe')
+  const hit = page.getByRole('option', { name: /04_Schleifen.pdf.*Seite 2/ })
   await expect(hit).toBeVisible()
   await hit.click()
   await expect(page).toHaveURL(/\/material\/\d+\?page=2/)
