@@ -22,7 +22,7 @@ import { settleManualWorkspaceReset } from '@/manualCardDraft'
 
 type ClientState = { mode: 'client'; configured: boolean; server_url: string; keyring_available: boolean }
 
-function useClientState() {
+export function useClientState() {
   const mode = useContext(RuntimeModeContext)
   const client = mode === null || mode === 'client'
   const query = useQuery({

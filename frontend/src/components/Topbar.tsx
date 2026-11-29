@@ -4,6 +4,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom'
 import type { ReactNode } from 'react'
 import { ArrowLeft, ArrowRight, ChevronRight, MoreHorizontal, PanelLeftOpen } from 'lucide-react'
 import { useT } from '@/i18n/useT'
+import { useShortcutLabel } from '@/hooks/useShortcutLabel'
 import { areaForPath, sidebarCatalog } from '@/components/sidebarCatalog'
 import { usePreferences } from '@/preferences'
 import { BrandMark } from '@/components/BrandMark'
@@ -26,6 +27,7 @@ export function Topbar({
   workspaceAction?: ReactNode
 }) {
   const { t } = useT('shell')
+  const toggleKeys = useShortcutLabel().label('sidebar.toggle')
   const { t: nav } = useT('nav')
   const { t: more } = useT('more')
   const preferences = usePreferences()
@@ -45,7 +47,7 @@ export function Topbar({
             className="topbar-sidebar-toggle"
             onClick={toggleSidebar}
             aria-label={t('showSidebar')}
-            title={t('showSidebarTitle')}
+            title={toggleKeys ? t('showSidebarTitle', { keys: toggleKeys }) : t('showSidebar')}
           >
             <PanelLeftOpen size={18} />
           </button>

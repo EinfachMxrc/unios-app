@@ -24,7 +24,7 @@ export default {
   backup: 'Create verified snapshot',
   backupConfirm: 'Create a snapshot of the current state on the host?',
   keyboardHint:
-    'Ctrl/⌘K: search · Ctrl/⌘P: quick open · Ctrl/⌘⇧P: commands · Ctrl/⌘+Enter: new tab · Shift+Enter: results page · Ctrl+←/→: back/forward · N: new note · /: actions · J/K: lists · Esc: close. Text keys are preserved while typing.',
+    '{{palette}}: open · {{back}} / {{forward}}: back/forward · {{note}}: new note · {{actions}}: actions · {{next}} / {{previous}}: lists · Enter: open · Esc: close. Text keys are preserved while typing. Change them under Settings › Shortcuts.',
   shortcutHintMac: '⌘ K',
   shortcutHintOther: 'Ctrl K',
   quickShortcutMac: '⌘ P',

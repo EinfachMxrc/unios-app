@@ -5,6 +5,8 @@
  * the keys that work in the open view. CommandPalette keeps the state.
  */
 import { useT } from '@/i18n/useT'
+import { useShortcutLabel } from '@/hooks/useShortcutLabel'
+import type { ShortcutId } from '@/lib/shortcuts'
 import type { PaletteMode } from './palette/usePaletteSections'
 
 /** Key caps are symbols, not words, so they stay the same in every language. */
@@ -31,13 +33,16 @@ export function PaletteFooter({
 }) {
   const { t } = useT('commandPalette')
   const mac = isMac()
+  const { label } = useShortcutLabel()
+  const labelShortcut = label('palette.open')
+  const key = (id: ShortcutId) => label(id) || '–'
   return (
     <div className="command-footer">
       <div className="command-modes" role="group" aria-label={t('modesLabel')}>
         {MODES.filter(([key]) => searchable || key !== 'quick').map(([key, label, macKeys, otherKeys]) => (
           <button type="button" key={key} aria-pressed={mode === key} onClick={() => onMode(key)}>
             <span>{key === 'search' && !searchable ? t('navigationText') : t(label)}</span>
-            <kbd aria-hidden="true">{t(mac ? macKeys : otherKeys)}</kbd>
+            {key === 'search' ? (labelShortcut && <kbd aria-hidden="true">{labelShortcut}</kbd>) : <kbd aria-hidden="true">{t(mac ? macKeys : otherKeys)}</kbd>}
           </button>
         ))}
       </div>
@@ -71,7 +76,17 @@ export function PaletteFooter({
       )}
       <details className="command-shortcuts">
         <summary>{t('moreShortcuts')}</summary>
-        <p>{t('keyboardHint')}</p>
+        <p>
+          {t('keyboardHint', {
+            palette: key('palette.open'),
+            back: key('history.back'),
+            forward: key('history.forward'),
+            note: key('note.new'),
+            actions: key('palette.actions'),
+            next: key('list.next'),
+            previous: key('list.previous'),
+          })}
+        </p>
       </details>
     </div>
   )

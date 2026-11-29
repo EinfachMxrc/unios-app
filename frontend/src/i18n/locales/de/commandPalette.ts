@@ -24,7 +24,7 @@ export default {
   backup: 'Geprüften Sicherung erstellen',
   backupConfirm: 'Sicherung des aktuellen Datenstands auf dem Hauptgerät erstellen?',
   keyboardHint:
-    'Strg/⌘K: Suche · Strg/⌘P: schnell öffnen · Strg/⌘⇧P: Befehle · Strg/⌘+Enter: neuer Tab · Umschalt+Enter: Ergebnisseite · Strg+←/→: zurück/vor · N: neue Notiz · /: Aktionen · J/K: Listen · Esc: schließen. Beim Schreiben bleiben Texttasten unverändert.',
+    '{{palette}}: öffnen · {{back}} / {{forward}}: zurück/vor · {{note}}: neue Notiz · {{actions}}: Aktionen · {{next}} / {{previous}}: Listen · Enter: öffnen · Esc: schließen. Beim Schreiben bleiben Texttasten unverändert. Anpassen unter Einstellungen › Tastenkürzel.',
   shortcutHintMac: '⌘ K',
   shortcutHintOther: 'Strg K',
   quickShortcutMac: '⌘ P',

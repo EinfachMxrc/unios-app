@@ -4,7 +4,6 @@ import { expect, test } from './fixtures'
 
 test('exporting data triggers a ZIP download without course files by default', async ({ page }) => {
   await page.goto('/settings#data')
-  await page.getByText('Details zu Verbindung, Sicherung und Export').click()
   const panel = page.locator('.glass-card').filter({ has: page.getByRole('heading', { name: 'Daten exportieren' }) })
   await expect(panel.getByRole('checkbox')).not.toBeChecked()
   const requests: string[] = []
@@ -20,7 +19,6 @@ test('exporting data triggers a ZIP download without course files by default', a
 
 test('checking the file-inclusion box sends include_files=true', async ({ page }) => {
   await page.goto('/settings#data')
-  await page.getByText('Details zu Verbindung, Sicherung und Export').click()
   const panel = page.locator('.glass-card').filter({ has: page.getByRole('heading', { name: 'Daten exportieren' }) })
   await panel.getByRole('checkbox').check()
   const requests: string[] = []

@@ -68,10 +68,12 @@ vi.mock('@/i18n/useT', async () => {
     de: {
       commandPalette: (await import('@/i18n/locales/de/commandPalette')).default,
       search: (await import('@/i18n/locales/de/search')).default,
+      shortcuts: (await import('@/i18n/locales/de/shortcuts')).default,
     },
     en: {
       commandPalette: (await import('@/i18n/locales/en/commandPalette')).default,
       search: (await import('@/i18n/locales/en/search')).default,
+      shortcuts: (await import('@/i18n/locales/en/shortcuts')).default,
     },
   }
   return {
@@ -146,7 +148,7 @@ describe('command palette', () => {
       vi.spyOn(navigator, 'platform', 'get').mockReturnValue(platform)
       const strings = language === 'de' ? de : en
       const label = searchEnabled ? strings.triggerText : strings.navigationText
-      const shortcut = platform === 'MacIntel' ? strings.shortcutHintMac : strings.shortcutHintOther
+      const shortcut = platform === 'MacIntel' ? '⌘ K' : language === 'de' ? 'Strg K' : 'Ctrl K'
       render(<CommandPalette />)
       const trigger = screen.getByRole('button', { name: `${label} ${shortcut} ${strings.openButtonLabel}` })
       expect(trigger.hasAttribute('aria-label')).toBe(false)

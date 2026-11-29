@@ -84,9 +84,14 @@ test('legacy theme migrates once, then Settings owns the new persistent choice',
   await expect(page.getByRole('navigation', { name: 'Einstellungsbereiche' }).getByRole('link')).toHaveText([
     'Allgemein',
     'Darstellung',
-    'Erinnerungen',
-    'Daten & Sync',
-    'Feedback',
+    'Kalender',
+    'Editor',
+    'Lernen',
+    'Verbindungen',
+    'Sicherung',
+    'KI/Agent',
+    'Tastenkürzel',
+    'Über',
   ])
 })
 

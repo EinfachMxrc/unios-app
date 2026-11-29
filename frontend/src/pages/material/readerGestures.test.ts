@@ -13,7 +13,6 @@ import {
   readerWidthForStep,
   readerWidthForWheel,
   readerZoomCommand,
-  isReaderSplitToggle,
   restoreReaderZoomAnchor,
 } from './readerGestures'
 
@@ -126,19 +125,6 @@ describe('reader keyboard zoom', () => {
     expect(readerWidthForStep(874, -1)).toBe(760)
     expect(readerWidthForStep(1550, 1)).toBe(1600)
     expect(readerWidthForStep(190, -1)).toBe(180)
-  })
-})
-
-describe('reader split toggle', () => {
-  it('accepts Cmd/Ctrl+Shift+B on any keyboard layout and nothing else', () => {
-    const base = { key: 'B', code: 'KeyB', ctrlKey: false, metaKey: true, shiftKey: true, altKey: false }
-    expect(isReaderSplitToggle(base)).toBe(true)
-    expect(isReaderSplitToggle({ ...base, metaKey: false, ctrlKey: true })).toBe(true)
-    // Dvorak and similar layouts report the letter even when the physical key differs.
-    expect(isReaderSplitToggle({ ...base, code: 'KeyX', key: 'b' })).toBe(true)
-    expect(isReaderSplitToggle({ ...base, shiftKey: false })).toBe(false)
-    expect(isReaderSplitToggle({ ...base, altKey: true })).toBe(false)
-    expect(isReaderSplitToggle({ ...base, metaKey: false })).toBe(false)
   })
 })
 

@@ -20,6 +20,8 @@ import { useHostOnline } from '@/hostAvailability'
 import { usePreferences } from '@/preferences'
 import { RegistryActions } from '@/components/RegistryActions'
 import { extractApiErrorMessage } from '@/hooks/useApiMutation'
+import { useShortcutLabel } from '@/hooks/useShortcutLabel'
+import { matchesShortcut } from '@/lib/shortcuts'
 import { SearchField } from '@/components/search/SearchField'
 import { TypeTabs, nextGroup } from '@/components/search/TypeTabs'
 import { useListHighlight } from '@/components/search/useListHighlight'
@@ -63,7 +65,7 @@ export function CommandPalette() {
   const { t } = useT('commandPalette')
   const searchable = preferences.modules.search
   const triggerText = t(searchable ? 'triggerText' : 'navigationText')
-  const shortcutHint = t(isMac() ? 'shortcutHintMac' : 'shortcutHintOther')
+  const shortcutHint = useShortcutLabel().label('palette.open')
   const [open, setOpen] = useWorkspaceState('palette:open', false, { persist: false })
   const [view, setView] = useWorkspaceState<View>('palette:view', 'search', { persist: false })
   // Kept outside the dialog content: a page that finishes loading behind the open
@@ -87,10 +89,12 @@ export function CommandPalette() {
       setOpen(true)
     }
     function onKeyDown(event: KeyboardEvent) {
-      if (!(event.metaKey || event.ctrlKey)) return
-      const key = event.key.toLowerCase()
-      const target: View | null =
-        key === 'k' ? 'search' : key === 'p' && !event.altKey ? (event.shiftKey ? 'commands' : 'quick') : null
+      const quick = (event.metaKey || event.ctrlKey) && !event.altKey && event.key.toLowerCase() === 'p'
+      const target: View | null = matchesShortcut(event, 'palette.open')
+        ? 'search'
+        : quick
+          ? event.shiftKey ? 'commands' : 'quick'
+          : null
       if (target) {
         // Also keeps the browser from opening its print dialog.
         event.preventDefault()
@@ -98,10 +102,7 @@ export function CommandPalette() {
         if (open && view === target) setOpen(false)
         else show(target)
       }
-      // event.code, because Option+N on a Mac types a dead key instead of "n".
-      // Windows reports AltGr as Ctrl+Alt; a layout that types another character there keeps it.
-      const typesN = event.metaKey || key === 'n'
-      if (event.altKey && !event.shiftKey && event.code === 'KeyN' && typesN) {
+      if (matchesShortcut(event, 'palette.capture')) {
         event.preventDefault()
         show('capture')
       }
@@ -135,8 +136,8 @@ export function CommandPalette() {
     >
       <Dialog.Trigger asChild>
         <Button variant="outline" className="top-search-trigger" title={t('openButtonTitle')}>
-          <SearchIcon size={17} aria-hidden="true" /> <span>{triggerText}</span> <kbd>{shortcutHint}</kbd>{' '}
-          <span className="sr-only">{t('openButtonLabel')}</span>
+          <SearchIcon size={17} aria-hidden="true" /> <span>{triggerText}</span>{' '}
+          {shortcutHint && <kbd>{shortcutHint}</kbd>} <span className="sr-only">{t('openButtonLabel')}</span>
         </Button>
       </Dialog.Trigger>
       <Dialog.Portal>
