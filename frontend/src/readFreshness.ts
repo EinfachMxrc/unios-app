@@ -26,6 +26,7 @@ const navigationReads = new Set([
   '/api/anki/study/status',
   '/api/anki/study/due',
   '/api/anki/study/stats',
+  '/api/anki/study/decks',
 ])
 
 export function readFreshness(path: string): number {

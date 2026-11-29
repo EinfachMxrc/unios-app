@@ -89,6 +89,7 @@ async function waitForOfflineShell(page: Page) {
 }
 
 const deckLink = (page: Page, deck: SeedDeck) => page.locator(`.study-deck-link[href="${sessionPath(deck.name)}"]`)
+const deckTile = (page: Page, deck: SeedDeck) => page.locator('.deck-tile').filter({ has: deckLink(page, deck) })
 
 test.beforeEach(async ({ page }) => {
   expect((await page.request.post('/api/__test__/reset')).ok()).toBeTruthy()
@@ -130,8 +131,9 @@ test('deck B has its real card beyond the global 100-card window and counts do n
   })
 
   await page.goto('/study')
-  await expect(deckLink(page, scenario.deck_a)).toContainText('101 heute geplant · 101 Karten mit Unterstapeln')
-  await expect(deckLink(page, scenario.deck_b)).toContainText('1 heute geplant · 1 Karte mit Unterstapeln')
+  await expect(deckLink(page, scenario.deck_a)).toHaveText('101 lernen')
+  await expect(deckTile(page, scenario.deck_a)).toContainText('101 Karten')
+  await expect(deckLink(page, scenario.deck_b)).toHaveText('1 lernen')
   await deckLink(page, scenario.deck_b).click()
   await expect(page.getByText(scenario.deck_b.fronts[0], { exact: true })).toBeVisible()
   await expect(page.getByText(scenario.deck_bb.fronts[0], { exact: true })).toHaveCount(0)
@@ -213,7 +215,7 @@ test('visited B survives an offline restart while never visited C is honestly un
   await expect(page.getByText(scenario.deck_b.fronts[0], { exact: true })).toBeVisible()
   await expect(page.getByRole('button', { name: 'Antwort zeigen' })).toBeVisible()
   await page.getByRole('link', { name: 'Alle Stapel', exact: true }).click()
-  await expect(deckLink(page, scenario.deck_b)).toContainText('1 heute geplant · 1 Karte mit Unterstapeln')
+  await expect(deckLink(page, scenario.deck_b)).toHaveText('1 lernen')
   await deckLink(page, scenario.deck_c).click()
   await expect(
     page.getByRole('heading', { name: 'Dieses Deck ist offline noch nicht gespeichert', exact: true }),

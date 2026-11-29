@@ -369,8 +369,15 @@ def create_app(settings: Settings | None = None, connectors=None, start_schedule
         from app.anki.note_api import note_card_router
 
         app.include_router(note_card_router(settings, factory, coordinator, transfer_service))
-        app.include_router(anki_router(settings, factory, coordinator,
-                                       StudyService(StudyRepository(settings, factory)), transfer_service))
+        study_service = StudyService(StudyRepository(settings, factory))
+        app.include_router(anki_router(settings, factory, coordinator, study_service, transfer_service))
+        from app.anki.deck_api import deck_router
+        from app.anki.deck_repository import DeckRepository
+        from app.anki.deck_service import DeckService
+
+        deck_service = DeckService(DeckRepository(settings, factory), FocusRepository(factory, settings),
+                                   study_service)
+        app.include_router(deck_router(deck_service, coordinator))
     app.include_router(provider_router(settings, coordinator, ai_provider))
     app.include_router(ai_router(settings, factory, coordinator, ai_provider))
     app.include_router(exercise_router(factory, coordinator))

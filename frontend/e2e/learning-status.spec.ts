@@ -26,7 +26,7 @@ test('a practiced exercise appears as a topic in the learning status panel', asy
   const item = (await created.json())[0]
   await page.request.put(`/api/ai/exercises/${item.id}`, { data: { ...payload.exercises[0], status: 'approved' } })
 
-  await page.goto('/learning')
+  await page.goto('/assessment')
   const row = page.locator('.data-row').filter({ hasText: 'Wie oft läuft die Schleife?' })
   await row.getByRole('button', { name: 'Aufgabe üben' }).click()
   await row.getByRole('textbox', { name: 'Deine Antwort' }).fill('Bis die Bedingung falsch wird.')
@@ -34,7 +34,7 @@ test('a practiced exercise appears as a topic in the learning status panel', asy
   await row.getByRole('button', { name: 'Richtig · speichern' }).click()
   await expect(page.getByText('Versuch gespeichert.')).toBeVisible()
 
-  await page.reload()
+  await page.goto('/learning')
   const topicRow = page
     .locator('.data-row')
     .filter({ hasText: 'Kartenbehaltensrate' })

@@ -66,6 +66,17 @@
 - Entfallen: Die vier Felder der alten Suchseite (Suchbegriff mit Schaltfläche „Suchen“, Kurs, Semester, Art) und die Filterknöpfe der Palette; dafür gibt es Reiter und Chips. Die aufklappbare Dokumentvorschau entfällt, weil die Fundstelle direkt unter dem Treffer steht.
 - Entfallen: Das ständig sichtbare Erfassungsfeld unten in der Palette. Schnell festhalten ist eine eigene Ansicht (Strg/⌘+Alt+N oder der Eintrag „Schnell festhalten“).
 
+## Unveröffentlicht
+
+- Neu: Karteikarten zeigen jeden Stapel als Kachel mit Neu, Lernen und Fällig, Kurs und nächster Prüfung, gegliedert in „Bereit zum Lernen“ und „Alles erledigt“, mit Start-Knopf und Kursfilter.
+- Neu: Jeder Stapel hat eine eigene Seite mit großen Zahlen, Unterstapeln und Kartenraster (Taste L lernt, Taste C schreibt).
+- Neu: „Karten schreiben“ legt Karten direkt in einem Stapel an (Vorderseite, Tab dreht um, Strg/⌘+Enter speichert, die nächste leere Karte folgt). Neue Stapel lassen sich anlegen und einem Kurs zuordnen.
+- Neu: Die Lernsitzung zeigt Fortschrittsbalken, die offenen Karten nach Zustand, unter jeder Bewertung das nächste Intervall aus Ankis Planung und am Ende eine Zusammenfassung mit der nächsten Fälligkeit. Ein Klick auf die Karte dreht sie um.
+- Neu: Zusammenfassung je Stapel unter `GET /api/anki/study/decks` mit Kurs, Prüfung, heutigen Bewertungen und nächster Fälligkeit.
+- Geändert: Die Lernbereiche heißen Überblick, Karteikarten, Übungen und Programmieren. Gespeicherte Übungen samt Verlauf stehen jetzt unter „Übungen“; alte Links auf die Lernübersicht werden weitergeleitet. Der Überblick zeigt die drei Bereiche und die dringendsten Stapel.
+- Behoben: Das Bearbeiten einer Karte in der Kartenbibliothek schreibt die Vorderseite nicht mehr zusätzlich in die Rückseite. Formatierte Karten werden dort nur noch angezeigt, damit Formatierung nicht verloren geht.
+- Entfällt: Die frühere Stapelliste, die Anzahl „heute geplant · Karten mit Unterstapeln“ je Zeile, die Liste „Kartenzahl je Stapel“ in der Statistik und die Übungen auf der Lernübersicht.
+
 ## 0.1.32 – Neues Design, neue Startseite und eigene Aufgaben (25.11.2026)
 
 - Neu: Komplett neues Design. Titelleiste mit Vor/Zurück, Seitenleiste direkt im Fenster mit Uli und dem heutigen Datum, Tabs und Seite in einem Panel, Schrift Inter, Petrol aus Uli als Markenfarbe und Orange für „jetzt“. Das bisherige globale Stylesheet ist gelöscht; nur die Raster einzelner Seiten wurden ohne alte Optik übernommen.

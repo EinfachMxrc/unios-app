@@ -75,7 +75,7 @@ test('Übung zeigt strukturierte Inhalte, hält die Lösung verborgen und sendet
     await route.fulfill({ json: { id: 9903, correct: true } })
   })
   await page.setViewportSize({ width: 1280, height: 720 })
-  await page.goto('/learning?practice=all')
+  await page.goto('/assessment')
   const row = page.locator('#practice-9901')
   await formatted(row)
   await expect(row.getByText('Erst nach dem Aufdecken', { exact: true })).toHaveCount(0)

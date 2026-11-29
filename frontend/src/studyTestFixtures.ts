@@ -14,6 +14,7 @@ export const syntheticStudyCard = (id: number, deck = 'Uni::Synthetic'): StudyCa
     back: `Answer ${id}`,
     front_html: `<p>Question ${id}</p>`,
     back_html: `<p>Answer ${id}</p>`,
+    editable: { front: `Question ${id}`, back: `Answer ${id}` },
     deck,
     tags: [],
     fsrs: { ...state, due: state.due.toISOString(), last_review: null },

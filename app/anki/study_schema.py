@@ -40,6 +40,20 @@ class StudyFSRS(BaseModel):
     last_review: str | None
 
 
+class StudyIntervals(BaseModel):
+    """Seconds until the card returns, per answer button, as Anki would schedule it."""
+
+    again: int = Field(ge=0)
+    hard: int = Field(ge=0)
+    good: int = Field(ge=0)
+    easy: int = Field(ge=0)
+
+
+class StudyCardFaces(BaseModel):
+    front: str
+    back: str
+
+
 class StudyCard(BaseModel):
     id: int
     note_id: int
@@ -53,6 +67,10 @@ class StudyCard(BaseModel):
     queue: int
     fsrs: StudyFSRS
     source: ManualCardSource | NoteCardSource | None = None
+    # Only study reads ask the scheduler; the card library leaves this empty.
+    intervals: StudyIntervals | None = None
+    # Literal field texts, absent when editing as plain text would lose markup.
+    editable: StudyCardFaces | None = None
 
 
 class StudyDueResponse(BaseModel):

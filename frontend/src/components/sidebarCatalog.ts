@@ -142,6 +142,7 @@ export const areaDefinitions: AreaDefinition[] = [
     parent: 'learning',
     routes: [
       { path: '/study/session/:deck', page: 'studySession' },
+      { path: '/study/deck/:deck', page: 'studyDeck' },
       { path: '/study/cards', page: 'studyCards' },
     ],
   },

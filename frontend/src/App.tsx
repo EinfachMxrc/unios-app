@@ -128,6 +128,9 @@ const StudyPage = lazyArea('study', () => import('@/pages/StudyPage').then((modu
 const StudySessionPage = lazyArea('studySession', () =>
   import('@/pages/StudySessionPage').then((module) => ({ default: module.StudySessionPage })),
 )
+const DeckPage = lazyArea('studyDeck', () =>
+  import('@/pages/DeckPage').then((module) => ({ default: module.DeckPage })),
+)
 const AnalyticsPage = lazyArea('analytics', () =>
   import('@/pages/AnalyticsPage').then((module) => ({ default: module.AnalyticsPage })),
 )
@@ -187,6 +190,7 @@ const pageElements: Record<string, ReactNode> = {
   material: <MaterialPage />,
   document: <DocumentPage />,
   studySession: <StudySessionPage />,
+  studyDeck: <DeckPage />,
   studyCards: <CardQueuePage manualOnly />,
   project: <ProjectPage />,
   addon: <AddonPage />,

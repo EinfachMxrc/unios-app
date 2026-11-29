@@ -10,8 +10,8 @@ it.each([
     language: 'de',
     oneProgress: '0 von 1 Karte bearbeitet',
     manyProgress: '1 von 2 Karten bearbeitet',
-    oneDeck: '1 heute geplant · 1 Karte mit Unterstapeln',
-    manyDeck: '2 heute geplant · 2 Karten mit Unterstapeln',
+    oneDeck: 'Mathe lernen: 1 Karte',
+    manyDeck: 'Mathe lernen: 2 Karten',
     oneCard: '1 Karte',
     manyCards: '2 Karten',
     zeroCards: '0 Karten',
@@ -20,8 +20,8 @@ it.each([
     language: 'en',
     oneProgress: '0 of 1 card done',
     manyProgress: '1 of 2 cards done',
-    oneDeck: '1 planned today · 1 card with subdecks',
-    manyDeck: '2 planned today · 2 cards with subdecks',
+    oneDeck: 'Study Mathe: 1 card',
+    manyDeck: 'Study Mathe: 2 cards',
     oneCard: '1 card',
     manyCards: '2 cards',
     zeroCards: '0 cards',
@@ -36,8 +36,8 @@ it.each([
   })
   expect(instance.t('sessionProgressText', { completed: 0, total: 1, count: 1 })).toBe(expected.oneProgress)
   expect(instance.t('sessionProgressText', { completed: 1, total: 2, count: 2 })).toBe(expected.manyProgress)
-  expect(instance.t('deckDueSummary', { due: 1, total: 1, count: 1 })).toBe(expected.oneDeck)
-  expect(instance.t('deckDueSummary', { due: 2, total: 2, count: 2 })).toBe(expected.manyDeck)
+  expect(instance.t('deckStartLabel', { name: 'Mathe', count: 1 })).toBe(expected.oneDeck)
+  expect(instance.t('deckStartLabel', { name: 'Mathe', count: 2 })).toBe(expected.manyDeck)
   expect(instance.t('deckCardCount', { count: 1 })).toBe(expected.oneCard)
   expect(instance.t('deckCardCount', { count: 2 })).toBe(expected.manyCards)
   expect(instance.t('deckCardCount', { count: 0 })).toBe(expected.zeroCards)

@@ -2,24 +2,38 @@
 // @vitest-environment jsdom
 
 import type { ReactNode } from 'react'
-import { cleanup, render, screen, within } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { clearWorkspace } from '@/lib/workspaceState'
 import type { StudyStats } from '@/studyTypes'
 import { StudyPage } from './StudyPage'
 import type { LearningFocusContext } from '@/lib/learningFocus'
+import type { DeckSummaries, DeckSummary } from './study/deckModel'
 
 const mocks = vi.hoisted(() => ({
   api: vi.fn(),
   online: vi.fn(),
   writable: vi.fn(),
   mode: 'integrated' as 'integrated' | 'external',
+  decks: null as DeckSummaries | null,
+  decksLoading: false,
   stats: null as StudyStats | null,
-  statsLoading: false,
 }))
-vi.mock('@/api', () => ({ useApi: mocks.api, request: vi.fn(), localDate: (value: string) => value }))
-vi.mock('@/components/Shell', () => ({ Shell: ({ children }: { children: ReactNode }) => <div>{children}</div> }))
+vi.mock('@/api', () => ({
+  useApi: mocks.api,
+  request: vi.fn(),
+  localDate: (value: string) => value,
+  activeIntlLocale: () => 'de',
+}))
+vi.mock('@/components/Shell', () => ({
+  Shell: ({ children, actions }: { children: ReactNode; actions?: ReactNode }) => (
+    <div>
+      {actions}
+      {children}
+    </div>
+  ),
+}))
 vi.mock('@/components/LearningTabs', () => ({ LearningTabs: () => null }))
 vi.mock('@/hooks/host', () => ({ useWritableHost: mocks.writable }))
 vi.mock('@/hostAvailability', () => ({ useHostOnline: mocks.online }))
@@ -30,27 +44,45 @@ vi.mock('@/i18n/useT', () => {
   return { useT: () => ({ t }) }
 })
 
+const deck = (deck_id: number, name: string, fields: Partial<DeckSummary> = {}): DeckSummary => ({
+  deck_id,
+  name,
+  cards: 1,
+  scope_cards: 209,
+  counts: { new: 201, learning: 4, review: 4 },
+  reviewed_today: 0,
+  next_due: null,
+  filtered: false,
+  course: null,
+  exam: null,
+  ...fields,
+})
+
+const page = (entry = '/study') => (
+  <MemoryRouter initialEntries={[entry]}>
+    <StudyPage />
+  </MemoryRouter>
+)
+const startLink = () => screen.getByRole('link', { name: /deckStartLabel:.*Synthetic/ })
+
 beforeEach(() => {
   clearWorkspace()
   vi.clearAllMocks()
   mocks.mode = 'integrated'
   mocks.writable.mockReturnValue(false)
-  mocks.statsLoading = false
-  mocks.stats = {
-    retention: null,
-    daily_reviews: [],
-    decks: [
-      { name: 'Uni::Synthetic', deck_id: 42, cards: 1, scope_cards: 209, counts: { new: 201, learning: 4, review: 4 } },
-    ],
-  }
+  mocks.decksLoading = false
+  mocks.decks = { generated_at: '2026-10-07T12:00:00Z', decks: [deck(42, 'Uni::Synthetic')] }
+  mocks.stats = { retention: null, daily_reviews: [], decks: [] }
   mocks.online.mockReturnValue(true)
   mocks.api.mockImplementation((path: string) => ({
     data: path.endsWith('/status')
       ? { mode: mocks.mode, cards: 209, notes: 209, reviews: 0, due: 209 }
-      : path.endsWith('/stats')
-        ? mocks.stats
-        : null,
-    loading: path.endsWith('/stats') && mocks.statsLoading,
+      : path.endsWith('/decks')
+        ? mocks.decks
+        : path.endsWith('/stats')
+          ? mocks.stats
+          : null,
+    loading: path.endsWith('/decks') && mocks.decksLoading,
     error: null,
     reload: () => undefined,
     updatedAt: Date.parse('2026-10-07T12:00:00Z'),
@@ -62,16 +94,41 @@ afterEach(() => {
 })
 
 it('shows native category counts beyond a 100-card window and the full parent scope inventory', () => {
-  render(
-    <MemoryRouter>
-      <StudyPage />
-    </MemoryRouter>,
-  )
-  expect(screen.getByText('deckDueSummary:{"due":209,"total":209,"count":209}')).toBeTruthy()
-  expect(screen.getByText('countsSummary:{"new":201,"learning":4,"review":4}')).toBeTruthy()
+  render(page())
+  expect(screen.getByText('deckCardCount:{"count":209}')).toBeTruthy()
+  expect(screen.getByRole('list', { name: 'countsSummary:{"new":201,"learning":4,"review":4}' })).toBeTruthy()
   expect(mocks.api.mock.calls.some((call) => call[0] === '/api/anki/study/due')).toBe(false)
-  const link = screen.getByRole('link', { name: /Synthetic.*deckDueSummary/ })
-  expect(link.getAttribute('href')).toBe('/study/session/Uni%3A%3ASynthetic')
+  expect(startLink().getAttribute('href')).toBe('/study/session/Uni%3A%3ASynthetic')
+  expect(screen.getByRole('link', { name: /deckOpen:/ }).getAttribute('href')).toBe('/study/deck/Uni%3A%3ASynthetic')
+})
+
+it('separates ready decks from finished ones and shows course and exam', () => {
+  mocks.decks!.decks.push(
+    deck(43, 'Finished', {
+      counts: { new: 0, learning: 0, review: 0 },
+      course: { id: 5, name: 'Course Five' },
+      exam: { id: 9, title: 'Final exam', exam_at: '2099-01-01T08:00:00Z' },
+    }),
+  )
+  render(page())
+  const ready = screen.getByRole('region', { name: 'sectionReady' })
+  const done = screen.getByRole('region', { name: 'sectionDone' })
+  expect(within(ready).getByText('Synthetic')).toBeTruthy()
+  expect(within(done).getByText('Finished')).toBeTruthy()
+  expect(within(done).getByText('Course Five', { selector: '.course-chip span' })).toBeTruthy()
+  expect(within(done).getByText('Final exam')).toBeTruthy()
+  expect(within(done).queryByRole('link', { name: /deckStartLabel/ })).toBeNull()
+})
+
+it('filters the gallery by course and offers to clear an empty selection', () => {
+  mocks.decks!.decks.push(deck(43, 'Other', { course: { id: 5, name: 'Course Five' } }))
+  render(page('/study?course=77'))
+  expect(screen.getByText('filterEmptyTitle')).toBeTruthy()
+  fireEvent.click(screen.getByRole('button', { name: 'filterClear' }))
+  expect(startLink()).toBeTruthy()
+  fireEvent.change(screen.getByRole('combobox', { name: 'filterCourse' }), { target: { value: '5' } })
+  expect(screen.queryByRole('link', { name: /deckStartLabel:.*Synthetic/ })).toBeNull()
+  expect(screen.getByRole('link', { name: /deckStartLabel:.*Other/ })).toBeTruthy()
 })
 
 it('shows only native decks projected for the accepted course and preserves its bounded return context', () => {
@@ -98,95 +155,57 @@ it('shows only native decks projected for the accepted course and preserves its 
       uncertain: false,
     },
   }
-  mocks.stats!.decks.push({
-    deck_id: 43,
-    name: 'Unrelated A',
-    cards: 201,
-    scope_cards: 201,
-    counts: { new: 201, learning: 0, review: 0 },
-  })
+  mocks.decks!.decks.push(deck(43, 'Unrelated A'))
   const normalRead = mocks.api.getMockImplementation()!
   mocks.api.mockImplementation((path: string) =>
     path === '/api/learning/focus/block/12'
       ? { data: focus, error: null, loading: false, reload: () => undefined }
       : normalRead(path),
   )
-  render(
-    <MemoryRouter initialEntries={['/study?focus=block%3A12']}>
-      <StudyPage />
-    </MemoryRouter>,
-  )
+  render(page('/study?focus=block%3A12'))
   expect(screen.queryByText('Unrelated A')).toBeNull()
-  expect(screen.getByRole('link', { name: /Synthetic.*deckDueSummary/ }).getAttribute('href')).toBe(
-    '/study/session/Uni%3A%3ASynthetic?focus=block%3A12',
-  )
+  expect(startLink().getAttribute('href')).toBe('/study/session/Uni%3A%3ASynthetic?focus=block%3A12')
+  expect(screen.queryByRole('link', { name: /deckOpen:/ })).toBeNull()
   expect(screen.getByRole('link', { name: /focusBackToWork/ }).getAttribute('href')).toBe('/learning/focus/block/12')
   expect(screen.queryByRole('button', { name: 'openCardBrowser' })).toBeNull()
-  expect(screen.queryByRole('heading', { name: 'statsTitle' })).toBeNull()
+  expect(screen.queryByRole('button', { name: 'newDeck' })).toBeNull()
+  expect(screen.queryByText('statsTitle')).toBeNull()
 })
 
 it('never falls back to global decks for an invalid focus reference', () => {
-  render(
-    <MemoryRouter initialEntries={['/study?focus=block:0']}>
-      <StudyPage />
-    </MemoryRouter>,
-  )
-  expect(screen.queryByRole('link', { name: /Synthetic.*deckDueSummary/ })).toBeNull()
+  render(page('/study?focus=block:0'))
+  expect(screen.queryByRole('link', { name: /deckStartLabel/ })).toBeNull()
   expect(screen.getAllByText('focusContextUnavailable').length).toBeGreaterThan(0)
 })
 
 it('shows the timestamp of cached deck metadata and identifies its offline limits', () => {
   mocks.online.mockReturnValue(false)
-  render(
-    <MemoryRouter>
-      <StudyPage />
-    </MemoryRouter>,
-  )
-  expect(screen.getByText('deckSnapshotText:{"date":"2026-10-07T12:00:00.000Z"}')).toBeTruthy()
-  expect(screen.getByText('deckOverviewOfflineText')).toBeTruthy()
+  render(page())
+  const notice = screen.getByText(/deckOverviewOfflineText/)
+  expect(notice.textContent).toContain('deckSnapshotText:{"date":"2026-10-07T12:00:00.000Z"}')
 })
 
 it('does not describe deck metadata still loading as an empty collection', () => {
-  mocks.stats = null
-  mocks.statsLoading = true
-  render(
-    <MemoryRouter>
-      <StudyPage />
-    </MemoryRouter>,
-  )
+  mocks.decks = null
+  mocks.decksLoading = true
+  render(page())
   expect(screen.getByRole('status', { name: 'loading' })).toBeTruthy()
   expect(screen.queryByText('noDecksTitle')).toBeNull()
 })
 
-it('keeps deck navigation before management in reading and native focus order while external setup stays first', () => {
+it('keeps decks before management in reading and focus order while external setup stays first', () => {
   mocks.writable.mockReturnValue(true)
-  const view = render(
-    <MemoryRouter>
-      <StudyPage />
-    </MemoryRouter>,
-  )
-  const deck = screen.getByRole('link', { name: /Synthetic.*deckDueSummary/ })
+  const view = render(page())
+  const start = startLink()
   const transfer = screen.getByRole('button', { name: 'transferApproved' })
   const focusOrder = Array.from(view.container.querySelectorAll('a[href], button:not([disabled]), summary'))
-  expect(focusOrder.indexOf(deck)).toBeLessThan(focusOrder.indexOf(transfer))
-  expect(screen.getAllByRole('heading', { level: 2 }).map((heading) => heading.textContent)).toEqual([
-    'deckListTitle',
-    'manageCardsTitle',
-    'statsTitle',
-  ])
-  deck.focus()
-  expect(document.activeElement).toBe(deck)
+  expect(focusOrder.indexOf(start)).toBeLessThan(focusOrder.indexOf(transfer))
+  expect(screen.getByRole('button', { name: 'newDeck' }).hasAttribute('disabled')).toBe(false)
 
   mocks.mode = 'external'
-  view.rerender(
-    <MemoryRouter>
-      <StudyPage />
-    </MemoryRouter>,
-  )
-  expect(screen.getAllByRole('heading', { level: 2 }).map((heading) => heading.textContent)).toEqual([
-    'setupCardsTitle',
-  ])
-  expect(screen.queryByRole('link', { name: /Synthetic.*deckDueSummary/ })).toBeNull()
+  view.rerender(page())
+  expect(screen.queryByRole('link', { name: /deckStartLabel/ })).toBeNull()
+  expect(screen.queryByRole('button', { name: 'newDeck' })).toBeNull()
   expect(screen.getByRole('button', { name: 'startWithoutExisting' }).hasAttribute('disabled')).toBe(false)
 })
 
@@ -195,11 +214,7 @@ it('exposes daily review values inside a named statistics group', () => {
     { day: '2026-10-07', count: 3 },
     { day: '2026-10-08', count: 0 },
   ]
-  render(
-    <MemoryRouter>
-      <StudyPage />
-    </MemoryRouter>,
-  )
+  render(page())
   const group = screen.getByRole('group', { name: 'dailyReviewsAria' })
   expect(within(group).getByText('10-07')).toBeTruthy()
   expect(within(group).getByText('3')).toBeTruthy()

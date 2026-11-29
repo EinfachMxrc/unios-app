@@ -388,7 +388,7 @@ test('returning immediately to the learning overview shows the acknowledged topi
   await page.getByRole('button', { name: /Gut/ }).click()
   expect((await reviewing).ok()).toBeTruthy()
   await page.goBack()
-  await page.locator('.learning-tabs').getByRole('link', { name: 'Überblick & Übungen', exact: true }).click()
+  await page.locator('.learning-tabs').getByRole('link', { name: 'Überblick', exact: true }).click()
   await expect(topic).toContainText('(1 Wiederholungen)')
   await expect(page.getByText('Gelernt: 1 Anki-Wiederholungen, 0 Übungen.', { exact: true })).toBeVisible()
 })

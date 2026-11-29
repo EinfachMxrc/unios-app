@@ -74,7 +74,7 @@ test('switching to English updates shell, Today, and Settings, and persists acro
   // Learning page.
   await page.goto('/learning')
   await expect(page.getByRole('heading', { name: 'Learning', exact: true })).toBeVisible()
-  await expect(page.getByRole('link', { name: 'Overview & exercises' })).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Overview' })).toBeVisible()
   await expect(page.getByRole('link', { name: 'Flashcards', exact: true })).toBeVisible()
   await expect(page.getByText('Your next step', { exact: true })).toBeVisible()
 
@@ -125,7 +125,7 @@ test('switching to English updates shell, Today, and Settings, and persists acro
 
   await page.goto('/learning')
   await expect(page.getByRole('heading', { name: 'Lernen', exact: true })).toBeVisible()
-  await expect(page.getByRole('link', { name: 'Überblick & Übungen' })).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Überblick' })).toBeVisible()
 
   await page.goto('/inbox')
   await expect(page.getByRole('heading', { name: 'Eingang', exact: true })).toBeVisible()

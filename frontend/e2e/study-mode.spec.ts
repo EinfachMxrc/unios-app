@@ -9,7 +9,7 @@ test('integrated cards can be studied offline and replayed to the host', async (
 
   await page.goto('/study')
   await page.getByRole('button', { name: 'Ohne bestehende Karten starten' }).click()
-  await expect(page.getByRole('heading', { name: 'Deine Kartenstapel' })).toBeVisible()
+  await expect(page.getByText('Noch keine Kartenstapel', { exact: true })).toBeVisible()
 
   const created = await page.request.post('/api/anki/queue/import', {
     data: {
@@ -49,10 +49,7 @@ test('integrated cards can be studied offline and replayed to the host', async (
   await page.getByRole('button', { name: 'Kartenbrowser öffnen' }).click()
   await expect(page.getByText('Was wiederholt eine Schleife?')).toBeVisible()
   const studyDeck = (await (await page.request.get('/api/anki/study/due')).json()).cards[0].deck
-  await page
-    .locator('.study-deck-link')
-    .filter({ hasText: studyDeck.replace(/^Uni::/, '').replaceAll('::', ' › ') })
-    .click()
+  await page.locator(`.study-deck-link[href="/study/session/${encodeURIComponent(studyDeck)}"]`).click()
   await expect(page).toHaveURL(/\/study\/session\//)
   await expect(page.getByRole('link', { name: 'Alle Stapel', exact: true })).toBeVisible()
   await expect(page.getByRole('heading', { name: 'Karten verwalten' })).toHaveCount(0)

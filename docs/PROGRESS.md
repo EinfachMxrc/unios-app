@@ -3725,3 +3725,13 @@ Tastenkürzel), Fristenliste unter `/deadlines`. Backend: Abgabestatus in
 Vor der ersten Nutzung mit echtem Bestand ist wegen der Migration ein geprüfter
 Snapshot nötig. Beim Zusammenführen mit weiteren Paketen die Alembic-Kette prüfen:
 alle Pakete setzen auf `ffa1b7c3d9e4` auf.
+
+### Lernen und Karteikarten · 28.11.2026
+
+Stapel als Kacheln, Stapelseite `/study/deck/:deck`, Karten direkt schreiben und neue
+Lernsitzung (`frontend/src/pages/study/`). Backend: `app/anki/deck_{api,service,repository,schema}.py`
+fasst Stapel je Kurs und Prüfung zusammen; `app/anki/study_faces.py` liest die Intervalle,
+die Anki je Bewertung planen würde. Die Planung selbst ist unverändert: Zusammenfassung und
+Intervalle lesen nur, `test_reading_summaries_keeps_the_last_answer_undoable` und
+`test_due_cards_announce_the_intervals_anki_then_applies` sichern das ab. Keine Migration.
+Offen: Stapel und Karten umbenennen oder löschen, Bilder beim Karten schreiben.
