@@ -163,6 +163,39 @@
   color: var(--app-muted);
   font-weight: 550;
 }
+.exam-card[data-quiet] {
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0 12px;
+  padding: 8px 14px;
+}
+.exam-card[data-quiet] .exam-card-copy {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+}
+.exam-card[data-quiet] h3 {
+  flex-basis: 100%;
+  font-size: 0.88rem;
+}
+.exam-card[data-quiet] .exam-card-panel {
+  grid-column: 1 / -1;
+}
+.exam-card-panel {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+}
+.exam-card-panel:empty {
+  display: none;
+}
+.exam-card-panel > .exam-prep {
+  justify-self: stretch;
+}
+.exam-card[data-quiet] .exam-card-panel > :first-child {
+  margin-top: 10px;
+}
 .exam-card-main {
   display: flex;
   align-items: flex-start;
@@ -377,11 +410,43 @@
   color: var(--destructive);
   font-size: 0.8rem;
 }
+.exam-dialog {
+  width: min(520px, calc(100vw - 24px));
+  gap: 16px;
+  padding: 22px;
+}
+/* The form scrolls on short screens, the title and the close button stay. */
 .exam-dialog form {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 12px;
-  padding-top: 14px;
+  min-height: 0;
+  overflow-y: auto;
+  margin: -4px;
+  padding: 4px;
+}
+.exam-dialog > h2 {
+  padding-right: 32px;
+  font-size: 1.05rem;
+  font-weight: 650;
+}
+.exam-dialog .studio-dialog-close {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  display: inline-grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--app-muted);
+  cursor: pointer;
+}
+.exam-dialog .studio-dialog-close:hover {
+  background: var(--app-surface-alt);
+  color: var(--app-text);
 }
 .exam-field-wide {
   grid-column: 1 / -1;
@@ -491,6 +556,9 @@
     flex-direction: column;
     gap: 10px;
   }
+  .exam-card[data-quiet] {
+    grid-template-columns: minmax(0, 1fr);
+  }
   .exam-countdown {
     display: flex;
     align-items: baseline;
@@ -506,6 +574,9 @@
   .exam-card-actions .exam-status button {
     flex: 1;
     min-height: 40px;
+  }
+  .exam-dialog {
+    padding: 18px 16px;
   }
   .exam-dialog form {
     grid-template-columns: minmax(0, 1fr);

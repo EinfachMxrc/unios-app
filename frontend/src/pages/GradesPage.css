@@ -287,11 +287,14 @@
   color: var(--app-muted);
   font-size: 0.72rem;
 }
+.part-value span {
+  white-space: nowrap;
+}
 .part-cell {
   width: 76px;
   height: 32px;
   padding: 0 8px;
-  border: 1px solid transparent;
+  border: 1px solid var(--app-border);
   border-radius: var(--ui-radius-control);
   background: var(--app-surface-alt);
   color: var(--app-text);
@@ -429,6 +432,9 @@
 .grades-result {
   display: grid;
   gap: 3px;
+}
+.grades-portal-actions {
+  margin-top: 12px;
 }
 .grades-preview {
   display: grid;

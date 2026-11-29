@@ -193,8 +193,9 @@ export const areaDefinitions: AreaDefinition[] = [
     id: 'exams',
     to: '/exams',
     icon: CalendarCheck2,
-    group: 'organization',
+    group: 'learning',
     label: ({ more }) => more('exams'),
+    parent: 'learning',
   },
   {
     id: 'grades',

@@ -77,6 +77,8 @@ export function ExamCard({
     if (focused) element.current?.scrollIntoView({ block: 'center' })
   }, [focused])
   const days = exam.days_until
+  // A finished exam of the past is one quiet row; its status moves into the opened card.
+  const quiet = kind === 'past' && exam.status === 'done'
   const facts = [
     exam.exam_at ? localDate(exam.exam_at, { hour: '2-digit', minute: '2-digit' }) : null,
     kind !== 'next' && days !== null ? distance(days) : null,
@@ -91,6 +93,7 @@ export function ExamCard({
       className="exam-card"
       data-kind={kind}
       data-status={exam.status}
+      data-quiet={quiet || undefined}
       data-hue={exam.course_id === null ? undefined : courseHue(exam.course_id)}
       aria-label={exam.title}
     >
@@ -124,7 +127,7 @@ export function ExamCard({
         )}
       </div>
       <div className="exam-card-actions">
-        <StatusSwitch exam={exam} disabled={disabled} />
+        {!quiet && <StatusSwitch exam={exam} disabled={disabled} />}
         <Button
           size="sm"
           variant="ghost"
@@ -145,7 +148,10 @@ export function ExamCard({
           <Pencil size={14} aria-hidden="true" />
         </Button>
       </div>
-      <div id={panel}>{open && <ExamPreparation exam={exam} disabled={disabled} />}</div>
+      <div id={panel} className="exam-card-panel">
+        {open && quiet && <StatusSwitch exam={exam} disabled={disabled} />}
+        {open && <ExamPreparation exam={exam} disabled={disabled} />}
+      </div>
     </article>
   )
 }

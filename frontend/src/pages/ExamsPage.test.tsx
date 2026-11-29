@@ -30,6 +30,7 @@ vi.mock('@/offlineCache', async () => {
   return { queryClient: new QueryClient() }
 })
 vi.mock('@/hooks/host', () => ({ useWritableHost: () => state.writable }))
+vi.mock('@/components/LearningTabs', () => ({ LearningTabs: () => null }))
 vi.mock('@/hooks/useApiMutation', () => ({
   extractApiErrorMessage: String,
   useApiMutation: () => ({ mutate: vi.fn(), pending: false, error: null }),

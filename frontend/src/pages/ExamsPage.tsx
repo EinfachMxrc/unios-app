@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { Link, useLocation, useSearchParams } from 'react-router-dom'
 import { CalendarCheck2, Plus } from 'lucide-react'
 import { useApi } from '@/api'
+import { LearningTabs } from '@/components/LearningTabs'
 import { Shell } from '@/components/Shell'
 import { Empty, Failure, Loading } from '@/components/State'
 import { Button } from '@/components/ui/button'
@@ -85,6 +86,7 @@ export function ExamsPage() {
       }
     >
       <div className="exams">
+        {preferences.modules.courses && <LearningTabs />}
         <div className="exams-bar">
           <label>
             <span className="sr-only">{t('courseFilterLabel')}</span>

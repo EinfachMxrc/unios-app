@@ -98,29 +98,35 @@ export function PrimussPanel({ onGradesSynced }: { onGradesSynced: () => void })
     <Panel title={t('primussPanelTitle')}>
       <p className="muted-text">{t('primussIntro')}</p>
       {!primussStatus?.configured && !primussStatus?.grades_sync_available && (
-        <p>{primussStatus?.alias_map_available === false ? t('missingAliasMapText') : t('unverifiedStructureText')}</p>
+        <p className="muted-text">
+          {primussStatus?.alias_map_available === false ? t('missingAliasMapText') : t('unverifiedStructureText')}
+        </p>
       )}
-      {primussStatus?.configured && !primussStatus.session_available && <p>{t('needsLoginText')}</p>}
-      <Button
-        variant="outline"
-        disabled={!canWrite || !primussStatus?.configured || !primussStatus.session_available || primussBusy}
-        onClick={() => void previewPrimuss()}
-      >
-        {primussBusy
-          ? t('checkingPrimussButton')
-          : primussStatus?.sync_available
-            ? t('checkAndSaveButton')
-            : t('readPrimussButton')}
-      </Button>
-      <Button
-        variant="outline"
-        disabled={
-          !canWrite || !primussStatus?.grades_sync_available || !primussStatus.session_available || gradeSyncBusy
-        }
-        onClick={() => void syncPrimussGrades()}
-      >
-        {gradeSyncBusy ? t('syncingGradesButton') : t('syncGradesButton')}
-      </Button>
+      {primussStatus?.configured && !primussStatus.session_available && (
+        <p className="muted-text">{t('needsLoginText')}</p>
+      )}
+      <div className="grades-actions grades-portal-actions">
+        <Button
+          variant="outline"
+          disabled={!canWrite || !primussStatus?.configured || !primussStatus.session_available || primussBusy}
+          onClick={() => void previewPrimuss()}
+        >
+          {primussBusy
+            ? t('checkingPrimussButton')
+            : primussStatus?.sync_available
+              ? t('checkAndSaveButton')
+              : t('readPrimussButton')}
+        </Button>
+        <Button
+          variant="outline"
+          disabled={
+            !canWrite || !primussStatus?.grades_sync_available || !primussStatus.session_available || gradeSyncBusy
+          }
+          onClick={() => void syncPrimussGrades()}
+        >
+          {gradeSyncBusy ? t('syncingGradesButton') : t('syncGradesButton')}
+        </Button>
+      </div>
       {primussError && <Failure message={primussError} />}
       {gradeSyncReport && (
         <div className="grades-preview" role="status">
