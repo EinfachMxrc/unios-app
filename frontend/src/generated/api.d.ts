@@ -2295,6 +2295,126 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/exams": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Overview */
+        get: operations["overview_api_exams_get"];
+        put?: never;
+        /** Create Exam */
+        post: operations["create_exam_api_exams_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/exams/{exam_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Change Exam */
+        patch: operations["change_exam_api_exams__exam_id__patch"];
+        trace?: never;
+    };
+    "/api/exams/{exam_id}/archive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Archive Exam */
+        post: operations["archive_exam_api_exams__exam_id__archive_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/exams/{exam_id}/blocks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Plan Block */
+        post: operations["plan_block_api_exams__exam_id__blocks_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/exams/{exam_id}/blocks/{block_id}/remove": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Remove Block */
+        post: operations["remove_block_api_exams__exam_id__blocks__block_id__remove_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/exams/{exam_id}/decks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Set Decks */
+        put: operations["set_decks_api_exams__exam_id__decks_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/exams/{exam_id}/restore": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Restore Exam */
+        post: operations["restore_exam_api_exams__exam_id__restore_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/export": {
         parameters: {
             query?: never;
@@ -2347,6 +2467,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/grades/components/{component_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Change Component */
+        patch: operations["change_component_api_grades_components__component_id__patch"];
+        trace?: never;
+    };
+    "/api/grades/components/{component_id}/archive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Archive Component */
+        post: operations["archive_component_api_grades_components__component_id__archive_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/grades/components/{component_id}/restore": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Restore Component */
+        post: operations["restore_component_api_grades_components__component_id__restore_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/grades/scenario": {
         parameters: {
             query?: never;
@@ -2392,6 +2563,43 @@ export interface paths {
         put?: never;
         /** Archive Module */
         post: operations["archive_module_api_grades__module_id__archive_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/grades/{module_id}/components": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Create Component */
+        post: operations["create_component_api_grades__module_id__components_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/grades/{module_id}/course": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Link Course
+         * @description The course is the student's own link, so portal modules accept it too.
+         */
+        post: operations["link_course_api_grades__module_id__course_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -8046,6 +8254,30 @@ export interface components {
             /** Revision */
             revision: number;
         };
+        /** ComponentChange */
+        ComponentChange: {
+            /** Exam Id */
+            exam_id?: number | null;
+            /** Expected Revision */
+            expected_revision: number;
+            /** Grade */
+            grade?: number | string | null;
+            /** Title */
+            title?: string | null;
+            /** Weight */
+            weight?: number | string | null;
+        };
+        /** ComponentInput */
+        ComponentInput: {
+            /** Exam Id */
+            exam_id?: number | null;
+            /** Grade */
+            grade?: number | string | null;
+            /** Title */
+            title: string;
+            /** Weight */
+            weight?: number | string | null;
+        };
         /** Confirm */
         Confirm: {
             /**
@@ -8344,6 +8576,13 @@ export interface components {
             versions: {
                 [key: string]: components["schemas"]["ResourceVersionView"][];
             };
+        };
+        /** CourseLinkInput */
+        CourseLinkInput: {
+            /** Course Id */
+            course_id?: number | null;
+            /** Expected Revision */
+            expected_revision: number;
         };
         /** CourseMaterialCount */
         CourseMaterialCount: {
@@ -8983,6 +9222,75 @@ export interface components {
             /** Rest Path */
             rest_path: string;
         };
+        /** ExamBlockInput */
+        ExamBlockInput: {
+            /** Duration Minutes */
+            duration_minutes: number;
+            /**
+             * Starts At
+             * Format: date-time
+             */
+            starts_at: string;
+            /** Topic Id */
+            topic_id: number;
+        };
+        /** ExamBlockView */
+        ExamBlockView: {
+            /** Duration Minutes */
+            duration_minutes: number;
+            /** Id */
+            id: number;
+            /**
+             * Starts At
+             * Format: date-time
+             */
+            starts_at: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "proposed" | "accepted";
+            /** Topic */
+            topic: string;
+            /** Topic Id */
+            topic_id: number;
+        };
+        /** ExamChange */
+        ExamChange: {
+            /** Course Id */
+            course_id?: number | null;
+            /** Exam At */
+            exam_at?: string | null;
+            /** Expected Revision */
+            expected_revision: number;
+            /** Location */
+            location?: string | null;
+            /** Status */
+            status?: ("upcoming" | "learning" | "done") | null;
+            /** Title */
+            title?: string | null;
+        };
+        /** ExamDeckInput */
+        ExamDeckInput: {
+            /** Deck Id */
+            deck_id: number;
+            /** Name */
+            name: string;
+        };
+        /** ExamDeckView */
+        ExamDeckView: {
+            /** Deck Id */
+            deck_id: number;
+            /** Name */
+            name: string;
+        };
+        /** ExamDecksInput */
+        ExamDecksInput: {
+            /** Decks */
+            decks: components["schemas"]["ExamDeckInput"][];
+            /** Expected Revision */
+            expected_revision: number;
+        };
         /** ExamImpactView */
         ExamImpactView: {
             /** Blocks */
@@ -9016,6 +9324,28 @@ export interface components {
             /** Revision */
             revision: string;
         };
+        /** ExamInput */
+        ExamInput: {
+            /** Course Id */
+            course_id?: number | null;
+            /** Exam At */
+            exam_at?: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Location */
+            location?: string | null;
+            /**
+             * Status
+             * @default upcoming
+             * @enum {string}
+             */
+            status: "upcoming" | "learning" | "done";
+            /** Title */
+            title: string;
+        };
         /** ExamPreview */
         ExamPreview: {
             /** Exam At */
@@ -9030,6 +9360,65 @@ export interface components {
             source_key?: string | null;
             /** Title */
             title: string;
+        };
+        /** ExamRevision */
+        ExamRevision: {
+            /** Expected Revision */
+            expected_revision: number;
+        };
+        /** ExamView */
+        ExamView: {
+            /** Archived At */
+            archived_at: string | null;
+            /** Blocks */
+            blocks: components["schemas"]["ExamBlockView"][];
+            /** Course Id */
+            course_id: number | null;
+            /** Course Name */
+            course_name: string | null;
+            /** Days Until */
+            days_until: number | null;
+            /** Decks */
+            decks: components["schemas"]["ExamDeckView"][];
+            /** Exam At */
+            exam_at: string | null;
+            /** Grade */
+            grade: string | null;
+            /** Grade Module Id */
+            grade_module_id: number | null;
+            /** Id */
+            id: number;
+            /** Is Past */
+            is_past: boolean;
+            /** Location */
+            location: string | null;
+            registration: components["schemas"]["RegistrationView"] | null;
+            /** Revision */
+            revision: number;
+            /**
+             * Source
+             * @enum {string}
+             */
+            source: "manual" | "primuss" | "imported";
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "upcoming" | "learning" | "done";
+            /** Title */
+            title: string;
+        };
+        /** ExamsView */
+        ExamsView: {
+            /** Exams */
+            exams: components["schemas"]["ExamView"][];
+            /** Next Exam Id */
+            next_exam_id: number | null;
+            /**
+             * Today
+             * Format: date
+             */
+            today: string;
         };
         /** ExerciseDecision */
         ExerciseDecision: {
@@ -9398,6 +9787,27 @@ export interface components {
             /** Url */
             url: string;
         };
+        /** GradeComponentView */
+        GradeComponentView: {
+            /** Exam At */
+            exam_at: string | null;
+            /** Exam Id */
+            exam_id: number | null;
+            /** Exam Title */
+            exam_title: string | null;
+            /** Grade */
+            grade: string | null;
+            /** Id */
+            id: number;
+            /** Revision */
+            revision: number;
+            /** Share */
+            share: string;
+            /** Title */
+            title: string;
+            /** Weight */
+            weight: string | null;
+        };
         /** GradeDashboard */
         GradeDashboard: {
             /** Average */
@@ -9427,12 +9837,24 @@ export interface components {
             archived_at: string | null;
             /** Attempt */
             attempt: number | null;
+            /** Components */
+            components: components["schemas"]["GradeComponentView"][];
+            /** Course Id */
+            course_id: number | null;
+            /** Course Name */
+            course_name: string | null;
             /** Ects */
             ects: string;
+            /** Entered Weight */
+            entered_weight: string | null;
             /** Grade */
             grade: string | null;
+            /** Graded Share */
+            graded_share: string;
             /** Id */
             id: number;
+            /** Interim Grade */
+            interim_grade: string | null;
             /** Revision */
             revision: number;
             /** Semester Id */
@@ -10498,6 +10920,8 @@ export interface components {
         ModuleUpdate: {
             /** Attempt */
             attempt?: number | null;
+            /** Course Id */
+            course_id?: number | null;
             /** Ects */
             ects: number | string;
             /** Expected Revision */
@@ -11604,6 +12028,18 @@ export interface components {
             /** Reflection */
             reflection: string;
         };
+        /** RegistrationView */
+        RegistrationView: {
+            /**
+             * Checked At
+             * Format: date-time
+             */
+            checked_at: string;
+            /** Proof Id */
+            proof_id: string | null;
+            /** Status */
+            status: string;
+        };
         /** RelatedNoteView */
         RelatedNoteView: {
             /** Course Name */
@@ -12093,16 +12529,34 @@ export interface components {
         };
         /** SemesterEctsView */
         SemesterEctsView: {
+            /** Average */
+            average: string | null;
+            /**
+             * Average Basis
+             * @enum {string}
+             */
+            average_basis: "no_grades" | "ects" | "entered_weight";
             /** Earned Ects */
             earned_ects: string;
+            /** Graded Count */
+            graded_count: number;
             /** Hypothetical Ects */
             hypothetical_ects: string;
+            /**
+             * Is Current
+             * @default false
+             */
+            is_current: boolean;
+            /** Module Count */
+            module_count: number;
             /** Planned Ects */
             planned_ects: string;
             /** Semester Id */
             semester_id: number | null;
             /** Semester Name */
             semester_name?: string | null;
+            /** Starts At */
+            starts_at?: string | null;
         };
         /** SemesterInput */
         SemesterInput: {
@@ -13069,6 +13523,8 @@ export interface components {
         app__grades__api__ModuleInput: {
             /** Attempt */
             attempt?: number | null;
+            /** Course Id */
+            course_id?: number | null;
             /** Ects */
             ects: number | string;
             /** Grade */
@@ -17596,6 +18052,277 @@ export interface operations {
             };
         };
     };
+    overview_api_exams_get: {
+        parameters: {
+            query?: {
+                include_archived?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExamsView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_exam_api_exams_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExamInput"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExamView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    change_exam_api_exams__exam_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                exam_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExamChange"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExamView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    archive_exam_api_exams__exam_id__archive_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                exam_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExamRevision"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExamView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    plan_block_api_exams__exam_id__blocks_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                exam_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExamBlockInput"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExamView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    remove_block_api_exams__exam_id__blocks__block_id__remove_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                exam_id: number;
+                block_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExamView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    set_decks_api_exams__exam_id__decks_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                exam_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExamDecksInput"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExamView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    restore_exam_api_exams__exam_id__restore_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                exam_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExamRevision"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExamView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     download_api_export_get: {
         parameters: {
             query?: {
@@ -17713,6 +18440,111 @@ export interface operations {
             };
         };
     };
+    change_component_api_grades_components__component_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                component_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ComponentChange"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GradeModuleView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    archive_component_api_grades_components__component_id__archive_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                component_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ArchiveInput"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GradeModuleView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    restore_component_api_grades_components__component_id__restore_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                component_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ArchiveInput"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GradeModuleView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     scenario_api_grades_scenario_post: {
         parameters: {
             query?: never;
@@ -17793,6 +18625,76 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["ArchiveInput"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GradeModuleView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_component_api_grades__module_id__components_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                module_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ComponentInput"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GradeModuleView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    link_course_api_grades__module_id__course_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                module_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CourseLinkInput"];
             };
         };
         responses: {

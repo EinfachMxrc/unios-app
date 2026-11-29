@@ -4,6 +4,7 @@ from datetime import UTC, date, datetime
 
 from sqlalchemy import (
     JSON,
+    BigInteger,
     Boolean,
     Date,
     DateTime,
@@ -585,6 +586,19 @@ class Exam(Base):
     source_key: Mapped[str] = mapped_column(String(200), unique=True)
     title: Mapped[str] = mapped_column(String(500))
     exam_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    status: Mapped[str] = mapped_column(String(10), default="upcoming", server_default="upcoming")
+    location: Mapped[str | None] = mapped_column(String(200))
+    revision: Mapped[int] = mapped_column(Integer, default=1, server_default="1")
+    archived_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), index=True)
+
+
+class ExamDeck(Base):
+    """A flashcard deck the student studies for one exam. The name is kept for decks that disappear."""
+
+    __tablename__ = "exam_decks"
+    exam_id: Mapped[int] = mapped_column(ForeignKey("exams.id"), primary_key=True)
+    deck_id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
+    name: Mapped[str] = mapped_column(String(300))
 
 
 class ExamRegistration(Base):
@@ -622,6 +636,7 @@ class AcademicModule(Base):
     source_key: Mapped[str] = mapped_column(String(200))
     title: Mapped[str] = mapped_column(String(300))
     semester_id: Mapped[int | None] = mapped_column(ForeignKey("semesters.id"), index=True)
+    course_id: Mapped[int | None] = mapped_column(ForeignKey("courses.id"), index=True)
     ects_hundredths: Mapped[int] = mapped_column(Integer)
     grade_hundredths: Mapped[int | None] = mapped_column(Integer)
     weight_hundredths: Mapped[int | None] = mapped_column(Integer)
@@ -641,6 +656,23 @@ class AcademicModuleRevision(Base):
     revision: Mapped[int] = mapped_column(Integer)
     snapshot: Mapped[dict] = mapped_column(JSON)
     changed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now)
+
+
+class GradeComponent(Base):
+    """One graded part of a module (exam, project, paper) with its own weight in percent."""
+
+    __tablename__ = "grade_components"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    module_id: Mapped[int] = mapped_column(ForeignKey("academic_modules.id"), index=True)
+    exam_id: Mapped[int | None] = mapped_column(ForeignKey("exams.id"), index=True)
+    title: Mapped[str] = mapped_column(String(300))
+    weight_hundredths: Mapped[int | None] = mapped_column(Integer)
+    grade_hundredths: Mapped[int | None] = mapped_column(Integer)
+    revision: Mapped[int] = mapped_column(Integer, default=1)
+    history: Mapped[list[dict]] = mapped_column(JSON, default=list)
+    archived_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now)
 
 
 class SyncRun(Base):

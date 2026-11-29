@@ -61,7 +61,7 @@ def target(session, ref: EntityRef) -> LinkTargetView:
     elif kind == "assignment":
         url = f"/courses/{item.course_id}#assignment-{item.id}"
     elif kind == "exam":
-        url = "/grades"
+        url = f"/exams#exam-{item.id}"
     elif kind == "exercise":
         url = "/learning"
     elif kind == "jot":
