@@ -13,6 +13,16 @@
 :is(.note-prose) > * {
   margin-block: 0.5em;
 }
+/* The reading size chosen under Settings > Editor. */
+:root[data-note-text-size='small'] .note-prose {
+  font-size: 0.9rem;
+}
+:root[data-note-text-size='large'] .note-prose {
+  font-size: 1.125rem;
+}
+:root[data-note-text-size='xlarge'] .note-prose {
+  font-size: 1.25rem;
+}
 :is(.note-prose) > :first-child {
   margin-top: 0;
 }

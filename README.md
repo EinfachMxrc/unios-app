@@ -123,7 +123,7 @@ Alle Dokumente stehen in der [Dokumentationsübersicht](docs/README.md). Die wic
 
 ## Fehler melden und Fragen stellen
 
-- **Fehler oder Idee:** In der App unter *Einstellungen → Feedback* (oder über „Problem mit dieser Seite melden“ am Seitenende) öffnet UniOS ein vorausgefülltes GitHub-Formular. Direkt: [Fehler melden](https://github.com/EinfachMxrc/unios-app/issues/new?template=bug.yml) · [Idee vorschlagen](https://github.com/EinfachMxrc/unios-app/issues/new?template=idea.yml). Nötig ist ein GitHub-Konto.
+- **Fehler oder Idee:** In der App unter *Einstellungen → Über* (oder über „Problem mit dieser Seite melden“ am Seitenende) öffnet UniOS ein vorausgefülltes GitHub-Formular. Direkt: [Fehler melden](https://github.com/EinfachMxrc/unios-app/issues/new?template=bug.yml) · [Idee vorschlagen](https://github.com/EinfachMxrc/unios-app/issues/new?template=idea.yml). Nötig ist ein GitHub-Konto.
 - **Mitmachen:** Einsteigerfreundliche Aufgaben tragen das Label [good first issue](https://github.com/EinfachMxrc/unios-app/labels/good%20first%20issue), etwa eine UI-Sprache oder ein Hochschulprofil ergänzen.
 - **Frage oder Hilfe:** [Diskussionen](https://github.com/EinfachMxrc/unios-app/discussions).
 - **Sicherheitslücke:** vertraulich über [Security → Report a vulnerability](https://github.com/EinfachMxrc/unios-app/security/advisories/new), nicht als Issue.

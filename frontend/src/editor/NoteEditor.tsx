@@ -9,6 +9,7 @@ import '@fontsource/fira-code/400.css'
 import { NoteSelectionCardDialog } from '@/components/NoteSelectionCardDialog'
 import { NoteLinkTargetsContext, useNoteLinkTargets } from '@/hooks/useNoteLinks'
 import { useT } from '@/i18n/useT'
+import { editorPreferences } from '@/lib/editorPreferences'
 import { rememberWorkspace, useWorkspaceState, workspaceValue } from '@/lib/workspaceState'
 import type { NoteCardContext } from '@/noteCardTypes'
 import { BlockHandle } from './BlockHandle'
@@ -106,7 +107,7 @@ export function NoteEditor({
         'aria-label': t('contentLabel'),
         'aria-multiline': 'true',
         class: 'note-prose',
-        spellcheck: 'true',
+        spellcheck: String(editorPreferences().spellcheck),
       },
       handleKeyDown: (_view, event) => {
         userPlacedCaret.current = true

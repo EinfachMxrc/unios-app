@@ -10,7 +10,7 @@ UniOS zeigt Studierenden zuerst ihre nächste Handlung. Verwaltungs- und Infrast
 2. **Nächster Schritt:** maximal eine dominante Aktion im sichtbaren Einstieg.
 3. **Arbeitsinhalt:** kompakte Abschnitte mit verständlichen Titeln und Zeilen statt einer KPI-Wand.
 4. **Eigenschaften und Verlauf:** sekundär, bei Bedarf aufklappbar oder als Peek.
-5. **Technik:** Einstellungen → System → Erweiterte Ansicht; Connector-Paketdaten zusätzlich unter „Technische Details“.
+5. **Technik:** Einstellungen → „Erweitert“ im jeweiligen Bereich, ausführlich auf der Systemseite mit Erweiterter Ansicht; Connector-Paketdaten zusätzlich unter „Technische Details“.
 
 ## Tokens
 
@@ -27,6 +27,7 @@ UniOS zeigt Studierenden zuerst ihre nächste Handlung. Verwaltungs- und Infrast
 
 - **Navigation:** Desktop zeigt Heute, Kurse, Termine, Lernen, Eingang. Mobil zeigt Heute, Kurse, Lernen, Mehr; die Suche bleibt in der oberen Leiste. Notiz/Schnellerfassung ist in höchstens zwei Interaktionen erreichbar. Lernüberblick und Karteikarten teilen denselben Bereich und zeigen denselben Bereichswechsel.
 - **Primäraktion:** ein gefüllter Button. Zweitaktionen sind Link/Outline, seltene Aktionen in „Mehr“ oder einem beschrifteten `details`. Löschen/Freigabeentzug braucht Bestätigung.
+- **Einstellungen:** Flache Bereichsliste mit Suche. Jede Einstellung ist eine Zeile aus Titel, einem Satz Hilfe und dem Steuerelement rechts und hat eine feste Kennung (`pages/settings/catalog.ts`); Verbindungen sind Karten mit Status. Neue Tastenkürzel stehen in `lib/shortcuts.ts` und werden darüber abgefragt.
 - **Peek:** Aufgaben und Fristen öffnen in einem Drawer, der die vorherige Liste erhält. Mobil wird daraus ein Bottom Sheet. Details werden beim Öffnen geladen. Material, Prüfungen und Themen sollen bei späteren Detailansichten dieselbe Öffnen/Schließen-, Fokus- und Zurück-Sprache nutzen.
 - **Eingang:** Auf dem Handy öffnet ein Tap auf den Eintrag die Zuordnung als Bottom Sheet. Die Liste bleibt sichtbar und verliert beim Schließen ihre Position nicht.
 - **Hochschulwahl:** Suche und Ergebnis-Karten statt einer langen Auswahlliste. Namen und vorgesehene Verbindungen erklären das Profil, ohne eine aktive Verbindung vorzutäuschen.

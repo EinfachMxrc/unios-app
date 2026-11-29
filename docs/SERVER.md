@@ -102,7 +102,7 @@ Einmaligen, zehn Minuten gültigen Code administrativ erzeugen:
 docker exec unios-server python -m app.server pair
 ```
 
-Den Code ausschließlich in der App eingeben. Der Client tauscht ihn über geprüftes HTTPS gegen einen widerrufbaren Geräteschlüssel; dieser liegt im OS-Schlüsselbund, nicht im Browser-Speicher. Weitere Geräte lassen sich über Einstellungen → Geräte koppeln und widerrufen. Der Server ist dauerhaft Host; Laptop-Übernahmeflächen entfallen.
+Den Code ausschließlich in der App eingeben. Der Client tauscht ihn über geprüftes HTTPS gegen einen widerrufbaren Geräteschlüssel; dieser liegt im OS-Schlüsselbund, nicht im Browser-Speicher. Weitere Geräte lassen sich über Einstellungen → Verbindungen → Geräte koppeln und widerrufen. Der Server ist dauerhaft Host; Laptop-Übernahmeflächen entfallen.
 
 Die bestehende lokale Work-/MCP-Verbindung bleibt stdio-basiert. `uniosd mcp` spricht mit dem lokalen Begleitdienst; dieser prüft die lokale MCP-Freigabe und verwendet seine Server-Gerätekopplung. Kurs-/Bereichsfreigaben und Gerätewiderruf gelten weiterhin. Der Server-MCP-Schlüssel wird nicht in die Clientkonfiguration kopiert. Einen bereits laufenden Work-Chat bei Bedarf neu starten, damit er seine MCP-Konfiguration neu lädt.
 

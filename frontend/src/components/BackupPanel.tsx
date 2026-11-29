@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { useState } from 'react'
-import { FolderOpen, HardDriveDownload, RotateCcw } from 'lucide-react'
+import { CircleAlert, CircleDashed, FolderOpen, HardDriveDownload, RotateCcw, ShieldCheck } from 'lucide-react'
 import { localDate, request, useApi } from '@/api'
 import { ActionFeedback } from '@/components/ActionFeedback'
 import { SettingToggle } from '@/components/SettingToggle'
@@ -196,10 +196,59 @@ export function BackupPanel() {
   const showFolderForm = !current.folder || editing
   const value = folder ?? current.folder ?? current.suggestions[0] ?? ''
   const status = current.status
+  const tone = status.status === 'error' ? 'attention' : status.status === 'success' ? 'ok' : 'off'
+  const StatusIcon = tone === 'ok' ? ShieldCheck : tone === 'attention' ? CircleAlert : CircleDashed
+  const headline = !current.folder
+    ? t('statusNoFolder')
+    : tone === 'ok'
+      ? t('statusOk')
+      : tone === 'attention'
+        ? t('statusError')
+        : t('statusNone')
 
   return (
     <Panel title={t('title')}>
       <div className="backup-panel">
+        <div className="backup-status" data-tone={tone}>
+          <span className="backup-status-symbol" aria-hidden="true">
+            <StatusIcon size={20} />
+          </span>
+          <div className="backup-status-text">
+            <strong>{headline}</strong>
+            <span>
+              {status.status === 'success' && status.at
+                ? t('lastSuccess', {
+                    date: localDate(status.at),
+                    files: status.files ?? 0,
+                    size: formatSize(status.bytes ?? 0),
+                  })
+                : status.status === 'error' && status.at
+                  ? t('lastError', { date: localDate(status.at), message: status.message ?? '' })
+                  : t('never')}
+            </span>
+          </div>
+          {!showFolderForm && (
+            <Button
+              size="sm"
+              disabled={!canWrite || busy !== null}
+              onClick={() => void act('run', () => request<BackupState>('/api/backup/run', { method: 'POST' }))}
+            >
+              <HardDriveDownload size={15} aria-hidden="true" /> {busy === 'run' ? t('running') : t('runNow')}
+            </Button>
+          )}
+        </div>
+        {current.folder && (
+          <dl className="backup-facts">
+            <div>
+              <dt>{t('factAutomatic')}</dt>
+              <dd>{current.daily ? t('factDaily') : t('factOff')}</dd>
+            </div>
+            <div>
+              <dt>{t('factKept')}</dt>
+              <dd>{current.snapshots.length}</dd>
+            </div>
+          </dl>
+        )}
         <p className="muted-text">{t('intro')}</p>
         {current.last_restore && (
           <ActionFeedback
@@ -334,26 +383,6 @@ export function BackupPanel() {
                   ))}
               </select>
             </label>
-            <div className="backup-run">
-              <Button
-                size="sm"
-                disabled={!canWrite || busy !== null}
-                onClick={() => void act('run', () => request<BackupState>('/api/backup/run', { method: 'POST' }))}
-              >
-                <HardDriveDownload size={15} aria-hidden="true" /> {busy === 'run' ? t('running') : t('runNow')}
-              </Button>
-              <span className="muted-text">
-                {status.status === 'success' && status.at
-                  ? t('lastSuccess', {
-                      date: localDate(status.at),
-                      files: status.files ?? 0,
-                      size: formatSize(status.bytes ?? 0),
-                    })
-                  : status.status === 'error' && status.at
-                    ? t('lastError', { date: localDate(status.at), message: status.message ?? '' })
-                    : t('never')}
-              </span>
-            </div>
             {current.snapshots.length > 0 && (
               <div className="backup-snapshots">
                 <h3>{t('snapshotsTitle')}</h3>
