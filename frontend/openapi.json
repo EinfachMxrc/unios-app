@@ -13546,6 +13546,140 @@
         "title": "PhaseImpact",
         "type": "object"
       },
+      "PinView": {
+        "properties": {
+          "course_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Course Id"
+          },
+          "course_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Course Name"
+          },
+          "done": {
+            "default": false,
+            "title": "Done",
+            "type": "boolean"
+          },
+          "due_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Due At"
+          },
+          "due_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Due On"
+          },
+          "filename": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Filename"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "course",
+              "resource",
+              "note",
+              "jot",
+              "task",
+              "assignment",
+              "deadline",
+              "exam",
+              "project",
+              "topic",
+              "exercise",
+              "assessment_task",
+              "assessment_attempt",
+              "coding_task",
+              "coding_attempt",
+              "collection",
+              "voice",
+              "clip"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "pinned_at": {
+            "format": "date-time",
+            "title": "Pinned At",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "url": {
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "id",
+          "title",
+          "course_id",
+          "course_name",
+          "url",
+          "pinned_at"
+        ],
+        "title": "PinView",
+        "type": "object"
+      },
+      "PinsView": {
+        "properties": {
+          "pins": {
+            "items": {
+              "$ref": "#/components/schemas/PinView"
+            },
+            "title": "Pins",
+            "type": "array"
+          }
+        },
+        "required": [
+          "pins"
+        ],
+        "title": "PinsView",
+        "type": "object"
+      },
       "PortalCapture": {
         "properties": {
           "cookies": {
@@ -19546,7 +19680,7 @@
   },
   "info": {
     "title": "UniOS",
-    "version": "0.1.31"
+    "version": "0.1.32"
   },
   "openapi": "3.1.0",
   "paths": {
@@ -32168,6 +32302,153 @@
           }
         },
         "summary": "Deadline"
+      }
+    },
+    "/api/pins": {
+      "get": {
+        "operationId": "list_pins_api_pins_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PinsView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "List Pins"
+      }
+    },
+    "/api/pins/{kind}/{object_id}": {
+      "delete": {
+        "operationId": "unpin_api_pins__kind___object_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "kind",
+            "required": true,
+            "schema": {
+              "enum": [
+                "course",
+                "resource",
+                "note",
+                "jot",
+                "task",
+                "assignment",
+                "deadline",
+                "exam",
+                "project",
+                "topic",
+                "exercise",
+                "assessment_task",
+                "assessment_attempt",
+                "coding_task",
+                "coding_attempt",
+                "collection",
+                "voice",
+                "clip"
+              ],
+              "title": "Kind",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "object_id",
+            "required": true,
+            "schema": {
+              "maxLength": 80,
+              "title": "Object Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Unpin"
+      },
+      "put": {
+        "operationId": "pin_api_pins__kind___object_id__put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "kind",
+            "required": true,
+            "schema": {
+              "enum": [
+                "course",
+                "resource",
+                "note",
+                "jot",
+                "task",
+                "assignment",
+                "deadline",
+                "exam",
+                "project",
+                "topic",
+                "exercise",
+                "assessment_task",
+                "assessment_attempt",
+                "coding_task",
+                "coding_attempt",
+                "collection",
+                "voice",
+                "clip"
+              ],
+              "title": "Kind",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "object_id",
+            "required": true,
+            "schema": {
+              "maxLength": 80,
+              "title": "Object Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PinView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Pin"
       }
     },
     "/api/primuss/enrollment": {

@@ -4639,6 +4639,41 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/pins": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Pins */
+        get: operations["list_pins_api_pins_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/pins/{kind}/{object_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Pin */
+        put: operations["pin_api_pins__kind___object_id__put"];
+        post?: never;
+        /** Unpin */
+        delete: operations["unpin_api_pins__kind___object_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/primuss/enrollment": {
         parameters: {
             query?: never;
@@ -11076,6 +11111,45 @@ export interface components {
             old_starts_at: string;
             /** Phase Label */
             phase_label: string;
+        };
+        /** PinView */
+        PinView: {
+            /** Course Id */
+            course_id: number | null;
+            /** Course Name */
+            course_name: string | null;
+            /**
+             * Done
+             * @default false
+             */
+            done: boolean;
+            /** Due At */
+            due_at?: string | null;
+            /** Due On */
+            due_on?: string | null;
+            /** Filename */
+            filename?: string | null;
+            /** Id */
+            id: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "course" | "resource" | "note" | "jot" | "task" | "assignment" | "deadline" | "exam" | "project" | "topic" | "exercise" | "assessment_task" | "assessment_attempt" | "coding_task" | "coding_attempt" | "collection" | "voice" | "clip";
+            /**
+             * Pinned At
+             * Format: date-time
+             */
+            pinned_at: string;
+            /** Title */
+            title: string;
+            /** Url */
+            url: string;
+        };
+        /** PinsView */
+        PinsView: {
+            /** Pins */
+            pins: components["schemas"]["PinView"][];
         };
         /** PortalCapture */
         PortalCapture: {
@@ -22129,6 +22203,88 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["PeekView"];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_pins_api_pins_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PinsView"];
+                };
+            };
+        };
+    };
+    pin_api_pins__kind___object_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                kind: "course" | "resource" | "note" | "jot" | "task" | "assignment" | "deadline" | "exam" | "project" | "topic" | "exercise" | "assessment_task" | "assessment_attempt" | "coding_task" | "coding_attempt" | "collection" | "voice" | "clip";
+                object_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PinView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    unpin_api_pins__kind___object_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                kind: "course" | "resource" | "note" | "jot" | "task" | "assignment" | "deadline" | "exam" | "project" | "topic" | "exercise" | "assessment_task" | "assessment_attempt" | "coding_task" | "coding_attempt" | "collection" | "voice" | "clip";
+                object_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {
