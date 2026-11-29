@@ -95,12 +95,12 @@ def suggest_blocks(session, settings: Settings, now: datetime) -> None:
     horizon = now + timedelta(days=settings.study_block_lookahead_days)
     exams = session.scalars(select(Exam).where(
         Exam.exam_at.is_not(None), Exam.exam_at > now, Exam.exam_at <= horizon,
-        Exam.course_id.is_not(None),
+        Exam.course_id.is_not(None), Exam.status != "done",
     )).all()
     for block, exam in session.execute(select(StudyBlockSuggestion, Exam)
             .join(Exam, Exam.id == StudyBlockSuggestion.exam_id)
             .where(StudyBlockSuggestion.status == "proposed")).all():
-        if exam.exam_at is None or not now < as_utc(exam.exam_at) <= horizon:
+        if exam.status == "done" or exam.exam_at is None or not now < as_utc(exam.exam_at) <= horizon:
             session.delete(block)
     if not exams:
         session.commit()

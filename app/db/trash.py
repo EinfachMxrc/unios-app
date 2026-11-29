@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-"""Notes, quick captures and tasks in the trash are hidden from every ORM query.
+"""Notes, quick captures and tasks in the trash, and archived exams, are hidden from every ORM query.
 
 A trashed row keeps its data until the trash is emptied, so it can come back
 unchanged. Rather than repeat ``deleted_at IS NULL`` in every query (and miss
@@ -15,7 +15,7 @@ trashed item.
 from sqlalchemy import event
 from sqlalchemy.orm import ORMExecuteState, Session, with_loader_criteria
 
-from app.db.models import Jot, Note, Task
+from app.db.models import Exam, Jot, Note, Task
 
 TRASH_OPTION = "include_trashed"
 INCLUDE_TRASHED = {TRASH_OPTION: True}
@@ -31,4 +31,5 @@ def _hide_trashed(state: ORMExecuteState) -> None:
         with_loader_criteria(Note, lambda cls: cls.deleted_at.is_(None), include_aliases=True),
         with_loader_criteria(Jot, lambda cls: cls.deleted_at.is_(None), include_aliases=True),
         with_loader_criteria(Task, lambda cls: cls.deleted_at.is_(None), include_aliases=True),
+        with_loader_criteria(Exam, lambda cls: cls.archived_at.is_(None), include_aliases=True),
     )

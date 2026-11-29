@@ -44,6 +44,7 @@ import collections from './locales/de/collections'
 import analytics from './locales/de/analytics'
 import projects from './locales/de/projects'
 import grades from './locales/de/grades'
+import exams from './locales/de/exams'
 import ai from './locales/de/ai'
 import cardQueue from './locales/de/cardQueue'
 import exerciseQueue from './locales/de/exerciseQueue'
@@ -133,6 +134,7 @@ export const deResources = {
   analytics,
   projects,
   grades,
+  exams,
   ai,
   cardQueue,
   exerciseQueue,

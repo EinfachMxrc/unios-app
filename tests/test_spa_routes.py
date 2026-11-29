@@ -17,7 +17,7 @@ FRONTEND_ROUTES = [
     "/calendar", "/deadlines", "/inbox", "/search", "/jots", "/notifications", "/collections", "/voice", "/drop",
     "/university-documents", "/journal", "/journal/2026-10-11", "/study", "/study/cards", "/study/session/Mathe",
     "/study/deck/Mathe",
-    "/analytics", "/digest", "/projects", "/projects/5", "/grades", "/mail", "/mensa", "/rooms", "/campus",
+    "/analytics", "/digest", "/projects", "/projects/5", "/exams", "/grades", "/mail", "/mensa", "/rooms", "/campus",
     "/rules", "/anki", "/exercises", "/explanations", "/ai", "/assessment", "/coding", "/addons",
     "/addons/demo-addon", "/marketplace", "/jobs", "/system", "/activity", "/trash", "/settings", "/more",
     "/welcome", "/import", "/setup", "/workspace/new",

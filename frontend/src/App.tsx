@@ -123,6 +123,7 @@ const ProjectPage = lazyArea('project', () =>
 const GradesPage = lazyArea('grades', () =>
   import('@/pages/GradesPage').then((module) => ({ default: module.GradesPage })),
 )
+const ExamsPage = lazyArea('exams', () => import('@/pages/ExamsPage').then((module) => ({ default: module.ExamsPage })))
 const MailPage = lazyArea('mail', () => import('@/pages/MailPage').then((module) => ({ default: module.MailPage })))
 const StudyPage = lazyArea('study', () => import('@/pages/StudyPage').then((module) => ({ default: module.StudyPage })))
 const StudySessionPage = lazyArea('studySession', () =>
@@ -168,6 +169,7 @@ const pageElements: Record<string, ReactNode> = {
   journal: <JournalPage />,
   digest: <DigestPage />,
   projects: <ProjectsPage />,
+  exams: <ExamsPage />,
   grades: <GradesPage />,
   mail: <MailPage />,
   mensa: <MensaPage />,

@@ -52,6 +52,7 @@ export default {
   focusReturnToSource: 'Zur Quellenarbeit',
   tabAssessment: 'Übungen',
   tabCoding: 'Programmieren',
+  tabExams: 'Prüfungen',
   tabsAriaLabel: 'Lernen',
   tabOverview: 'Überblick',
   tabFlashcards: 'Karteikarten',

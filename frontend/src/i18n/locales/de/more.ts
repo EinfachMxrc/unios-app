@@ -33,6 +33,7 @@ export default {
   studyDays: 'Studientage',
   weeklyOverview: 'Wochenüberblick',
   projects: 'Projekte',
+  exams: 'Prüfungen',
   gradesAndEcts: 'Noten und ECTS',
   universityMail: 'Uni-Mail',
   myCampus: 'myCampus',
