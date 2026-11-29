@@ -1,0 +1,513 @@
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+/*
+ * Exams as one timeline: date column, a rail with a node per exam, and a card.
+ * Orange marks what is "now": the today line and the next exam.
+ */
+.exams {
+  --exam-date: 84px;
+  --exam-rail: 28px;
+  display: grid;
+  gap: 18px;
+  max-width: 880px;
+}
+.exams-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+.exams-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin-left: auto;
+  font-size: 0.82rem;
+}
+.exam-older {
+  justify-self: start;
+  margin-left: calc(var(--exam-date) + var(--exam-rail));
+}
+
+/* ---- Rail ---- */
+.exam-timeline {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.exam-row,
+.exam-today {
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--exam-date) var(--exam-rail) minmax(0, 1fr);
+  align-items: start;
+  padding-block: 6px;
+}
+.exam-row::before,
+.exam-today::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(var(--exam-date) + var(--exam-rail) / 2);
+  width: 1px;
+  background: var(--app-border-strong);
+}
+.exam-timeline > li:first-child::before {
+  top: 22px;
+}
+.exam-timeline > li:last-child::before {
+  bottom: calc(100% - 22px);
+}
+.exam-node {
+  position: relative;
+  justify-self: center;
+  width: 11px;
+  height: 11px;
+  margin-top: 17px;
+  border: 2px solid var(--course-hue, var(--app-faint));
+  border-radius: 50%;
+  background: var(--app-bg);
+}
+.exam-row[data-kind='next'] .exam-node {
+  width: 15px;
+  height: 15px;
+  margin-top: 15px;
+  border-color: var(--warm);
+  background: var(--warm);
+  box-shadow: 0 0 0 5px color-mix(in srgb, var(--warm) 20%, transparent);
+}
+.exam-row[data-kind='past'] .exam-node {
+  border-color: var(--app-border-strong);
+}
+.exam-date {
+  display: grid;
+  padding-top: 11px;
+  text-align: right;
+}
+.exam-date time {
+  display: grid;
+}
+.exam-date strong {
+  font-size: 0.88rem;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+.exam-date span {
+  color: var(--app-muted);
+  font-size: 0.72rem;
+}
+.exam-row[data-kind='past'] .exam-date strong {
+  color: var(--app-muted);
+  font-weight: 500;
+}
+
+/* ---- Today ---- */
+.exam-today {
+  align-items: center;
+  padding-block: 10px;
+}
+.exam-today .exam-date {
+  padding-top: 0;
+}
+.exam-today .exam-date strong {
+  color: color-mix(in srgb, var(--warm) 70%, var(--app-text));
+}
+.exam-today .exam-node {
+  width: 9px;
+  height: 9px;
+  margin-top: 0;
+  border-color: var(--warm);
+  background: var(--warm);
+}
+.exam-today p {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  margin: 0;
+  color: var(--app-muted);
+  font-size: 0.76rem;
+}
+.exam-today p::after {
+  content: '';
+  flex: 1 1 40px;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--warm), transparent);
+}
+
+/* ---- Cards ---- */
+.exam-card {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+  padding: 12px 14px;
+  border: 1px solid var(--app-border);
+  border-radius: var(--ui-radius-panel);
+  background: var(--app-surface);
+}
+.exam-card[data-kind='next'] {
+  gap: 14px;
+  padding: 18px 20px 14px;
+  border-color: color-mix(in srgb, var(--warm) 55%, var(--app-border));
+  background:
+    linear-gradient(135deg, color-mix(in srgb, var(--warm) 13%, transparent), transparent 62%), var(--app-surface);
+  box-shadow: var(--ui-panel-shadow);
+}
+.exam-card[data-kind='past'] {
+  border-color: transparent;
+  background: var(--app-surface-alt);
+}
+.exam-card[data-kind='past'] h3 {
+  color: var(--app-muted);
+  font-weight: 550;
+}
+.exam-card-main {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+.exam-card-copy {
+  display: grid;
+  justify-items: start;
+  gap: 5px;
+  min-width: 0;
+}
+.exam-card h3 {
+  font-size: 0.95rem;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+.exam-card[data-kind='next'] h3 {
+  font-size: 1.3rem;
+  line-height: 1.25;
+}
+.exam-next-label {
+  margin: 0;
+  color: color-mix(in srgb, var(--warm) 62%, var(--app-text));
+  font-size: 0.76rem;
+  font-weight: 700;
+}
+.exam-card-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.exam-card-tags:empty {
+  display: none;
+}
+.exam-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 8px;
+  border: 1px solid var(--app-border-strong);
+  border-radius: 999px;
+  color: var(--app-muted);
+  font-size: 0.7rem;
+  font-style: normal;
+  font-weight: 550;
+  line-height: 1.6;
+}
+.exam-tag-grade {
+  border-color: color-mix(in srgb, var(--app-accent) 45%, transparent);
+  background: var(--app-blue-soft);
+  color: var(--app-text);
+}
+.exam-card-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 14px;
+  margin: 0;
+  color: var(--app-muted);
+  font-size: 0.76rem;
+  font-variant-numeric: tabular-nums;
+}
+.exam-card-facts span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.exam-countdown {
+  display: grid;
+  flex: none;
+  justify-items: end;
+  margin: 0;
+  text-align: right;
+}
+.exam-countdown strong {
+  font-size: 3.4rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.exam-countdown span {
+  max-width: 14ch;
+  color: var(--app-muted);
+  font-size: 0.76rem;
+}
+.exam-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.exam-card-actions .exam-status {
+  margin-right: auto;
+}
+.exam-status button[data-status='learning'][aria-pressed='true'] {
+  color: var(--app-accent);
+}
+.exam-chevron {
+  transition: transform var(--ui-color-duration) var(--ui-color-ease);
+}
+[aria-expanded='true'] > .exam-chevron {
+  transform: rotate(180deg);
+}
+
+/* ---- Preparation ---- */
+.exam-prep {
+  display: grid;
+  gap: 16px;
+  padding-top: 12px;
+  border-top: 1px solid var(--app-border);
+}
+.exam-prep-section {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+  min-width: 0;
+}
+.exam-prep-section > :is(ul, form, .entity-properties) {
+  width: 100%;
+}
+.exam-prep h4 {
+  font-size: 0.82rem;
+  font-weight: 650;
+}
+.exam-rows {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.exam-rows:empty {
+  display: none;
+}
+.exam-rows li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--app-border);
+}
+.exam-rows li:last-child {
+  border-bottom: 0;
+}
+.exam-rows li > div {
+  display: grid;
+  flex: 1 1 160px;
+  min-width: 0;
+}
+.exam-rows strong {
+  font-size: 0.84rem;
+  font-weight: 550;
+  overflow-wrap: anywhere;
+}
+.exam-rows span {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  color: var(--app-muted);
+  font-size: 0.76rem;
+}
+.exam-block-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 8px;
+}
+.exam-block-form .exam-field {
+  flex: 1 1 170px;
+}
+.exam-block-form .exam-field-short {
+  flex: 0 1 90px;
+}
+.exam-block-form > p {
+  flex-basis: 100%;
+}
+
+/* ---- Fields ---- */
+.exam-field {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+  max-width: 100%;
+  font-size: 0.78rem;
+  font-weight: 550;
+}
+.exam-field :is(input, select) {
+  width: 100%;
+  min-width: 0;
+  height: 34px;
+  padding: 0 9px;
+  border: 1px solid var(--input);
+  border-radius: var(--ui-radius-control);
+  background: var(--app-surface-strong);
+  color: var(--app-text);
+  font-size: 0.82rem;
+  font-weight: 400;
+}
+.exam-field :is(input, select):disabled {
+  color: var(--app-muted);
+  cursor: not-allowed;
+}
+.exam-hint {
+  margin: 0;
+  color: var(--app-muted);
+  font-size: 0.78rem;
+}
+.exam-error {
+  margin: 0;
+  color: var(--destructive);
+  font-size: 0.8rem;
+}
+.exam-dialog form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  padding-top: 14px;
+}
+.exam-field-wide {
+  grid-column: 1 / -1;
+}
+.exam-dialog-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.exam-dialog-actions > [data-variant='ghost'] {
+  margin-right: auto;
+}
+
+/* ---- Without date, archive ---- */
+.exam-loose {
+  display: grid;
+  gap: 10px;
+}
+.exam-loose h2 {
+  color: var(--app-muted);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+.exam-archive {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.exam-archive li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 44px;
+  border-bottom: 1px solid var(--app-border);
+  color: var(--app-muted);
+  font-size: 0.84rem;
+}
+
+/* ---- Phones: the date moves above its card, the rail stays ---- */
+@media (max-width: 650px) {
+  .exams {
+    --exam-date: 0px;
+    --exam-rail: 22px;
+  }
+  .exams-links {
+    margin-left: 0;
+  }
+  .exam-row {
+    grid-template-columns: var(--exam-rail) minmax(0, 1fr);
+    column-gap: 6px;
+  }
+  .exam-row::before {
+    left: calc(var(--exam-rail) / 2);
+  }
+  .exam-row .exam-node {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+    margin-top: 4px;
+  }
+  .exam-row .exam-date {
+    grid-column: 2;
+    grid-row: 1;
+    padding: 0 0 6px;
+    text-align: left;
+  }
+  .exam-row .exam-date time {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+  }
+  .exam-row .exam-card {
+    grid-column: 2;
+    grid-row: 2;
+  }
+  .exam-today {
+    grid-template-columns: var(--exam-rail) auto minmax(0, 1fr);
+    column-gap: 6px;
+  }
+  .exam-today::before {
+    left: calc(var(--exam-rail) / 2);
+  }
+  .exam-today .exam-node {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .exam-today .exam-date {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .exam-today p {
+    grid-column: 3;
+    grid-row: 1;
+  }
+  .exam-older {
+    margin-left: calc(var(--exam-rail) + 6px);
+  }
+  .exam-card[data-kind='next'] {
+    padding: 14px;
+  }
+  .exam-card[data-kind='next'] h3 {
+    font-size: 1.1rem;
+  }
+  .exam-card-main {
+    flex-direction: column;
+    gap: 10px;
+  }
+  .exam-countdown {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    text-align: left;
+  }
+  .exam-countdown strong {
+    font-size: 2.6rem;
+  }
+  .exam-card-actions .exam-status {
+    flex-basis: 100%;
+  }
+  .exam-card-actions .exam-status button {
+    flex: 1;
+    min-height: 40px;
+  }
+  .exam-dialog form {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

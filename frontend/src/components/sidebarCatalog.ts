@@ -7,6 +7,7 @@ import {
   BookOpen,
   BookOpenCheck,
   BrainCircuit,
+  CalendarCheck2,
   CalendarDays,
   CalendarRange,
   Code2,
@@ -187,6 +188,13 @@ export const areaDefinitions: AreaDefinition[] = [
     label: ({ more }) => more('projects'),
     module: 'projects',
     routes: [{ path: '/projects/:id', page: 'project' }],
+  },
+  {
+    id: 'exams',
+    to: '/exams',
+    icon: CalendarCheck2,
+    group: 'organization',
+    label: ({ more }) => more('exams'),
   },
   {
     id: 'grades',
