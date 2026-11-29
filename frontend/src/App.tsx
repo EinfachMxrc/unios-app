@@ -44,6 +44,9 @@ const CalendarPage = lazyArea('calendar', () =>
 const DeadlinesPage = lazyArea('deadlines', () =>
   import('@/pages/DeadlinesPage').then((module) => ({ default: module.DeadlinesPage })),
 )
+const TaskPage = lazyArea('task', () =>
+  import('@/pages/tasks/TaskPage').then((module) => ({ default: module.TaskPage })),
+)
 const MarketplacePage = lazyArea('marketplace', () =>
   import('@/pages/MarketplacePage').then((module) => ({ default: module.MarketplacePage })),
 )
@@ -100,6 +103,7 @@ import { useLanguageSync } from '@/i18n/useLanguageSync'
 import { useT } from '@/i18n/useT'
 import { isDesktopApp, openExternalUrl } from '@/lib/desktop'
 import { InAppLinks } from '@/components/InAppLinks'
+import { WhatsNew } from '@/components/WhatsNew'
 import { externalTarget } from '@/lib/inAppLinks'
 import '@/accessibility'
 import '@/styles/application.css'
@@ -157,6 +161,7 @@ const pageElements: Record<string, ReactNode> = {
   notes: <NotesPage />,
   calendar: <CalendarPage />,
   deadlines: <DeadlinesPage />,
+  task: <TaskPage />,
   inbox: <InboxPage />,
   search: <SearchPage />,
   jots: <JotsPage />,
@@ -294,6 +299,7 @@ function RoutedApp() {
         <InAppLinks />
         <WorkspaceTabsController />
         <WorkspaceNavigation />
+        <WhatsNew />
         <RouteBoundary>
           <Suspense fallback={<RouteLoading />}>
             <Routes>

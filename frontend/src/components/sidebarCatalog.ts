@@ -92,6 +92,7 @@ export const areaDefinitions: AreaDefinition[] = [
     group: 'primary',
     label: ({ nav }) => nav('deadlines'),
     module: 'deadlines',
+    routes: [{ path: '/tasks/:id', page: 'task' }],
   },
   { id: 'inbox', to: '/inbox', icon: Inbox, group: 'quick', label: ({ nav }) => nav('inbox') },
   { id: 'pinned', to: '/pinned', icon: Pin, group: 'quick', label: ({ more }) => more('pinned') },

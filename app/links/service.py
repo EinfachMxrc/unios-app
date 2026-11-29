@@ -3,21 +3,21 @@
 """Resolve, validate and traverse semantic relationships between study objects."""
 
 from datetime import datetime
+from itertools import zip_longest
 from typing import Literal, cast
 
 from fastapi import HTTPException
 from pydantic import BaseModel, ValidationError
-from sqlalchemy import select
 
-from app.db.models import LinkEdge, ResourceVersion, utc_now
+from app.db.models import LinkEdge, utc_now
 from app.entities import repository as entities
 from app.entities.schema import (
     EntityKind,
     EntityRef,
     RelationKind,
     catalog,
-    describe,
     relationship,
+    title_field,
 )
 from app.links import repository
 
@@ -25,6 +25,26 @@ from app.links import repository
 class LinkTargetView(EntityRef):
     title: str
     url: str
+    # Course name, so two entries with the same title stay distinguishable.
+    context: str | None = None
+
+
+class ContextItemView(BaseModel):
+    """A relation the entry already carries itself (its course, its source file, ...)."""
+
+    relation: EntityKind
+    target: LinkTargetView
+
+
+# Column on an entry that points at another entry, and the kind it points at.
+_PARENTS: tuple[tuple[str, EntityKind], ...] = (
+    ("course_id", "course"), ("resource_id", "resource"), ("assignment_id", "assignment"),
+    ("note_id", "note"), ("topic_id", "topic"), ("jot_id", "jot"),
+)
+_ATTEMPT_TASKS: dict[EntityKind, EntityKind] = {
+    "coding_attempt": "coding_task", "assessment_attempt": "assessment_task",
+}
+_CONTEXT_LIMIT = 20
 
 
 class LinkItemView(BaseModel):
@@ -41,52 +61,76 @@ class LinkItemView(BaseModel):
     created_at: datetime
 
 
+def _url(session, kind: EntityKind, item) -> str:
+    if kind == "course":
+        return f"/courses/{item.id}"
+    if kind == "resource":
+        version_id = repository.latest_version_id(session, item.id)
+        return f"/material/{version_id}" if version_id else f"/courses/{item.course_id}#resource-{item.id}"
+    if kind == "assignment":
+        return f"/courses/{item.course_id}#assignment-{item.id}"
+    if kind == "deadline":
+        # A Moodle deadline is best read at its assignment; free dates stay in the list.
+        if item.assignment_id and item.course_id:
+            return f"/courses/{item.course_id}#assignment-{item.assignment_id}"
+        return f"/deadlines#deadline-{item.id}"
+    if kind in _ATTEMPT_TASKS:
+        area = "coding" if kind == "coding_attempt" else "assessment"
+        return f"/{area}?task={item.task_id}"
+    patterns: dict[EntityKind, str] = {
+        "project": "/projects/{}", "topic": "/learning?topic={}", "exam": "/exams#exam-{}", "exercise": "/learning",
+        "jot": "/jots#jot-{}", "assessment_task": "/assessment?task={}", "coding_task": "/coding?task={}",
+        "note": "/notes?id={}", "task": "/tasks/{}", "voice_memo": "/voice#memo-{}", "clip": "/inbox#clip-{}",
+    }
+    return patterns[kind].format(item.id)
+
+
 def target(session, ref: EntityRef) -> LinkTargetView:
     item = entities.get(session, ref.type, ref.id)
     if item is None:
         raise HTTPException(404, "Verknüpfungsziel nicht gefunden")
-    kind = ref.type
-    title_field = describe(kind).fields[1].name
-    title = str(getattr(item, title_field))[:120]
-    if kind == "course":
-        url = f"/courses/{item.id}"
-    elif kind == "resource":
-        version = session.scalar(select(ResourceVersion).where(ResourceVersion.resource_id == item.id)
-                                 .order_by(ResourceVersion.version.desc()))
-        url = f"/material/{version.id}" if version else f"/courses/{item.course_id}#resource-{item.id}"
-    elif kind == "project":
-        url = f"/projects/{item.id}"
-    elif kind == "topic":
-        url = f"/learning?topic={item.id}"
-    elif kind == "assignment":
-        url = f"/courses/{item.course_id}#assignment-{item.id}"
-    elif kind == "exam":
-        url = f"/exams#exam-{item.id}"
-    elif kind == "exercise":
-        url = "/learning"
-    elif kind == "jot":
-        url = f"/jots#jot-{item.id}"
-    elif kind == "assessment_task":
-        url = f"/assessment?task={item.id}"
-    elif kind == "assessment_attempt":
-        url = f"/assessment?task={item.task_id}"
-    elif kind == "coding_task":
-        url = f"/coding?task={item.id}"
-    elif kind == "coding_attempt":
-        url = f"/coding?task={item.task_id}"
-    else:
-        url = f"/notes?id={item.id}"
-    return LinkTargetView(type=kind, id=str(item.id), title=title, url=url)
+    course_id = getattr(item, "course_id", None)
+    return LinkTargetView(type=ref.type, id=str(item.id), title=str(getattr(item, title_field(ref.type)))[:120],
+                          url=_url(session, ref.type, item),
+                          context=repository.course_name(session, course_id) if course_id else None)
 
 
 def candidates(session, term: str) -> list[LinkTargetView]:
-    if len(term.strip()) < 2:
+    needle = term.strip()
+    if len(needle) < 2:
         return []
-    found = []
-    for schema in catalog().entities:
-        for item in entities.search(session, schema.kind, term.strip()):
-            found.append(target(session, EntityRef(type=schema.kind, id=str(item.id))))
-    return found[:24]
+    per_kind = [[target(session, EntityRef(type=schema.kind, id=str(item.id)))
+                 for item in entities.search(session, schema.kind, needle)]
+                for schema in catalog().entities]
+    # One hit of every kind comes before the second of any, so many materials never
+    # crowd out the one matching task; titles that start with the term lead.
+    mixed = [row for rank in zip_longest(*per_kind) for row in rank if row is not None]
+    mixed.sort(key=lambda row: not row.title.casefold().startswith(needle.casefold()))
+    return mixed[:24]
+
+
+def context(session, ref: EntityRef) -> list[ContextItemView]:
+    """What the entry belongs to and what grew out of it, read from its own columns."""
+    source = target(session, ref)
+    if source.type == "course":
+        return []  # A course contains nearly everything; its own page lists that.
+    item = entities.get(session, source.type, source.id)
+    related: list[tuple[EntityKind, str]] = [
+        (kind, str(value)) for column, kind in _PARENTS
+        if (value := getattr(item, column, None)) is not None
+    ]
+    task_kind = _ATTEMPT_TASKS.get(source.type)
+    if task_kind:
+        related.append((task_kind, str(getattr(item, "task_id", ""))))
+    related.extend(repository.children(session, source.type, source.id, _CONTEXT_LIMIT))
+    result = []
+    for kind, object_id in related:
+        try:
+            other = target(session, EntityRef(type=kind, id=object_id))
+        except (HTTPException, ValidationError):
+            continue  # In the trash or gone.
+        result.append(ContextItemView(relation=kind, target=other))
+    return result
 
 
 def links(session, ref: EntityRef) -> list[LinkItemView]:

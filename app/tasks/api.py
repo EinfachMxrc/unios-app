@@ -70,6 +70,13 @@ def tasks_router(service: TaskService, coordinator: HostCoordinator) -> APIRoute
     def list_tasks():
         return {"tasks": service.list()}
 
+    @router.get("/{task_id}", response_model=TaskView)
+    def read_task(task_id: UUID):
+        try:
+            return service.read(str(task_id))
+        except TaskMissing as exc:
+            raise HTTPException(404, str(exc)) from None
+
     @router.post("", response_model=TaskView, status_code=201)
     def create_task(payload: TaskInput):
         coordinator.assert_writer()

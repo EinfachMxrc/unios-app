@@ -99,6 +99,9 @@ class TaskService:
                 subtasks.setdefault(task.parent_id, []).append(task.status)
         return [_view(task, name, subtasks.get(task.id, ())) for task, name in rows]
 
+    def read(self, task_id: str) -> TaskView:
+        return self._current(task_id)
+
     def create(self, new: NewTask) -> TaskView:
         cleaned = _title(new.title)
         labels = _labels(new.labels)

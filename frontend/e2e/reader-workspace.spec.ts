@@ -193,7 +193,7 @@ test('PDF excerpts survive reload, append to the same draft and save with a work
   // Reader continuation opens in edit mode. Preview makes its retained source
   // links directly operable in the full document.
   await page.getByRole('button', { name: 'Schließen', exact: true }).click()
-  await page.locator('.note-canvas a').filter({ hasText: '04_Schleifen.pdf' }).last().click()
+  await page.locator('.note-main a').filter({ hasText: '04_Schleifen.pdf' }).last().click()
   await expect(page).toHaveURL(new RegExp(`/material/${version}\\?page=2`))
   await expect(page.locator('.material-pager')).toContainText('Seite 2 von 2')
 })

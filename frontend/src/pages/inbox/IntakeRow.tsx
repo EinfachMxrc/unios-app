@@ -166,6 +166,7 @@ export function IntakeRow({
       ref={row}
       className={`inbox-row ${removing ? 'is-removing' : ''}`}
       id={`${item.source_kind}-${item.source_id}`}
+      tabIndex={-1}
     >
       <div className="inbox-row-symbol">
         <Link2 size={17} />

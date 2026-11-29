@@ -3904,6 +3904,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/links/{kind}/{object_id}/context": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Context */
+        get: operations["get_context_api_links__kind___object_id__context_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/local-actions": {
         parameters: {
             query?: never;
@@ -5964,7 +5981,8 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        /** Read Task */
+        get: operations["read_task_api_tasks__task_id__get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -8513,6 +8531,18 @@ export interface components {
              */
             view: "all" | "current_semester" | "open_work" | "open_questions" | "unread_material" | "recent_changes";
         };
+        /**
+         * ContextItemView
+         * @description A relation the entry already carries itself (its course, its source file, ...).
+         */
+        ContextItemView: {
+            /**
+             * Relation
+             * @enum {string}
+             */
+            relation: "course" | "resource" | "jot" | "note" | "project" | "topic" | "assignment" | "exam" | "exercise" | "coding_task" | "coding_attempt" | "assessment_task" | "assessment_attempt" | "task" | "deadline" | "voice_memo" | "clip";
+            target: components["schemas"]["LinkTargetView"];
+        };
         /** CostEstimateView */
         CostEstimateView: {
             /** Estimated Tokens */
@@ -9323,7 +9353,7 @@ export interface components {
              * Entity Kind
              * @enum {string}
              */
-            entity_kind: "course" | "resource" | "jot" | "note" | "project" | "topic" | "assignment" | "exam" | "exercise" | "coding_task" | "coding_attempt" | "assessment_task" | "assessment_attempt";
+            entity_kind: "course" | "resource" | "jot" | "note" | "project" | "topic" | "assignment" | "exam" | "exercise" | "coding_task" | "coding_attempt" | "assessment_task" | "assessment_attempt" | "task" | "deadline" | "voice_memo" | "clip";
             /** Handler */
             handler: string;
             /** Id */
@@ -9361,7 +9391,7 @@ export interface components {
              * Kind
              * @enum {string}
              */
-            kind: "course" | "resource" | "jot" | "note" | "project" | "topic" | "assignment" | "exam" | "exercise" | "coding_task" | "coding_attempt" | "assessment_task" | "assessment_attempt";
+            kind: "course" | "resource" | "jot" | "note" | "project" | "topic" | "assignment" | "exam" | "exercise" | "coding_task" | "coding_attempt" | "assessment_task" | "assessment_attempt" | "task" | "deadline" | "voice_memo" | "clip";
             /** Label */
             label: string;
             /** Rest Path */
@@ -9694,7 +9724,7 @@ export interface components {
              */
             read_only: boolean;
             /** Reference Type */
-            reference_type?: ("course" | "resource" | "jot" | "note" | "project" | "topic" | "assignment" | "exam" | "exercise" | "coding_task" | "coding_attempt" | "assessment_task" | "assessment_attempt") | null;
+            reference_type?: ("course" | "resource" | "jot" | "note" | "project" | "topic" | "assignment" | "exam" | "exercise" | "coding_task" | "coding_attempt" | "assessment_task" | "assessment_attempt" | "task" | "deadline" | "voice_memo" | "clip") | null;
             /**
              * Required
              * @default false
@@ -10518,7 +10548,7 @@ export interface components {
              * From Type
              * @enum {string}
              */
-            from_type: "course" | "resource" | "jot" | "note" | "project" | "topic" | "assignment" | "exam" | "exercise" | "coding_task" | "coding_attempt" | "assessment_task" | "assessment_attempt";
+            from_type: "course" | "resource" | "jot" | "note" | "project" | "topic" | "assignment" | "exam" | "exercise" | "coding_task" | "coding_attempt" | "assessment_task" | "assessment_attempt" | "task" | "deadline" | "voice_memo" | "clip";
             /**
              * Relation
              * @default related
@@ -10531,7 +10561,7 @@ export interface components {
              * To Type
              * @enum {string}
              */
-            to_type: "course" | "resource" | "jot" | "note" | "project" | "topic" | "assignment" | "exam" | "exercise" | "coding_task" | "coding_attempt" | "assessment_task" | "assessment_attempt";
+            to_type: "course" | "resource" | "jot" | "note" | "project" | "topic" | "assignment" | "exam" | "exercise" | "coding_task" | "coding_attempt" | "assessment_task" | "assessment_attempt" | "task" | "deadline" | "voice_memo" | "clip";
         };
         /** LinkItemView */
         LinkItemView: {
@@ -10560,6 +10590,8 @@ export interface components {
         };
         /** LinkTargetView */
         LinkTargetView: {
+            /** Context */
+            context?: string | null;
             /** Id */
             id: string;
             /** Title */
@@ -10568,7 +10600,7 @@ export interface components {
              * Type
              * @enum {string}
              */
-            type: "course" | "resource" | "jot" | "note" | "project" | "topic" | "assignment" | "exam" | "exercise" | "coding_task" | "coding_attempt" | "assessment_task" | "assessment_attempt";
+            type: "course" | "resource" | "jot" | "note" | "project" | "topic" | "assignment" | "exam" | "exercise" | "coding_task" | "coding_attempt" | "assessment_task" | "assessment_attempt" | "task" | "deadline" | "voice_memo" | "clip";
             /** Url */
             url: string;
         };
@@ -14711,7 +14743,7 @@ export interface operations {
                 "x-unios-mcp-token"?: string;
             };
             path: {
-                kind: "course" | "resource" | "jot" | "note" | "project" | "topic" | "assignment" | "exam" | "exercise" | "coding_task" | "coding_attempt" | "assessment_task" | "assessment_attempt";
+                kind: "course" | "resource" | "jot" | "note" | "project" | "topic" | "assignment" | "exam" | "exercise" | "coding_task" | "coding_attempt" | "assessment_task" | "assessment_attempt" | "task" | "deadline" | "voice_memo" | "clip";
                 object_id: string;
                 action_id: string;
             };
@@ -18376,7 +18408,7 @@ export interface operations {
             };
             header?: never;
             path: {
-                kind: "course" | "resource" | "jot" | "note" | "project" | "topic" | "assignment" | "exam" | "exercise" | "coding_task" | "coding_attempt" | "assessment_task" | "assessment_attempt";
+                kind: "course" | "resource" | "jot" | "note" | "project" | "topic" | "assignment" | "exam" | "exercise" | "coding_task" | "coding_attempt" | "assessment_task" | "assessment_attempt" | "task" | "deadline" | "voice_memo" | "clip";
             };
             cookie?: never;
         };
@@ -18409,7 +18441,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                kind: "course" | "resource" | "jot" | "note" | "project" | "topic" | "assignment" | "exam" | "exercise" | "coding_task" | "coding_attempt" | "assessment_task" | "assessment_attempt";
+                kind: "course" | "resource" | "jot" | "note" | "project" | "topic" | "assignment" | "exam" | "exercise" | "coding_task" | "coding_attempt" | "assessment_task" | "assessment_attempt" | "task" | "deadline" | "voice_memo" | "clip";
                 object_id: string;
             };
             cookie?: never;
@@ -18443,7 +18475,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                kind: "course" | "resource" | "jot" | "note" | "project" | "topic" | "assignment" | "exam" | "exercise" | "coding_task" | "coding_attempt" | "assessment_task" | "assessment_attempt";
+                kind: "course" | "resource" | "jot" | "note" | "project" | "topic" | "assignment" | "exam" | "exercise" | "coding_task" | "coding_attempt" | "assessment_task" | "assessment_attempt" | "task" | "deadline" | "voice_memo" | "clip";
                 object_id: string;
             };
             cookie?: never;
@@ -18475,7 +18507,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                kind: "course" | "resource" | "jot" | "note" | "project" | "topic" | "assignment" | "exam" | "exercise" | "coding_task" | "coding_attempt" | "assessment_task" | "assessment_attempt";
+                kind: "course" | "resource" | "jot" | "note" | "project" | "topic" | "assignment" | "exam" | "exercise" | "coding_task" | "coding_attempt" | "assessment_task" | "assessment_attempt" | "task" | "deadline" | "voice_memo" | "clip";
                 object_id: string;
                 action_id: string;
             };
@@ -18510,7 +18542,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                kind: "course" | "resource" | "jot" | "note" | "project" | "topic" | "assignment" | "exam" | "exercise" | "coding_task" | "coding_attempt" | "assessment_task" | "assessment_attempt";
+                kind: "course" | "resource" | "jot" | "note" | "project" | "topic" | "assignment" | "exam" | "exercise" | "coding_task" | "coding_attempt" | "assessment_task" | "assessment_attempt" | "task" | "deadline" | "voice_memo" | "clip";
                 object_id: string;
                 action_id: string;
             };
@@ -21376,7 +21408,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                kind: "course" | "resource" | "jot" | "note" | "project" | "topic" | "assignment" | "exam" | "exercise" | "coding_task" | "coding_attempt" | "assessment_task" | "assessment_attempt";
+                kind: "course" | "resource" | "jot" | "note" | "project" | "topic" | "assignment" | "exam" | "exercise" | "coding_task" | "coding_attempt" | "assessment_task" | "assessment_attempt" | "task" | "deadline" | "voice_memo" | "clip";
                 object_id: string;
             };
             cookie?: never;
@@ -21437,7 +21469,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                kind: "course" | "resource" | "jot" | "note" | "project" | "topic" | "assignment" | "exam" | "exercise" | "coding_task" | "coding_attempt" | "assessment_task" | "assessment_attempt";
+                kind: "course" | "resource" | "jot" | "note" | "project" | "topic" | "assignment" | "exam" | "exercise" | "coding_task" | "coding_attempt" | "assessment_task" | "assessment_attempt" | "task" | "deadline" | "voice_memo" | "clip";
                 object_id: string;
             };
             cookie?: never;
@@ -21451,6 +21483,38 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["LinkItemView"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_context_api_links__kind___object_id__context_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                kind: "course" | "resource" | "jot" | "note" | "project" | "topic" | "assignment" | "exam" | "exercise" | "coding_task" | "coding_attempt" | "assessment_task" | "assessment_attempt" | "task" | "deadline" | "voice_memo" | "clip";
+                object_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ContextItemView"][];
                 };
             };
             /** @description Validation Error */
@@ -24350,7 +24414,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                kind: "course" | "resource" | "jot" | "note" | "project" | "topic" | "assignment" | "exam" | "exercise" | "coding_task" | "coding_attempt" | "assessment_task" | "assessment_attempt";
+                kind: "course" | "resource" | "jot" | "note" | "project" | "topic" | "assignment" | "exam" | "exercise" | "coding_task" | "coding_attempt" | "assessment_task" | "assessment_attempt" | "task" | "deadline" | "voice_memo" | "clip";
             };
             cookie?: never;
         };
@@ -25297,6 +25361,37 @@ export interface operations {
         responses: {
             /** @description Successful Response */
             201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TaskView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_task_api_tasks__task_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                task_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };

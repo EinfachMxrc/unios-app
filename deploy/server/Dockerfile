@@ -4,6 +4,8 @@ WORKDIR /frontend
 COPY frontend/package.json frontend/package-lock.json ./
 RUN npm ci
 COPY frontend/ ./
+# The build shows the newest changelog entry after an update.
+COPY CHANGELOG.md /CHANGELOG.md
 RUN npm run build
 
 FROM ghcr.io/astral-sh/uv:0.12.21 AS uv

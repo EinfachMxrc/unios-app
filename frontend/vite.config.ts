@@ -96,12 +96,32 @@ const modernMathFonts: Plugin = {
 }
 let mathFontsBase = '/mathlive/fonts/'
 
+// "What's new" reads CHANGELOG.md, which lives beside the frontend. The newest
+// released heading is compared with what this device has already been told; the
+// text itself is a lazy chunk, loaded only when there is news.
+function readChangelog(): string {
+  try {
+    return readFileSync(path.resolve(import.meta.dirname, '..', 'CHANGELOG.md'), 'utf8')
+  } catch {
+    return ''
+  }
+}
+const latestRelease = /^## (\d+\.\d+\.\d+)/m.exec(readChangelog())?.[1] ?? ''
+const CHANGELOG_ID = 'virtual:unios-changelog'
+const changelogModule: Plugin = {
+  name: 'unios-changelog',
+  resolveId: (id) => (id === CHANGELOG_ID ? `\0${CHANGELOG_ID}` : undefined),
+  load: (id) => (id === `\0${CHANGELOG_ID}` ? `export default ${JSON.stringify(readChangelog())}` : undefined),
+}
+
 export default defineConfig({
+  define: { __UNIOS_RELEASE__: JSON.stringify(latestRelease) },
   plugins: [
     ...(apiAgent ? [proxyLifecycle] : []),
     react(),
     localMathFonts,
     modernMathFonts,
+    changelogModule,
     tailwindcss(),
     VitePWA({
       disable: process.env.VITE_UNIOS_DESKTOP === 'true',

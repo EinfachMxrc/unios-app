@@ -22,6 +22,7 @@ DYNAMIC_ROUTES = tuple(re.compile(pattern) for pattern in (
     r"/material/\d+",
     r"/document/\d+",
     r"/projects/\d+",
+    r"/tasks/[^/]+",
     r"/addons/[^/]+",
     r"/journal/[^/]+",
     r"/study/session/[^/]+",

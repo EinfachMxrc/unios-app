@@ -349,29 +349,6 @@ kbd {
   color: var(--app-text);
   font-size: 0.82rem;
 }
-.workspace-link-menu {
-  position: fixed;
-  z-index: 180;
-  min-width: 240px;
-  max-width: calc(100vw - 16px);
-  padding: 4px;
-  border: 1px solid var(--app-border);
-  border-radius: var(--ui-radius-panel);
-  background: var(--ui-overlay);
-  box-shadow: var(--ui-overlay-shadow);
-  color: var(--app-text);
-}
-.workspace-link-menu button {
-  display: block;
-  width: 100%;
-  padding: 8px 10px;
-  border-radius: var(--ui-radius-control);
-  font-size: 0.82rem;
-  text-align: start;
-}
-.workspace-link-menu button:is(:hover, :focus-visible) {
-  background: var(--nav-hover);
-}
 .workspace-tab-start {
   max-width: 640px;
   margin: 24px auto;
@@ -491,11 +468,54 @@ kbd {
   padding: 0 4px;
   overflow-y: auto;
 }
+.sidebar-day-card {
+  margin: 0 0 10px;
+}
+.sidebar-day-dots {
+  display: flex;
+  justify-content: center;
+  margin-top: 2px;
+}
+.sidebar-day-dots button {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 14px;
+}
+.sidebar-day-dots button::before {
+  width: 5px;
+  height: 5px;
+  border-radius: 999px;
+  background: var(--app-border-strong);
+  content: '';
+}
+.sidebar-day-dots button[aria-pressed='true']::before {
+  width: 14px;
+  background: var(--app-accent);
+}
+.sidebar-day strong[data-now]::before {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-right: 6px;
+  border-radius: 999px;
+  background: var(--warm);
+  content: '';
+  vertical-align: 1px;
+}
+.sidebar-day strong {
+  animation: sidebar-day-line 220ms var(--ui-enter-ease);
+}
+@keyframes sidebar-day-line {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
 .sidebar-day {
   display: flex;
   align-items: center;
   gap: 10px;
-  margin: 0 0 10px;
   padding: 8px 10px;
   border: 1px solid var(--app-border);
   border-radius: var(--ui-radius-panel);
@@ -751,6 +771,53 @@ kbd {
   outline: none;
 }
 
+/* A hidden sidebar glides in over the page while the pointer rests on the edge. */
+.sidebar-edge {
+  position: fixed;
+  top: var(--topbar-height);
+  bottom: 0;
+  left: 0;
+  z-index: 110;
+  width: 10px;
+}
+.app-shell.sidebar-hidden .app-sidebar[data-peek] {
+  position: fixed;
+  top: 8px;
+  bottom: 8px;
+  left: 8px;
+  z-index: 120;
+  display: flex;
+  width: var(--sidebar-width, 248px);
+  height: auto;
+  border: 1px solid var(--app-border);
+  border-radius: var(--ui-radius-overlay);
+  box-shadow: var(--ui-overlay-shadow);
+  animation: sidebar-peek-in 180ms var(--ui-enter-ease);
+}
+.app-shell.sidebar-hidden .app-sidebar[data-peek='leaving'] {
+  animation: sidebar-peek-out 140ms var(--ui-color-ease) forwards;
+}
+.app-sidebar[data-peek] .sidebar-resize-handle {
+  display: none;
+}
+@keyframes sidebar-peek-in {
+  from {
+    opacity: 0;
+    transform: translateX(calc(-100% - 8px));
+  }
+}
+@keyframes sidebar-peek-out {
+  to {
+    opacity: 0;
+    transform: translateX(calc(-100% - 8px));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .app-shell.sidebar-hidden .app-sidebar[data-peek] {
+    animation: none;
+  }
+}
+
 /* The narrow rail beside a document. */
 @media (min-width: 901px) {
   .app-shell.sidebar-compact {
@@ -775,7 +842,7 @@ kbd {
       .nav-item > span,
       .sidebar-bottom a > span,
       .sidebar-bottom > button,
-      .sidebar-day
+      .sidebar-day-card
     ) {
     display: none;
   }
@@ -793,7 +860,8 @@ kbd {
 .app-shell.focus-layout {
   grid-template-columns: minmax(0, 1fr);
 }
-.app-shell.focus-layout :is(.app-sidebar, .mobile-nav, .app-topbar, .workspace-tabs-bar) {
+.app-shell.focus-layout :is(.app-sidebar, .sidebar-edge, .mobile-nav, .app-topbar, .workspace-tabs-bar),
+.app-shell.focus-layout.sidebar-hidden .app-sidebar[data-peek] {
   display: none;
 }
 .app-shell.focus-layout .app-main {
@@ -829,7 +897,9 @@ kbd {
   .app-shell.sidebar-hidden {
     grid-template-columns: minmax(0, 1fr);
   }
-  .app-sidebar {
+  .app-sidebar,
+  .sidebar-edge,
+  .app-shell.sidebar-hidden .app-sidebar[data-peek] {
     display: none;
   }
   .app-main,

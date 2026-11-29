@@ -181,7 +181,7 @@ export function filtersFromConfig(config: Config): TaskFilters {
 
 function refresh() {
   return Promise.all(
-    [TASKS_PATH, '/api/trash', '/api/collections'].map((path) =>
+    [TASKS_PATH, '/api/trash', '/api/collections', '/api/links'].map((path) =>
       queryClient.invalidateQueries({
         predicate: (query) =>
           query.queryKey[0] === 'api' && typeof query.queryKey[1] === 'string' && query.queryKey[1].startsWith(path),

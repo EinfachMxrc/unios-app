@@ -20,7 +20,7 @@ FRONTEND_ROUTES = [
     "/analytics", "/digest", "/projects", "/projects/5", "/exams", "/grades", "/mail", "/mensa", "/rooms", "/campus",
     "/rules", "/anki", "/exercises", "/explanations", "/ai", "/assessment", "/coding", "/addons",
     "/addons/demo-addon", "/marketplace", "/jobs", "/system", "/activity", "/trash", "/settings", "/more",
-    "/welcome", "/import", "/setup", "/workspace/new", "/pinned",
+    "/welcome", "/import", "/setup", "/workspace/new", "/pinned", "/tasks/6f1c2b9e-0d3a-4f55-9c1e-2a7b4d8e9f01",
 ]
 
 

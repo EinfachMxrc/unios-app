@@ -71,7 +71,7 @@ export function TaskRow({
 }) {
   const { t } = useT('tasks')
   return (
-    <li className="task-row" data-status={task.status} data-compact={compact || undefined}>
+    <li className="task-row" data-status={task.status} data-compact={compact || undefined} data-entry={`task:${task.id}`} data-entry-title={task.title}>
       {!compact &&
         (onToggle && task.subtask_total ? (
           <button

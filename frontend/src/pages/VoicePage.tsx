@@ -6,6 +6,7 @@ import { Mic, Square, Upload } from 'lucide-react'
 import { useT } from '@/i18n/useT'
 import type { TypedT } from '@/i18n/useT'
 import { activeIntlLocale, localDate, request, useApi } from '@/api'
+import { useAnchorScroll } from '@/hooks/useAnchorScroll'
 import { Button } from '@/components/ui/button'
 import { Shell } from '@/components/Shell'
 import { PinButton } from '@/components/PinButton'
@@ -147,7 +148,7 @@ function SavedMemo({
   )
   const busy = draft.pending
   return (
-    <article className="voice-memo">
+    <article className="voice-memo" id={`memo-${item.id}`} tabIndex={-1}>
       <div className="voice-memo-head">
         <div>
           <small>{localDate(item.created_at)}</small>
@@ -289,6 +290,7 @@ export function VoicePage() {
   const [error, setError] = useState('')
   const [allowBrowserService, setAllowBrowserService] = useState(false)
   const fileInput = useRef<HTMLInputElement>(null)
+  useAnchorScroll(!!memos)
   useEffect(
     () => () => {
       if (recordingTimer.current) window.clearTimeout(recordingTimer.current)

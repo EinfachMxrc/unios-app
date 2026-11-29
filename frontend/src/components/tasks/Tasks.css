@@ -668,3 +668,7 @@
     padding-inline-start: 38px;
   }
 }
+.task-dialog-page {
+  justify-self: start;
+  font-size: 0.8rem;
+}

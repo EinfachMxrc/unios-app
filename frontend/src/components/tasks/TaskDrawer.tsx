@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { PinButton } from '@/components/PinButton'
+import { Link } from 'react-router-dom'
 
 import { useRef, useState, type KeyboardEvent } from 'react'
 import { ArrowLeft, ChevronDown, ChevronUp, Trash2 } from 'lucide-react'
@@ -54,6 +55,7 @@ export function TaskDrawer({
   onDelete: (task: Task) => void
 }) {
   const { t } = useT('tasks')
+  const { t: entry } = useT('entry')
   const statusName = useStatusName()
   const { day } = useCampusDay()
   // The revision the draft was opened with: a later save elsewhere must surface as a conflict, not be overwritten.
@@ -269,6 +271,7 @@ export function TaskDrawer({
             </p>
           )}
           <div className="task-dialog-actions task-field-wide">
+            <Link className="task-dialog-page" to={`/tasks/${opened.id}`} onClick={onClose}>{entry('taskAsPage')}</Link>
             <PinButton kind="task" id={opened.id} showLabel />
             <Button type="button" variant="ghost" disabled={disabled || busy} onClick={() => onDelete(opened)}>
               {t('delete')}

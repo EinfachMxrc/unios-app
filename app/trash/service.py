@@ -146,7 +146,7 @@ def trash_task(session: Session, task_id: str) -> Task:
     if task is None:
         raise TrashMissing("Aufgabe nicht gefunden")
     now = utc_now()
-    for item in [task, *session.scalars(select(Task).where(Task.parent_id == task_id))]:
+    for item in [task, *session.scalars(select(Task).where(Task.parent_id  .in_(erased_ids)))]:
         item.deleted_at = now
         item.revision += 1
     session.commit()
@@ -154,7 +154,7 @@ def trash_task(session: Session, task_id: str) -> Task:
 
 
 def _subtasks(session: Session, task_id: str) -> list[Task]:
-    return list(session.scalars(select(Task).where(Task.parent_id == task_id)
+    return list(session.scalars(select(Task).where(Task.parent_id  .in_(erased_ids))
                                 .execution_options(**INCLUDE_TRASHED)))
 
 
@@ -182,8 +182,10 @@ def restore_task(session: Session, task_id: str) -> Task:
 
 def erase_task(session: Session, task_id: str) -> None:
     task = _trashed_task(session, task_id)
+    erased_ids = [task_id]
     for item in _subtasks(session, task_id):
         if item.deleted_at == task.deleted_at:
+            erased_ids.append(item.id)
             pins.remove(session, "task", item.id)
             session.delete(item)
         else:
@@ -191,6 +193,9 @@ def erase_task(session: Session, task_id: str) -> None:
             item.parent_id = None
     session.flush()
     pins.remove(session, "task", task_id)
+    session.execute(delete(LinkEdge).where(
+        ((LinkEdge.from_type == "task") & (LinkEdge.from_id  .in_(erased_ids))) |
+        ((LinkEdge.to_type == "task") & (LinkEdge.to_id  .in_(erased_ids)))))
     session.delete(task)
     session.commit()
 

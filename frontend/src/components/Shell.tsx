@@ -12,6 +12,7 @@ import { Sidebar } from '@/components/Sidebar'
 import { SidebarDayCard, useSidebarBadges } from '@/components/SidebarStatus'
 import { Topbar, type Breadcrumb } from '@/components/Topbar'
 import { useSidebarState } from '@/hooks/useSidebarState'
+import { useSidebarPeek } from '@/hooks/useSidebarPeek'
 import { useStudyKeyboard } from '@/hooks/keyboard'
 import { activeArea, sidebarCatalog } from '@/components/sidebarCatalog'
 import { useSidebarLayout } from '@/components/sidebarLayout'
@@ -64,6 +65,7 @@ export function Shell({
     else sidebar.toggleSidebar()
   }
   const location = useLocation()
+  const peek = useSidebarPeek(sidebarHidden)
   const { t: quality } = useT('quality')
   const [focusMode, setFocusMode] = useWorkspaceState(`focus:${location.pathname}`, false)
   const focusAvailable = ['/material/', '/learning/focus/', '/coding', '/assessment', '/exercises'].some((path) =>
@@ -114,7 +116,9 @@ export function Shell({
       <a className="skip-link" href="#main-content">
         {t('skipContent')}
       </a>
+      {sidebarHidden && <div className="sidebar-edge" aria-hidden="true" onPointerEnter={peek.open} />}
       <Sidebar
+        peek={peek}
         state={{ ...sidebar, toggleSidebar: toggleNavigation }}
         compact={sidebarCompact}
         layout={layout}

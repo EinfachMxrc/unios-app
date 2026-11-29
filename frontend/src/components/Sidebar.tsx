@@ -27,6 +27,7 @@ import { SidebarCustomize } from '@/components/SidebarCustomize'
 import { areaForPath, type sidebarCatalog } from '@/components/sidebarCatalog'
 import type { SidebarLayout } from '@/components/sidebarLayout'
 import type { useSidebarState } from '@/hooks/useSidebarState'
+import type { useSidebarPeek } from '@/hooks/useSidebarPeek'
 import type { CoursesResponse } from '@/types'
 import { recentHandle, useRecentObjects } from '@/lib/recentObjects'
 import { useWorkspaceState } from '@/lib/workspaceState'
@@ -41,6 +42,8 @@ type Props = {
   compact?: boolean
   header?: ReactNode
   badges?: Record<string, string>
+  /** State of the hidden sidebar gliding in from the window edge. */
+  peek?: ReturnType<typeof useSidebarPeek>
 }
 export function Sidebar({
   state,
@@ -52,12 +55,15 @@ export function Sidebar({
   compact = false,
   header,
   badges,
+  peek,
 }: Props) {
   const { sidebarWidth, collapsedSections, openCourse, toggleSidebar, toggleSection, toggleCourse, resizeSidebar } =
     state
   const { t } = useT('shell')
   const { t: side } = useT('sidebar')
   const { t: palette } = useT('commandPalette')
+  const { t: entry } = useT('entry')
+  const peeking = !!peek && peek.phase !== 'closed'
   const preferences = usePreferences()
   const { label: shortcutLabel } = useShortcutLabel()
   const toggleKeys = shortcutLabel('sidebar.toggle')
@@ -82,7 +88,7 @@ export function Sidebar({
   const entriesFor = (group: 'workspace' | 'library') =>
     layout[group].flatMap((id) => catalog.find((entry) => entry.id === id) ?? [])
   return (
-    <aside className="app-sidebar">
+    <aside className="app-sidebar" data-peek={peeking ? peek.phase : undefined} {...peek?.panelProps}>
       <div className="sidebar-workspace">
         <Link to="/" className="app-brand" aria-label={compact ? t('brandName') : undefined}>
           <BrandMark />
@@ -95,14 +101,14 @@ export function Sidebar({
           type="button"
           className="sidebar-visibility"
           onClick={toggleSidebar}
-          aria-label={t(compact ? 'showSidebar' : 'hideSidebar')}
+          aria-label={peeking ? entry('pinSidebar') : t(compact ? 'showSidebar' : 'hideSidebar')}
           title={
-            toggleKeys
+            peeking ? entry('pinSidebar') : toggleKeys
               ? t(compact ? 'showSidebarTitle' : 'hideSidebarTitle', { keys: toggleKeys })
               : t(compact ? 'showSidebar' : 'hideSidebar')
           }
         >
-          {compact ? <PanelLeftOpen size={17} /> : <PanelLeftClose size={17} />}
+          {peeking ? <Pin size={16} /> : compact ? <PanelLeftOpen size={17} /> : <PanelLeftClose size={17} />}
         </button>
       </div>
       <nav {...scroll} aria-label={t('mainNavigation')} className="app-nav" style={{ overflowAnchor: 'none' }}>
