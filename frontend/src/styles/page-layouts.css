@@ -487,34 +487,6 @@
   border-radius: var(--ui-radius-control);
   padding: 10px;
 }
-.drop-assignment {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  margin-bottom: 18px;
-}
-.drop-assignment label {
-  display: grid;
-  gap: 5px;
-  font-size: 0.82rem;
-}
-.drop-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 12px 0;
-}
-.drop-row:not(:last-child) {
-  border-bottom: 1px solid var(--app-border);
-}
-.drop-row div {
-  min-width: 0;
-}
-.drop-row strong {
-  display: block;
-  overflow-wrap: anywhere;
-}
 .note-search-results {
   margin-top: 24px;
 }

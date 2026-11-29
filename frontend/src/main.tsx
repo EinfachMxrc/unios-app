@@ -6,6 +6,10 @@ import './index.css'
 import App from './App.tsx'
 import { i18nReady } from './i18n'
 import { preloadRoute } from './lib/routeLoading'
+import { guardStrayFileDrops } from './lib/strayFileDrops'
+
+// The desktop window hands dropped files to the page; unhandled ones are refused.
+guardStrayFileDrops()
 
 // Fetch the page for the opened address while the app still checks its mode
 // and restores the cache. Otherwise the page is only requested after those

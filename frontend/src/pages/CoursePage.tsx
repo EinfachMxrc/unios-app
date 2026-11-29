@@ -29,6 +29,7 @@ import { Button } from '@/components/ui/button'
 import { localDate, useApi } from '@/api'
 import type { CourseDetail, NotesResponse } from '@/types'
 import { Shell } from '@/components/Shell'
+import { PinButton } from '@/components/PinButton'
 import { Empty, Failure, ListRows, Loading, Panel } from '@/components/State'
 import { useWritableHost } from '@/hooks/host'
 import { useAnchorScroll } from '@/hooks/useAnchorScroll'
@@ -137,6 +138,7 @@ export function CoursePage() {
           </Link>
           {data && (
             <div className="course-header-actions">
+              <PinButton kind="course" id={data.course.id} showLabel />
               {selectedView !== 'overview' && (
                 <Button asChild variant="ghost">
                   <Link to={focusPath({ kind: 'course', id: data.course.id })}>
@@ -208,6 +210,7 @@ export function CoursePage() {
           detail={
             <div className="course-assignment-detail">
               <h2>{activeAssignment.title}</h2>
+              <PinButton kind="assignment" id={activeAssignment.id} showLabel />
               <PersonalTaskStatus
                 kind="assignment"
                 id={activeAssignment.id}

@@ -12,7 +12,7 @@ STATIC_ROUTES = frozenset({
     "/", "/activity", "/addons", "/ai", "/analytics", "/anki", "/assessment", "/campus", "/coding",
     "/collections", "/courses", "/deadlines", "/digest", "/drop", "/exercises", "/explanations", "/grades",
     "/import", "/inbox", "/jobs", "/jots", "/journal", "/learning", "/mail", "/marketplace", "/mensa", "/more",
-    "/notes", "/notifications", "/projects", "/rooms", "/rules", "/search", "/settings", "/setup", "/study",
+    "/notes", "/notifications", "/pinned", "/projects", "/rooms", "/rules", "/search", "/settings", "/setup", "/study",
     "/study/cards", "/system", "/trash", "/university-documents", "/voice", "/welcome", "/workspace/new",
 })
 

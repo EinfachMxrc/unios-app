@@ -10,6 +10,7 @@ import { Shell } from '@/components/Shell'
 import { EntityProperties } from '@/components/EntityProperties'
 import { LinkedItems } from '@/components/LinkedItems'
 import { Empty, Failure, Loading, Panel } from '@/components/State'
+import { PinButton } from '@/components/PinButton'
 import { useApiMutation, extractApiErrorMessage } from '@/hooks/useApiMutation'
 import { useWritableHost } from '@/hooks/host'
 import { useRevisionDraft, type RevisionSnapshot } from '@/hooks/useRevisionDraft'
@@ -708,6 +709,7 @@ export function GradesPage() {
                         metadata={{ kind: 'exam', id: String(exam.id) }}
                         activity={{ kind: 'exam', id: String(exam.id) }}
                       />
+                      <PinButton kind="exam" id={exam.id} showLabel />
                       <LinkedItems kind="exam" id={String(exam.id)} />
                     </div>
                   ))}

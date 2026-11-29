@@ -12,6 +12,7 @@
       "create": false,
       "title": "UniOS",
       "url": "index.html",
+      "dragDropEnabled": false,
       "width": 1300,
       "height": 820,
       "minWidth": 740,

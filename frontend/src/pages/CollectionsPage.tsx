@@ -11,6 +11,7 @@ import { useApi, request } from '@/api'
 import { Button } from '@/components/ui/button'
 import { Shell } from '@/components/Shell'
 import { Failure, Loading } from '@/components/State'
+import { PinButton } from '@/components/PinButton'
 import { useWritableHost } from '@/hooks/host'
 import { useBusyAction } from '@/hooks/useBusyAction'
 import type { CoursesResponse } from '@/types'
@@ -608,6 +609,7 @@ export function CollectionsPage() {
           <section className="collections-results">
             <div className="collections-result-heading">
               <h3>{t('resultsTitle')}</h3>
+              {selected && <PinButton kind="collection" id={selected.id} showLabel />}
               <span>
                 {result
                   ? `${t('resultsCount', { count: result.total })}${result.total > 200 ? t('firstVisibleSuffix') : ''}`
