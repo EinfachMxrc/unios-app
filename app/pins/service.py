@@ -233,7 +233,7 @@ class PinService:
             if loaded is None:
                 raise PinMissing("Eintrag nicht gefunden")
             identifier = loaded[0]
-            pin = repository.find(session, kind, identifier) or repository.add(session, kind, identifier)
+            pin = repository.ensure(session, kind, identifier)
             view = _view(session, pin)
             if view is None:  # the entry was loaded just above
                 raise PinMissing("Eintrag nicht gefunden")

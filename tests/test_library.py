@@ -200,6 +200,29 @@ def test_documents_search_sort_and_page(settings, factory, coordinator):
         assert client.get("/api/library/documents", params={"limit": 101}).status_code == 422
 
 
+def test_documents_search_and_sorting_ignore_case_for_umlauts(settings, factory, coordinator):
+    with factory() as session:
+        area = Course(source="mycampus", source_id="m", name="Studienverwaltung")
+        session.add(area)
+        session.flush()
+        session.add_all([Resource(source="mycampus", source_key=name, course_id=area.id, kind="file", name=name,
+                                  url="") for name in ("Zeugnis", "Übersicht", "Antrag")])
+        session.commit()
+    with client_for(settings, factory, coordinator) as client:
+        assert [item["name"] for item in documents(client, q="übersicht")["files"]] == ["Übersicht"]
+        assert [item["name"] for item in documents(client, q="ÜBER")["files"]] == ["Übersicht"]
+        ordered = documents(client, sort="name")["files"]
+        assert [item["name"] for item in ordered] == ["Antrag", "Übersicht", "Zeugnis"]
+
+
+def test_an_unsafe_drop_folder_is_reported_not_crashed(settings, factory, coordinator):
+    settings.data_dir.mkdir(parents=True, exist_ok=True)
+    (settings.data_dir / "drop").write_text("kein Ordner", encoding="utf-8")
+    with client_for(settings, factory, coordinator) as client:
+        assert client.get("/api/library/own").status_code == 409
+        assert upload(client, "a.txt", b"x").status_code == 409
+
+
 def test_documents_without_a_portal_are_empty(settings, factory, coordinator):
     with client_for(settings, factory, coordinator) as client:
         assert documents(client) == {"collections": [], "collection_id": None, "files": [],

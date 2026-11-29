@@ -5,6 +5,7 @@ from typing import Literal
 
 from fastapi import APIRouter, HTTPException, Query
 
+from app.drop.service import DropFolderUnsafe
 from app.library.service import CollectionMissing, Documents, LibraryService, OwnFiles
 
 
@@ -13,7 +14,10 @@ def library_router(service: LibraryService) -> APIRouter:
 
     @router.get("/own", response_model=OwnFiles)
     def own_files():
-        return service.own()
+        try:
+            return service.own()
+        except DropFolderUnsafe as exc:
+            raise HTTPException(409, str(exc)) from None
 
     @router.get("/documents", response_model=Documents)
     def documents(collection: int | None = Query(None, ge=1), q: str = Query("", max_length=200),

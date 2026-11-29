@@ -40,14 +40,11 @@ def collections(session: Session, sources: tuple[str, ...], hidden_group: str) -
     return [(row[0], row[1]) for row in rows]
 
 
-def collection_materials(session: Session, course_id: int, hidden_group: str, query: str, by_name: bool,
-                         offset: int, limit: int) -> tuple[list[tuple[Resource, ResourceVersion | None]], int]:
-    conditions = [Resource.course_id == course_id, Resource.group_category != hidden_group]
-    if query:
-        conditions.append(func.lower(Resource.name).contains(query.lower(), autoescape=True))
-    total = session.scalar(select(func.count()).select_from(Resource).where(*conditions)) or 0
+def collection_materials(session: Session, course_id: int,
+                         hidden_group: str) -> list[tuple[Resource, ResourceVersion | None]]:
+    """All materials of one portal collection, newest first. A collection holds a few hundred at most."""
     changed = func.coalesce(ResourceVersion.downloaded_at, Resource.last_seen_at)
-    order = (func.lower(Resource.name), Resource.id) if by_name else (changed.desc(), Resource.id.desc())
-    rows = session.execute(_with_latest_version().where(*conditions).order_by(*order)
-                           .offset(offset).limit(limit)).all()
-    return [(row[0], row[1]) for row in rows], total
+    rows = session.execute(_with_latest_version()
+                           .where(Resource.course_id == course_id, Resource.group_category != hidden_group)
+                           .order_by(changed.desc(), Resource.id.desc())).all()
+    return [(row[0], row[1]) for row in rows]

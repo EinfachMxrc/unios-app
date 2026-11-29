@@ -7,6 +7,7 @@ saved web links. University documents are the materials of the portal
 collections.
 """
 
+import unicodedata
 from datetime import datetime
 from pathlib import PurePath
 from typing import Literal
@@ -135,6 +136,19 @@ def _waiting(entry: DropEntry, known: LibraryFile | None, imported: bool) -> Lib
                                     "modified_at": entry.modified_at, "size": entry.size})
 
 
+def _name_order(name: str) -> str:
+    """Umlauts sort beside their vowel, as German readers expect."""
+    return unicodedata.normalize("NFKD", name.casefold())
+
+
+def _matching(rows: list[tuple[Resource, ResourceVersion | None]], query: str,
+              by_name: bool) -> list[tuple[Resource, ResourceVersion | None]]:
+    """Search and sorting happen here because the database only folds the case of ASCII letters."""
+    term = unicodedata.normalize("NFC", query).casefold()
+    found = [row for row in rows if term in unicodedata.normalize("NFC", row[0].name).casefold()]
+    return sorted(found, key=lambda row: (_name_order(row[0].name), row[0].id)) if by_name else found
+
+
 class LibraryService:
     def __init__(self, settings: Settings, factory):
         self.settings = settings
@@ -178,9 +192,10 @@ class LibraryService:
             files: list[LibraryFile] = []
             total = 0
             if chosen is not None:
-                rows, total = repository.collection_materials(
-                    session, chosen.id, HIDDEN_GROUP, query.strip(), sort == "name", offset, limit)
+                rows = _matching(repository.collection_materials(session, chosen.id, HIDDEN_GROUP),
+                                 query.strip(), sort == "name")
+                total = len(rows)
                 names = {chosen.id: chosen.name}
-                files = [_material(resource, version, names) for resource, version in rows]
+                files = [_material(resource, version, names) for resource, version in rows[offset:offset + limit]]
         return Documents(collections=listed, collection_id=chosen.id if chosen else None, files=files,
                          page=DocumentPage(offset=offset, limit=limit, total=total))

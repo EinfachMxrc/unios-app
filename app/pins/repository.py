@@ -4,9 +4,10 @@
 from typing import Any
 
 from sqlalchemy import delete, select
+from sqlalchemy.dialects.sqlite import insert
 from sqlalchemy.orm import Session
 
-from app.db.models import Course, Pin, ResourceVersion
+from app.db.models import Course, Pin, ResourceVersion, utc_now
 
 
 def find(session: Session, kind: str, object_id: str) -> Pin | None:
@@ -17,10 +18,12 @@ def newest_first(session: Session) -> list[Pin]:
     return list(session.scalars(select(Pin).order_by(Pin.created_at.desc(), Pin.id.desc())))
 
 
-def add(session: Session, kind: str, object_id: str) -> Pin:
-    pin = Pin(object_type=kind, object_id=object_id)
-    session.add(pin)
-    session.flush()
+def ensure(session: Session, kind: str, object_id: str) -> Pin:
+    """The pin of one entry, created when missing. Two requests at once still leave one pin."""
+    session.execute(insert(Pin).values(object_type=kind, object_id=object_id, created_at=utc_now())
+                    .on_conflict_do_nothing(index_elements=["object_type", "object_id"]))
+    pin = find(session, kind, object_id)
+    assert pin is not None  # inserted just now or already there
     return pin
 
 
