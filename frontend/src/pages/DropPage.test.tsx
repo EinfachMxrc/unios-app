@@ -23,6 +23,7 @@ vi.mock('@/api', () => ({
     return { data, loading: false, error: null, updatedAt: 0, reload: mocks.reload }
   },
   localDate: (value: string) => value.slice(0, 10),
+  dateFromApi: (value: string) => new Date(value),
   activeIntlLocale: () => 'de-DE',
 }))
 vi.mock('@/offlineCache', () => ({ queryClient: { invalidateQueries: vi.fn() } }))

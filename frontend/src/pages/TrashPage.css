@@ -24,6 +24,7 @@
 }
 .trash-search input {
   height: 32px;
+  padding-left: 0;
   border: 0;
   background: transparent;
   box-shadow: none;
@@ -97,6 +98,9 @@
   white-space: nowrap;
   text-align: right;
 }
+.trash-cell-actions > * {
+  vertical-align: middle;
+}
 .trash-cell-actions > * + * {
   margin-left: 6px;
 }
@@ -146,7 +150,9 @@
     font-size: 0.86rem;
   }
   .trash-table .trash-cell-actions {
+    display: flex;
     flex-basis: 100%;
+    align-items: center;
     margin-top: 4px;
   }
   .trash-cell-actions button {

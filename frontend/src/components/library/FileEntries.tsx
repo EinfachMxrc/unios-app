@@ -4,7 +4,7 @@ import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { DropdownMenu } from 'radix-ui'
 import { ArrowDownToLine, BookOpen, ExternalLink, FolderInput, MoreHorizontal, PanelTopOpen } from 'lucide-react'
-import { activeIntlLocale, localDate } from '@/api'
+import { activeIntlLocale, dateFromApi, localDate } from '@/api'
 import { CourseChip } from '@/components/CourseChip'
 import { PinButton } from '@/components/PinButton'
 import { useWritableHost } from '@/hooks/host'
@@ -12,7 +12,11 @@ import { useT } from '@/i18n/useT'
 import { fileBadge, linkHost, type LibraryFile } from '@/lib/library'
 import { FileSymbol, FileThumbnail } from './FileVisual'
 
-const DAY: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'short', year: 'numeric' }
+/** The year is only said when it is not the current one, so a tile's second line fits. */
+function dayOf(value: string) {
+  const thisYear = dateFromApi(value).getFullYear() === new Date().getFullYear()
+  return localDate(value, { day: 'numeric', month: 'short', year: thisYear ? undefined : 'numeric' })
+}
 
 export type FileLayout = 'grid' | 'list'
 type Props = { files: LibraryFile[]; onAssign?: (file: LibraryFile) => void }
@@ -185,7 +189,7 @@ export function FileGrid({ files, onAssign }: Props) {
               ? linkHost(file.url)
               : t(file.type === 'link' ? 'typeLink' : 'typeDocument')}
             {' · '}
-            {localDate(file.modified_at, DAY)}
+            {dayOf(file.modified_at)}
           </small>
           <div className="file-state">
             <CourseOrState file={file} onAssign={onAssign} />
@@ -233,7 +237,7 @@ export function FileTable({ files, onAssign }: Props) {
                 <CourseOrState file={file} onAssign={onAssign} />
               </td>
             )}
-            <td className="file-cell-date">{localDate(file.modified_at, DAY)}</td>
+            <td className="file-cell-date">{dayOf(file.modified_at)}</td>
             <td className="file-cell-size">{file.size ? size(file.size) : '–'}</td>
             <td className="file-cell-actions">
               <FilePin file={file} />

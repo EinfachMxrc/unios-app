@@ -55,6 +55,7 @@
 }
 .file-search input {
   height: 32px;
+  padding-left: 0;
   border: 0;
   background: transparent;
   box-shadow: none;
@@ -420,8 +421,24 @@
   padding: 20px;
   overflow-y: auto;
 }
+.file-assign-dialog .studio-dialog-close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--ui-radius-item);
+  color: var(--app-muted);
+}
+.file-assign-dialog .studio-dialog-close:hover {
+  background: var(--app-surface-alt);
+  color: var(--app-text);
+}
 .file-assign-dialog h2 {
   margin: 0;
+  padding-right: 36px;
   font-size: 1rem;
   font-weight: 650;
 }
@@ -437,6 +454,12 @@
   gap: 8px;
 }
 
+@media (pointer: coarse) {
+  .file-menu-trigger {
+    width: 44px;
+    height: 44px;
+  }
+}
 @media (max-width: 900px) {
   /* Clear of the fixed phone navigation. */
   .file-drop-dock {
@@ -471,21 +494,22 @@
     gap: 16px 10px;
   }
   .file-drop-bar {
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    padding-left: 12px;
   }
   .file-drop-bar input[type='text'] {
-    flex-basis: calc(100% - 68px);
     min-height: 44px;
   }
   .file-drop-send {
-    min-width: 44px;
-    min-height: 44px;
+    width: 44px;
+    height: 44px;
   }
   .file-drop-or {
     display: none;
   }
   .file-drop-bar > button:last-of-type {
-    width: 100%;
+    grid-column: 1 / -1;
     min-height: 44px;
   }
   /* Rows fold into name, details and actions. */
