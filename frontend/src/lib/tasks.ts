@@ -57,10 +57,14 @@ export function nextStatus(status: TaskStatus): TaskStatus {
   return status === 'open' ? 'doing' : status === 'doing' ? 'done' : 'open'
 }
 
+/** The list, every single task page, its relations and the trash show the same tasks. */
 function refresh() {
-  return Promise.all(
-    [TASKS_PATH, '/api/trash'].map((path) => queryClient.invalidateQueries({ queryKey: ['api', path] })),
-  )
+  return queryClient.invalidateQueries({
+    predicate: ({ queryKey: [scope, path] }) =>
+      scope === 'api' &&
+      typeof path === 'string' &&
+      [TASKS_PATH, '/api/links', '/api/trash'].some((prefix) => path.startsWith(prefix)),
+  })
 }
 
 export async function createTask(input: {

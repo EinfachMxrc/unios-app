@@ -7,11 +7,11 @@
 import { docText, parseBody } from '@/editor/doc'
 import { NoteRevisionDiff } from './NoteRevisionDiff'
 import { activeIntlLocale, localDate } from '@/api'
-import { EntityProperties } from '@/components/EntityProperties'
-import { LinkedItems } from '@/components/LinkedItems'
+import { EntryRail } from '@/components/entry/EntryRail'
 import { NoteReferences } from '@/components/NoteReferences'
 import { Button } from '@/components/ui/button'
 import { useT } from '@/i18n/useT'
+import { Link } from 'react-router-dom'
 import type { archivedDraftsFor, NoteDraft } from '@/noteDraft'
 import type { NoteDetail } from '@/types'
 
@@ -123,21 +123,21 @@ export function NoteHistory({
 export function NoteSidePanel({ data, id, onSaved }: { data: NoteDetail; id: string; onSaved: () => void }) {
   const { t } = useT('notes')
   return (
-    <aside className="note-side-panel" aria-label={t('noteDetailsAria')}>
-      <details className="note-context-details">
-        <summary>{t('noteDetailsAria')}</summary>
-        <EntityProperties
-          title={t('contextPropertiesTitle')}
-          rows={[
-            { label: t('courseLabel'), value: data.note.course_name },
-            { label: t('editedLabel'), value: localDate(data.note.updated_at) },
-          ]}
-          metadata={{ kind: 'note', id }}
-          activity={{ kind: 'note', id }}
-        />
-        <NoteReferences id={id} onSaved={onSaved} />
-        <LinkedItems kind="note" id={id} />
-      </details>
-    </aside>
+    <EntryRail
+      className="note-side-panel"
+      kind="note"
+      id={id}
+      rows={[
+        {
+          label: t('courseLabel'),
+          value: <Link to={`/courses/${data.note.course_id}`}>{data.note.course_name}</Link>,
+        },
+        { label: t('editedLabel'), value: localDate(data.note.updated_at) },
+      ]}
+      metadata="note"
+      activity="note"
+    >
+      <NoteReferences id={id} onSaved={onSaved} />
+    </EntryRail>
   )
 }

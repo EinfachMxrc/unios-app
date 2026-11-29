@@ -2,6 +2,17 @@
 
 # Änderungen
 
+## Unveröffentlicht
+
+- Neu: Die ausgeblendete Seitenleiste gleitet herein, sobald der Mauszeiger am linken Fensterrand ruht, und verschwindet wieder; die Stecknadel heftet sie dauerhaft an.
+- Neu: Die Datumskarte wechselt zwischen fälligen Aufgaben, Fristen der nächsten sieben Tage, heutigen Terminen und fälligen Karten. Ein Klick öffnet genau die genannte Liste; beim Zeigen oder per Tastatur steht die Zeile still.
+- Neu: Rechtsklick (oder die Menütaste) auf Zeilen, Karten, Links und Tabs: in neuem Tab öffnen, Link kopieren, bei Notizen, Aufgaben und Schnellnotizen „In den Papierkorb“ mit „Rückgängig“; Tabs zusätzlich schließen und andere schließen. Umschalt+Rechtsklick zeigt weiter das Browsermenü.
+- Neu: Eigene Aufgaben haben eine Seite (`/tasks/…`) mit Titel, Notizen und Detailleiste.
+- Neu: Notizen, Aufgaben und Unterlagen haben eine Detailleiste mit Eigenschaften und Verknüpfungen, die sich einklappen lässt. „Gehört zusammen“ zeigt Kurs, Quelldatei, Abgabe oder Schnellnotiz eines Eintrags.
+- Neu: Verknüpfungen zwischen allen Eintragsarten, jetzt auch mit eigenen Aufgaben, Fristen, Sprachnotizen und Eingangsfunden; die Suche danach mischt die Arten und nennt den Kurs. Endgültig gelöschte Aufgaben nehmen ihre Verknüpfungen mit.
+- Neu: Nach einem Update zeigt „Was ist neu“ einmal die Änderungen aus diesem Protokoll.
+- Geändert: Beim PDF liegen Datei-Eigenschaften, Verknüpfungen und Textindex im neuen Reiter „Details“; „Mehr“ und der Reiter „Markierungen“ enthalten sie nicht mehr. In der Notiz ersetzt die Detailleiste den Aufklapper „Notizdetails“.
+
 ## 0.1.32 – Neues Design, neue Startseite und eigene Aufgaben (25.11.2026)
 
 - Neu: Komplett neues Design. Titelleiste mit Vor/Zurück, Seitenleiste direkt im Fenster mit Uli und dem heutigen Datum, Tabs und Seite in einem Panel, Schrift Inter, Petrol aus Uli als Markenfarbe und Orange für „jetzt“. Das bisherige globale Stylesheet ist gelöscht; nur die Raster einzelner Seiten wurden ohne alte Optik übernommen.

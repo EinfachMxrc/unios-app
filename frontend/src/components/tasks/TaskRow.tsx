@@ -43,7 +43,7 @@ export function TaskRow({
             : ''
   const late = task.status !== 'done' && !!task.due_on && task.due_on < today
   return (
-    <li className="task-row" data-status={task.status}>
+    <li className="task-row" data-status={task.status} data-entry={`task:${task.id}`} data-entry-title={task.title}>
       <button
         type="button"
         className="task-status"

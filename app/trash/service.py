@@ -159,7 +159,11 @@ def restore_task(session: Session, task_id: str) -> Task:
 
 
 def erase_task(session: Session, task_id: str) -> None:
-    session.delete(_trashed_task(session, task_id))
+    task = _trashed_task(session, task_id)
+    session.execute(delete(LinkEdge).where(
+        ((LinkEdge.from_type == "task") & (LinkEdge.from_id == task_id)) |
+        ((LinkEdge.to_type == "task") & (LinkEdge.to_id == task_id))))
+    session.delete(task)
     session.commit()
 
 

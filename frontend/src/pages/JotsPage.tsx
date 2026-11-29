@@ -190,7 +190,13 @@ function StoredJot({
   }
 
   return (
-    <article className="jot-row" id={`jot-${jot.id}`} tabIndex={-1}>
+    <article
+      className="jot-row"
+      id={`jot-${jot.id}`}
+      data-entry={`jot:${jot.id}`}
+      data-entry-title={jot.body.slice(0, 80)}
+      tabIndex={-1}
+    >
       <div className="jot-row-heading">
         <Icon size={17} /> <strong>{labels[jot.kind]}</strong>
         <span className="row-subtitle">{localDate(jot.created_at)}</span>

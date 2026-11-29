@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { request, useApi } from '@/api'
+import { useAnchorScroll } from '@/hooks/useAnchorScroll'
 import { LocalActions } from '@/components/LocalActions'
 import { Shell } from '@/components/Shell'
 import { Failure, Loading } from '@/components/State'
@@ -42,6 +43,7 @@ export function InboxPage() {
   const captureGeneration = useRef(0)
   const operationPending = useRef(false)
   const mounted = useRef(true)
+  useAnchorScroll(!!data)
   useEffect(() => {
     mounted.current = true
     return () => {

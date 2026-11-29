@@ -58,6 +58,9 @@ class TaskService:
     def list(self) -> list[TaskView]:
         return [_view(task, name) for task, name in self.repository.listing(DONE_LIMIT)]
 
+    def read(self, task_id: str) -> TaskView:
+        return self._current(task_id)
+
     def create(self, task_id: str, title: str, notes: str, due_on: date | None,
                course_id: int | None) -> TaskView:
         cleaned = _title(title)

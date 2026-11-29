@@ -34,8 +34,7 @@ vi.mock('@/hooks/host', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/hooks/host')>()),
   useWritableHost: () => true,
 }))
-vi.mock('@/components/EntityProperties', () => ({ EntityProperties: () => null }))
-vi.mock('@/components/LinkedItems', () => ({ LinkedItems: () => null }))
+vi.mock('@/components/entry/EntryRail', () => ({ EntryRail: () => null }))
 vi.mock('@/components/LocalActions', () => ({ LocalActions: () => null }))
 vi.mock('@/components/NoteReferences', () => ({ NoteReferences: () => null }))
 vi.mock('@/editor/NoteView', () => ({

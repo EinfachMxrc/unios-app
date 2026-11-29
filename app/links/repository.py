@@ -2,9 +2,49 @@
 
 """Persistence queries for the semantic relationship graph."""
 
+from typing import Any
+
 from sqlalchemy import and_, or_, select
 
-from app.db.models import LinkEdge
+from app.db.models import (
+    Course,
+    Deadline,
+    Exercise,
+    Jot,
+    LinkEdge,
+    Note,
+    ResourceVersion,
+)
+from app.entities.schema import EntityKind
+
+# Parent kind -> (child kind, child model, column on the child naming the parent).
+_CHILDREN: dict[str, tuple[EntityKind, Any, str]] = {
+    "note": ("jot", Jot, "note_id"),
+    "resource": ("note", Note, "resource_id"),
+    "assignment": ("deadline", Deadline, "assignment_id"),
+    "topic": ("exercise", Exercise, "topic_id"),
+}
+
+
+def latest_version_id(session, resource_id: int) -> int | None:
+    return session.scalar(select(ResourceVersion.id).where(ResourceVersion.resource_id == resource_id)
+                          .order_by(ResourceVersion.version.desc()).limit(1))
+
+
+def course_name(session, course_id: int) -> str | None:
+    course = session.get(Course, course_id)
+    return None if course is None else course.name
+
+
+def children(session, kind: str, object_id: str, limit: int) -> list[tuple[EntityKind, str]]:
+    found = _CHILDREN.get(kind)
+    if found is None:
+        return []
+    child_kind, model, column = found
+    key: int | str = object_id if kind == "note" else int(object_id)
+    rows = session.scalars(select(model).where(getattr(model, column) == key)
+                           .order_by(model.id).limit(limit)).all()
+    return [(child_kind, str(row.id)) for row in rows]
 
 
 def for_ref(session, kind: str, object_id: str) -> list[LinkEdge]:

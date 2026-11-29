@@ -500,9 +500,6 @@
 .note-content-grid:has(.note-editor[data-focus='true']) .note-side-panel {
   display: none;
 }
-.note-content-grid:has(.note-editor[data-focus='true']) {
-  grid-template-columns: minmax(0, 1fr);
-}
 
 /* ── Block handle (drag + add + actions) ────────────────────── */
 .note-block-handle {
