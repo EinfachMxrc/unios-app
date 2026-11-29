@@ -48,10 +48,9 @@ test('native server pairing gates the app and does not expose the device credent
   await page.getByRole('link', { name: 'Einstellungen', exact: true }).click()
   await page
     .getByRole('navigation', { name: 'Einstellungsbereiche' })
-    .getByRole('link', { name: 'Daten & Sync', exact: true })
+    .getByRole('link', { name: 'Verbindungen', exact: true })
     .click()
-  await expect(page).toHaveURL(/\/settings#data$/)
-  await page.getByText('Details zu Verbindung, Sicherung und Export').click()
+  await expect(page).toHaveURL(/\/settings#connections$/)
   await expect(page.getByText('Mit deinem Server gekoppelt')).toBeVisible()
   await expect(page.getByRole('button', { name: 'Gerät koppeln', exact: true })).toBeVisible()
   await expect(page.getByLabel('Gerätecode', { exact: true })).toHaveCount(0)

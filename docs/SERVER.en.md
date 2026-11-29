@@ -103,7 +103,7 @@ Create a one-time code, valid for ten minutes, administratively:
 docker exec unios-server python -m app.server pair
 ```
 
-Enter the code only in the app. The client exchanges it over verified HTTPS for a revocable device key; that key lives in the OS keychain, not in browser storage. More devices can be paired and revoked under Settings → Devices. The server is the permanent host; laptop takeover surfaces no longer apply.
+Enter the code only in the app. The client exchanges it over verified HTTPS for a revocable device key; that key lives in the OS keychain, not in browser storage. More devices can be paired and revoked under Settings → Connections → Devices. The server is the permanent host; laptop takeover surfaces no longer apply.
 
 The existing local Work/MCP connection stays stdio-based. `uniosd mcp` talks to the local companion service; it checks the local MCP approval and uses its server device pairing. Course/area approvals and device revocation still apply. The server MCP key is not copied into the client configuration. Restart an already running Work chat if needed so that it reloads its MCP configuration.
 

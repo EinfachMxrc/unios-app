@@ -2,6 +2,15 @@
 
 # Änderungen
 
+## Unveröffentlicht
+
+- Neu: Einstellungen als flache Bereichsliste (Allgemein, Darstellung, Kalender, Editor, Lernen, Verbindungen, Sicherung, KI/Agent, Tastenkürzel, Über). Jede Zeile hat Titel, kurze Hilfe und das Steuerelement rechts; ein Suchfeld findet Zeilen über alle Bereiche. Einzelne Einstellungen sind verlinkbar (`/settings#appearance.theme`).
+- Neu: Verbindungen (Moodle, Hochschulportale, Uni-Mail, Kalender-Abo, Geräte, GitHub) als Karten mit Status; Kalender-Link und Geräteverwaltung öffnen sich direkt darunter. Die Sicherung zeigt oben Zustand, letzte Sicherung, Automatik und Anzahl der Stände.
+- Neu: Tastenkürzel ansehen, neu belegen, entfernen und zurücksetzen; Doppelbelegungen werden benannt. Hinweise in Befehlspalette und Seitenleiste zeigen die eigene Belegung.
+- Neu: Schriftgröße in Notizen, Rechtschreibprüfung, Zurücksetzen des Mathe-Schnellzugriffs, Kalender-Startansicht und Stundenhöhe, Zugriff für den eigenen Agenten an- und ausschalten.
+- Geändert: Ruhezeit, Fristwarnung und Intervalle speichern je Zeile beim Ändern; der Knopf „Einstellungen speichern“ entfällt. Frühere Bereiche „Erinnerungen“, „Daten & Sync“ und „Feedback“ gehen in Kalender, Sicherung/Verbindungen und Über auf; alte Links führen weiter dorthin.
+- Geändert: Technik (Sync- und Sicherungsintervall, Gerätewechsel, Abgabe über die App, Systemseite) steht je Bereich unter „Erweitert“.
+
 ## 0.1.32 – Neues Design, neue Startseite und eigene Aufgaben (25.11.2026)
 
 - Neu: Komplett neues Design. Titelleiste mit Vor/Zurück, Seitenleiste direkt im Fenster mit Uli und dem heutigen Datum, Tabs und Seite in einem Panel, Schrift Inter, Petrol aus Uli als Markenfarbe und Orange für „jetzt“. Das bisherige globale Stylesheet ist gelöscht; nur die Raster einzelner Seiten wurden ohne alte Optik übernommen.

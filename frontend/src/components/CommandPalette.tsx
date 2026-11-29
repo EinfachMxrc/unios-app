@@ -35,6 +35,8 @@ import {
   type HitFilter,
 } from './CommandPaletteParts'
 import { extractApiErrorMessage } from '@/hooks/useApiMutation'
+import { useShortcutLabel } from '@/hooks/useShortcutLabel'
+import { matchesShortcut } from '@/lib/shortcuts'
 const NEW_TASK = '/deadlines?new=task#tasks'
 
 /**
@@ -55,8 +57,9 @@ export function CommandPalette() {
   const { t: tMore } = useT('more')
   const { t: tNav } = useT('nav')
   const triggerText = t(preferences.modules.search ? 'triggerText' : 'navigationText')
-  const shortcutHint = t(/Mac|iPhone|iPad/i.test(navigator.platform) ? 'shortcutHintMac' : 'shortcutHintOther')
-  const captureShortcut = t(/Mac|iPhone|iPad/i.test(navigator.platform) ? 'captureShortcutMac' : 'captureShortcutOther')
+  const { label: shortcutLabel } = useShortcutLabel()
+  const shortcutHint = shortcutLabel('palette.open')
+  const captureShortcut = shortcutLabel('palette.capture')
   const [open, setOpen] = useWorkspaceState('palette:open', false, { persist: false })
   const inputRef = useRef<HTMLInputElement>(null)
   const returnFocus = useRef<HTMLElement | null>(null)
@@ -84,14 +87,11 @@ export function CommandPalette() {
   }, [open])
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
-      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+      if (matchesShortcut(event, 'palette.open')) {
         event.preventDefault()
         setOpen((value) => !value)
       }
-      // event.code, because Option+N on a Mac types a dead key instead of "n".
-      // Windows reports AltGr as Ctrl+Alt; a layout that types another character there keeps it.
-      const typesN = event.metaKey || event.key.toLowerCase() === 'n'
-      if ((event.metaKey || event.ctrlKey) && event.altKey && !event.shiftKey && event.code === 'KeyN' && typesN) {
+      if (matchesShortcut(event, 'palette.capture')) {
         event.preventDefault()
         setCaptureFirst(true)
         setOpen(true)
@@ -210,8 +210,8 @@ export function CommandPalette() {
     <Dialog.Root open={open} onOpenChange={setOpen}>
       <Dialog.Trigger asChild>
         <Button variant="outline" className="top-search-trigger" title={t('openButtonTitle')}>
-          <SearchIcon size={17} aria-hidden="true" /> <span>{triggerText}</span> <kbd>{shortcutHint}</kbd>{' '}
-          <span className="sr-only">{t('openButtonLabel')}</span>
+          <SearchIcon size={17} aria-hidden="true" /> <span>{triggerText}</span>{' '}
+          {shortcutHint && <kbd>{shortcutHint}</kbd>} <span className="sr-only">{t('openButtonLabel')}</span>
         </Button>
       </Dialog.Trigger>
       <Dialog.Portal>
@@ -418,7 +418,7 @@ export function CommandPalette() {
           )}
           <div className="command-capture">
             <p className="command-section-label">
-              {t('quickCapture')} <kbd>{captureShortcut}</kbd>
+              {t('quickCapture')} {captureShortcut && <kbd>{captureShortcut}</kbd>}
             </p>
             <JotCapture compact autoFocus={captureFirst} />
           </div>

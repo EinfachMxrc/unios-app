@@ -2,7 +2,6 @@
 import { useSidebarScroll } from '@/hooks/useSidebarScroll'
 import { courseName } from '@/lib/courseNames'
 
-
 import { Link, NavLink, useLocation } from 'react-router-dom'
 import type { ReactNode } from 'react'
 import {
@@ -20,6 +19,7 @@ import {
   Settings2,
 } from 'lucide-react'
 import { useT } from '@/i18n/useT'
+import { useShortcutLabel } from '@/hooks/useShortcutLabel'
 import { usePreferences } from '@/preferences'
 import { BrandMark } from '@/components/BrandMark'
 import { SidebarCustomize } from '@/components/SidebarCustomize'
@@ -58,6 +58,9 @@ export function Sidebar({
   const { t: side } = useT('sidebar')
   const { t: palette } = useT('commandPalette')
   const preferences = usePreferences()
+  const { label: shortcutLabel } = useShortcutLabel()
+  const toggleKeys = shortcutLabel('sidebar.toggle')
+  const searchKeys = shortcutLabel('palette.open')
   const location = useLocation()
   const scroll = useSidebarScroll(courses !== undefined)
   const [, setPaletteOpen] = useWorkspaceState('palette:open', false, { persist: false })
@@ -92,7 +95,11 @@ export function Sidebar({
           className="sidebar-visibility"
           onClick={toggleSidebar}
           aria-label={t(compact ? 'showSidebar' : 'hideSidebar')}
-          title={t(compact ? 'showSidebarTitle' : 'hideSidebarTitle')}
+          title={
+            toggleKeys
+              ? t(compact ? 'showSidebarTitle' : 'hideSidebarTitle', { keys: toggleKeys })
+              : t(compact ? 'showSidebar' : 'hideSidebar')
+          }
         >
           {compact ? <PanelLeftOpen size={17} /> : <PanelLeftClose size={17} />}
         </button>
@@ -109,9 +116,7 @@ export function Sidebar({
             >
               <Search size={16} aria-hidden="true" />
               <span>{preferences.modules.search ? t('search') : palette('navigationText')}</span>
-              <kbd aria-hidden="true">
-                {palette(/Mac|iPhone|iPad/i.test(navigator.platform) ? 'shortcutHintMac' : 'shortcutHintOther')}
-              </kbd>
+              {searchKeys && <kbd aria-hidden="true">{searchKeys}</kbd>}
             </button>
             <Link to="/notes?new=1" className="sidebar-new-note" onClick={() => beginNewFreeNote()}>
               <Plus size={16} aria-hidden="true" /> {t('newNote')}

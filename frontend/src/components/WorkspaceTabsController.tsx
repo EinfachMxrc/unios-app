@@ -6,6 +6,7 @@ import { useT } from '@/i18n/useT'
 import { isDesktopApp } from '@/lib/desktop'
 import { inAppTarget, withCitedQuote } from '@/lib/inAppLinks'
 import { observeWorkspaceTab, tabTarget, workspaceTabsSnapshot } from '@/lib/workspaceTabs'
+import { matchesShortcut } from '@/lib/shortcuts'
 import { useWorkspaceTabNavigation } from '@/hooks/useWorkspaceTabNavigation'
 
 export function WorkspaceTabsController() {
@@ -65,16 +66,18 @@ export function WorkspaceTabsController() {
       navigation.open(result.to)
     }
     const shortcut = (event: KeyboardEvent) => {
-      if (event.defaultPrevented || !isDesktopApp() || event.altKey) return
+      if (event.defaultPrevented || !isDesktopApp()) return
       const tabs = workspaceTabsSnapshot()
-      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 't') {
+      if (matchesShortcut(event, 'tabs.reopen')) {
         event.preventDefault()
-        if (event.shiftKey) navigation.reopen()
-        else navigation.open('/workspace/new')
-      } else if ((event.metaKey || event.ctrlKey) && !event.shiftKey && event.key.toLowerCase() === 'w') {
+        navigation.reopen()
+      } else if (matchesShortcut(event, 'tabs.new')) {
+        event.preventDefault()
+        navigation.open('/workspace/new')
+      } else if (matchesShortcut(event, 'tabs.close')) {
         event.preventDefault()
         navigation.close(tabs.active)
-      } else if (event.ctrlKey && event.key === 'Tab' && tabs.items.length > 1) {
+      } else if (event.ctrlKey && !event.altKey && event.key === 'Tab' && tabs.items.length > 1) {
         event.preventDefault()
         const index = tabs.items.findIndex((tab) => tab.id === tabs.active)
         navigation.select(tabs.items[(index + (event.shiftKey ? -1 : 1) + tabs.items.length) % tabs.items.length].id)

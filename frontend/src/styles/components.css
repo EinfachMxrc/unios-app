@@ -150,8 +150,7 @@ a.data-row:hover {
 /* ---- Panels ---- */
 [data-slot='card'],
 .glass-card,
-.welcome-panel,
-.settings-more {
+.welcome-panel {
   border: 1px solid var(--app-border);
   border-radius: var(--ui-radius-panel);
   background: var(--app-surface);
@@ -182,13 +181,6 @@ a.data-row:hover {
   display: grid;
   gap: 16px;
   max-width: 760px;
-}
-.settings-more {
-  padding: 14px 18px;
-}
-.settings-more summary {
-  cursor: pointer;
-  font-weight: 600;
 }
 .more-row {
   display: flex;

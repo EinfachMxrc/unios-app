@@ -8,7 +8,7 @@ export default {
   address: 'Server address',
   code: 'Device code',
   codeHint:
-    'Get a one-time code from your server or from Settings → Devices on an already connected device. It expires after ten minutes.',
+    'Get a one-time code from your server or from Settings → Connections → Devices on an already connected device. It expires after ten minutes.',
   connect: 'Connect',
   connecting: 'Connecting …',
   paired: 'Paired with your server',

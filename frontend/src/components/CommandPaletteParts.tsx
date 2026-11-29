@@ -17,6 +17,8 @@ import {
 } from 'lucide-react'
 import { activeIntlLocale } from '@/api'
 import { useT } from '@/i18n/useT'
+import { useShortcutLabel } from '@/hooks/useShortcutLabel'
+import type { ShortcutId } from '@/lib/shortcuts'
 import type { CommandPaletteHitKind } from './commandPaletteHits'
 import { highlightSegments } from './paletteHighlight'
 
@@ -58,6 +60,8 @@ export function EnterHint() {
 /** Keys that work inside the palette, plus the app-wide shortcuts behind a disclosure. */
 export function PaletteFooter({ status }: { status?: string }) {
   const { t } = useT('commandPalette')
+  const { label } = useShortcutLabel()
+  const key = (id: ShortcutId) => label(id) || '–'
   return (
     <div className="command-footer">
       <span>
@@ -77,7 +81,17 @@ export function PaletteFooter({ status }: { status?: string }) {
       )}
       <details className="command-shortcuts">
         <summary>{t('moreShortcuts')}</summary>
-        <p>{t('keyboardHint')}</p>
+        <p>
+          {t('keyboardHint', {
+            palette: key('palette.open'),
+            back: key('history.back'),
+            forward: key('history.forward'),
+            note: key('note.new'),
+            actions: key('palette.actions'),
+            next: key('list.next'),
+            previous: key('list.previous'),
+          })}
+        </p>
       </details>
     </div>
   )

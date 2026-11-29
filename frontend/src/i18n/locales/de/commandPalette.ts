@@ -21,11 +21,7 @@ export default {
   backup: 'Geprüften Sicherung erstellen',
   backupConfirm: 'Sicherung des aktuellen Datenstands auf dem Hauptgerät erstellen?',
   keyboardHint:
-    'Strg/⌘K: öffnen · Strg+←/→: zurück/vor · N: neue Notiz · /: Aktionen · J/K: Listen · Enter: öffnen · Esc: schließen. Beim Schreiben bleiben Texttasten unverändert.',
-  shortcutHintMac: '⌘ K',
-  shortcutHintOther: 'Strg K',
-  captureShortcutMac: '⌥⌘ N',
-  captureShortcutOther: 'Strg Alt N',
+    '{{palette}}: öffnen · {{back}} / {{forward}}: zurück/vor · {{note}}: neue Notiz · {{actions}}: Aktionen · {{next}} / {{previous}}: Listen · Enter: öffnen · Esc: schließen. Beim Schreiben bleiben Texttasten unverändert. Anpassen unter Einstellungen › Tastenkürzel.',
   openButtonLabel: 'Befehlspalette öffnen',
   openButtonTitle: 'Befehlspalette (⌘K / Strg+K)',
   triggerText: 'Suche in Kursen und Dateien',

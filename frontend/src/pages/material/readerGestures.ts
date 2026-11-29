@@ -141,15 +141,3 @@ export function readerZoomCommand(
   if (event.key === '0') return { kind: 'fit' }
   return null
 }
-
-/** Cmd/Ctrl+Shift+B toggles the note beside the PDF. */
-export function isReaderSplitToggle(
-  event: Pick<KeyboardEvent, 'key' | 'code' | 'ctrlKey' | 'metaKey' | 'shiftKey' | 'altKey'>,
-) {
-  return (
-    (event.ctrlKey || event.metaKey) &&
-    event.shiftKey &&
-    !event.altKey &&
-    (event.code === 'KeyB' || event.key.toLowerCase() === 'b')
-  )
-}
