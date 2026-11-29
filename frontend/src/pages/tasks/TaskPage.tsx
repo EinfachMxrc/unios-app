@@ -139,6 +139,7 @@ export function TaskPage() {
       <div className="task-page">
         <TaskEditor key={task.id} task={task} disabled={!canWrite} />
         <EntryRail
+          preferOpen
           kind="task"
           id={id}
           editor={<TaskProperties key={task.id} task={task} disabled={!canWrite || busy} onChange={change} />}

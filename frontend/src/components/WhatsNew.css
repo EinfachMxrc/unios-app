@@ -8,6 +8,20 @@
   max-height: min(640px, calc(100dvh - 32px));
   padding: 20px;
 }
+.whats-new .studio-dialog-close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--ui-radius-control);
+  color: var(--app-muted);
+}
+.whats-new .studio-dialog-close:hover {
+  background: var(--nav-hover);
+}
 .whats-new header {
   display: flex;
   align-items: center;

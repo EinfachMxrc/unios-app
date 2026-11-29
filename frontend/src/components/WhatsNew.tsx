@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useLocation } from 'react-router-dom'
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/editor/StudioDialog'
 import { Mascot } from '@/components/Mascot'
@@ -26,6 +26,7 @@ export function WhatsNew({ news = atStart, latest = __UNIOS_RELEASE__ }) {
   const { pathname } = useLocation()
   const [releases, setReleases] = useState<Release[]>([])
   const [closed, setClosed] = useState(false)
+  const confirm = useRef<HTMLButtonElement>(null)
   useEffect(() => {
     if (!news) return
     let active = true
@@ -51,7 +52,14 @@ export function WhatsNew({ news = atStart, latest = __UNIOS_RELEASE__ }) {
   const older = releases.length - SHOWN
   return (
     <Dialog open onOpenChange={(open) => !open && close()}>
-      <DialogContent className="whats-new">
+      <DialogContent
+        className="whats-new"
+        // The way out gets the focus, not the long text above it.
+        onOpenAutoFocus={(event) => {
+          event.preventDefault()
+          confirm.current?.focus()
+        }}
+      >
         <header>
           <Mascot size={52} mood="awake" />
           <div>
@@ -76,7 +84,9 @@ export function WhatsNew({ news = atStart, latest = __UNIOS_RELEASE__ }) {
           {older > 0 && <p className="whats-new-older">{t('newsOlder', { count: older })}</p>}
         </div>
         <footer>
-          <Button onClick={close}>{t('newsClose')}</Button>
+          <Button ref={confirm} onClick={close}>
+            {t('newsClose')}
+          </Button>
         </footer>
       </DialogContent>
     </Dialog>

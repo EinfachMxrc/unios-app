@@ -57,11 +57,13 @@ export function nextStatus(status: TaskStatus): TaskStatus {
   return status === 'open' ? 'doing' : status === 'doing' ? 'done' : 'open'
 }
 
-/** The list, every single task page and the trash show the same tasks. */
+/** The list, every single task page, its relations and the trash show the same tasks. */
 function refresh() {
   return queryClient.invalidateQueries({
     predicate: ({ queryKey: [scope, path] }) =>
-      scope === 'api' && typeof path === 'string' && (path.startsWith(TASKS_PATH) || path === '/api/trash'),
+      scope === 'api' &&
+      typeof path === 'string' &&
+      [TASKS_PATH, '/api/links', '/api/trash'].some((prefix) => path.startsWith(prefix)),
   })
 }
 

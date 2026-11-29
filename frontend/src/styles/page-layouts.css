@@ -1639,12 +1639,12 @@
   background: var(--app-border);
 }
 .note-main {
-  flex: 999 1 500px;
+  flex: 999 1 390px;
   min-width: 0;
   background: var(--app-bg);
 }
 .note-content-grid > .note-side-panel {
-  flex: 1 1 288px;
+  flex: 1 1 260px;
   border-top: 0;
 }
 .note-content-grid > .note-side-panel.is-collapsed {

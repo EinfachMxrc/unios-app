@@ -39,7 +39,7 @@ export function EntryContext({ kind, id }: { kind: string; id: string }) {
                 <Icon size={15} aria-hidden="true" />
                 <span>
                   <small>{t(name)}</small>
-                  <strong>{item.target.title}</strong>
+                  <strong title={item.target.title}>{item.target.title}</strong>
                 </span>
               </Link>
             </li>

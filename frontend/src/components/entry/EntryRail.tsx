@@ -22,13 +22,15 @@ type Props = {
   rows?: RailProperty[]
   metadata?: Parameters<typeof MetadataEditor>[0]['kind']
   activity?: Parameters<typeof EntityActivity>[0]['kind']
-  /** Editable properties, shown under the read-only rows. */
+  /** Editable properties, shown above the read-only rows. */
   editor?: ReactNode
   /** Extra relation tools of one kind of entry (note mentions, file actions). */
   children?: ReactNode
   className?: string
   /** Inside a panel that can already be closed, the rail has no collapse button. */
   fixed?: boolean
+  /** Open until the person collapses it, also on narrow screens. */
+  preferOpen?: boolean
 }
 
 export function EntryRail({
@@ -41,9 +43,10 @@ export function EntryRail({
   children,
   className = '',
   fixed = false,
+  preferOpen = false,
 }: Props) {
   const { t } = useT('entry')
-  const rail = useRailState()
+  const rail = useRailState(preferOpen)
   const open = fixed || rail.open
   if (!open)
     return (
@@ -75,6 +78,7 @@ export function EntryRail({
         open={!rail.closed.includes('properties')}
         onToggle={(value) => rail.setSection('properties', value)}
       >
+        {editor}
         {rows.length > 0 && (
           <dl>
             {rows.map((row) => (
@@ -85,7 +89,6 @@ export function EntryRail({
             ))}
           </dl>
         )}
-        {editor}
         {metadata && <MetadataEditor kind={metadata} id={id} />}
         {activity && <EntityActivity kind={activity} id={id} />}
       </RailSection>

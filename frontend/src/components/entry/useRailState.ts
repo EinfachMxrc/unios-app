@@ -7,7 +7,7 @@ type Stored = { open?: boolean; closed: RailSectionName[] }
 
 export const RAIL_STORAGE_KEY = 'unios-entry-rail-v1'
 /** Below this width the rail would squeeze the page, so it starts collapsed. */
-const ROOMY = '(min-width: 1200px)'
+const ROOMY = '(min-width: 1360px)'
 const listeners = new Set<() => void>()
 let memory: Stored | null = null
 
@@ -56,10 +56,11 @@ export function resetRailState() {
   memory = null
 }
 
-export function useRailState() {
+/** `preferOpen` starts open at every width, for pages whose properties are the point. */
+export function useRailState(preferOpen = false) {
   const state = useSyncExternalStore(subscribe, read)
   return {
-    open: state.open ?? window.matchMedia?.(ROOMY).matches ?? true,
+    open: state.open ?? (preferOpen || (window.matchMedia?.(ROOMY).matches ?? true)),
     closed: state.closed,
     setOpen: (open: boolean) => write({ ...read(), open }),
     setSection: (name: RailSectionName, open: boolean) => {

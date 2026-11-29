@@ -81,9 +81,6 @@
   padding: 0 8px;
   font-size: 0.8rem;
 }
-.task-properties .course-chip {
-  justify-self: start;
-}
 .task-page-back {
   margin-top: 16px;
   font-size: 0.82rem;

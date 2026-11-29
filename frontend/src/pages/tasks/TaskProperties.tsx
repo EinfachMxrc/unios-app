@@ -2,7 +2,6 @@
 
 import { useState } from 'react'
 import { useApi } from '@/api'
-import { CourseChip } from '@/components/CourseChip'
 import { useStatusName } from '@/components/tasks/TaskRow'
 import { useT } from '@/i18n/useT'
 import type { Task, TaskChanges, TaskStatus } from '@/lib/tasks'
@@ -81,7 +80,6 @@ export function TaskProperties({
           ))}
         </select>
       </label>
-      {task.course_id !== null && task.course_name && <CourseChip id={task.course_id} name={task.course_name} />}
     </div>
   )
 }

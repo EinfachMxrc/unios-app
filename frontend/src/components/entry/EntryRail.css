@@ -187,6 +187,42 @@
 .entry-rail .metadata-editor-fields {
   grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
 }
+.entry-rail :is(.metadata-editor, .entity-activity) {
+  margin: 0;
+}
+.entry-rail .entity-activity {
+  padding-top: 0;
+  border-top: 0;
+}
+/* One linked entry per block: its kind above its name, unlinking at the side. */
+.entry-rail .linked-items-group li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 8px;
+  align-items: center;
+  padding: 3px 6px;
+}
+.entry-rail .linked-items-group li > .row-subtitle {
+  grid-column: 1;
+  font-size: 0.68rem;
+}
+.entry-rail .linked-items-group li > a,
+.entry-rail .linked-items-group li > :not(.row-subtitle, button) {
+  grid-column: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.entry-rail .linked-items-group li > button {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+}
+.entry-rail .linked-items-group li:hover {
+  border-radius: var(--ui-radius-item);
+  background: var(--nav-hover);
+}
+.entry-rail .linked-items-group li {
+  border: 0;
+}
 
 @media (pointer: coarse) {
   .entry-rail > header button,
