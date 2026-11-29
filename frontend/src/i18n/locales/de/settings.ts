@@ -39,7 +39,7 @@ export default {
   viewDay: 'Tag',
   viewWorkweek: 'Arbeitswoche',
   viewWeek: 'Woche',
-  viewList: 'Liste',
+  viewMonth: 'Monat',
   hourHeightValue: '{{count}} px',
   textSmall: 'Klein',
   textNormal: 'Normal',

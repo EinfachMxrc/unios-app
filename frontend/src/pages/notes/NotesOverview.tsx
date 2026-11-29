@@ -39,7 +39,7 @@ function RecentNotes({ notes, hrefFor }: { notes: readonly Note[]; hrefFor: (id:
       <ul>
         {notes.map((note) => (
           <li key={note.id}>
-            <Link className="note-card" to={hrefFor(note.id)}>
+            <Link className="note-card" data-entry={`note:${note.id}`} data-entry-title={note.title} to={hrefFor(note.id)}>
               <strong>{note.title}</strong>
               <span className="note-card-preview">{note.preview || t('overview.emptyPreview')}</span>
             </Link>
@@ -122,7 +122,7 @@ function NoteTable({
             }}
           >
             <td className="notes-col-title">
-              <Link to={hrefFor(note.id)}>{note.title}</Link>
+              <Link data-entry={`note:${note.id}`} data-entry-title={note.title} to={hrefFor(note.id)}>{note.title}</Link>
               {note.code && <span className="notes-code">{note.code}</span>}
             </td>
             <td className="notes-col-preview">

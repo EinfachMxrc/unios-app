@@ -134,7 +134,7 @@ export function JotRow({
     })
   }
   return (
-    <article className={`jot-row ${done ? 'is-incorporated' : ''}`} id={`jot-${jot.id}`} tabIndex={-1}>
+    <article className={`jot-row ${done ? 'is-incorporated' : ''}`} id={`jot-${jot.id}`} data-entry={`jot:${jot.id}`} data-entry-title={jot.body} tabIndex={-1}>
       <span className="jot-kind" title={labels[jot.kind]} aria-hidden="true">
         <Icon size={16} />
       </span>

@@ -4,6 +4,7 @@
 import {
   ArrowRight,
   Boxes,
+  CalendarPlus,
   DatabaseBackup,
   Eraser,
   FilePlus2,
@@ -81,7 +82,7 @@ export function usePaletteCommands(actions: PaletteActions): PaletteCommand[] {
       : []
   const create: PaletteCommand[] = [
     go('create:note', t('newNote'), '/notes?new=1', FilePlus2, 'create'),
-    ...(preferences.modules.deadlines ? [go('create:task', t('newTask'), NEW_TASK, ListPlus, 'create')] : []),
+    ...(preferences.modules.deadlines ? [go('create:task', t('newTask'), NEW_TASK, ListPlus, 'create'), go('create:event', t('newEvent'), '/calendar?new=event', CalendarPlus, 'create')] : []),
     { id: 'create:capture', label: t('quickCapture'), icon: Zap, group: 'create', run: actions.capture },
   ]
   const run: PaletteCommand[] = [

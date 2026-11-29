@@ -182,7 +182,7 @@ export function CalendarSection() {
                 { value: 'day', label: t('viewDay') },
                 { value: 'workweek', label: t('viewWorkweek') },
                 { value: 'week', label: t('viewWeek') },
-                { value: 'list', label: t('viewList') },
+                { value: 'month', label: t('viewMonth') },
               ]}
             />
           )}

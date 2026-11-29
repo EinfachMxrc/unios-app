@@ -5,6 +5,7 @@ from sqlalchemy.dialects.sqlite import insert
 from app.db.models import (
     Assignment,
     AssignmentProgress,
+    AssignmentSubmission,
     Deadline,
     ObjectMetadata,
     utc_now,
@@ -60,6 +61,11 @@ class ProgressRepository:
     def find(self, assignment_id: int) -> AssignmentProgress | None:
         with self.factory() as session:
             return session.get(AssignmentProgress, assignment_id)
+
+    def mirrored_submission(self, assignment_id: int) -> AssignmentSubmission | None:
+        with self.factory() as session:
+            return session.scalar(select(AssignmentSubmission).where(
+                AssignmentSubmission.assignment_id == assignment_id))
 
     def save(self, assignment_id: int, expected_revision: int, status: str, evidence: str | None,
              property_status: str, before_commit) -> bool:

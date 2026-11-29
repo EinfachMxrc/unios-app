@@ -20,6 +20,7 @@ export const progressPath = (assignmentId: number) => `/api/assignments/${assign
 export const progressDependents = (assignmentId: number, courseId?: number | null): string[] => [
   '/api/overview',
   '/api/deadlines/overview',
+  '/api/course-overview',
   '/api/projects',
   `/api/metadata/assignment/${assignmentId}`,
   `/api/peek/assignments/${assignmentId}`,

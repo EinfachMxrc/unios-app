@@ -50,8 +50,8 @@ export function groupTasks(rows: TaskRow[]): TaskGroup[] {
 /** What to say about a hand-in; null when there is nothing worth a label. */
 export function statusLabel(row: TaskRow) {
   const status = row.extra?.submission?.status
-  if (status === 'graded') return { key: 'status_graded', tone: 'done' } as const
-  if (status === 'submitted') return { key: 'status_submitted', tone: 'done' } as const
+  if (row.state === 'done' && status === 'graded') return { key: 'status_graded', tone: 'done' } as const
+  if (row.state === 'done' && status === 'submitted') return { key: 'status_submitted', tone: 'done' } as const
   if (row.extra?.personal_status === 'done') return { key: 'status_markedDone', tone: 'done' } as const
   if (status === 'draft') return { key: 'status_draft', tone: row.state === 'overdue' ? 'late' : 'warn' } as const
   if (row.state === 'overdue') return { key: 'status_none', tone: 'late' } as const

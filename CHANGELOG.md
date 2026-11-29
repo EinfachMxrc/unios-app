@@ -2,7 +2,9 @@
 
 # Änderungen
 
-## Unveröffentlicht – Kalender und Fristen
+## 0.1.33 – UniOS-Neuaufbau (30.11.2026)
+
+### Kalender und Fristen
 
 - Neu: Der Kalender ist eine eigene Seite mit einer Kopfzeile aus Heute, Pfeilen, Zeitraum mit Kalenderwoche, den Ansichten Tag, Arbeitswoche, Woche und Monat sowie „Neuer Termin“. Tasten: T (heute), ←/→ (blättern), 1–4 (Ansicht), C (neuer Termin). Die Ansicht wird gemerkt; die Befehlspalette kennt „Neuer Termin“.
 - Neu: Monatsansicht mit Terminen und Fristen, auf breiten Bildschirmen mit Spalte für den gewählten Tag; Doppelklick legt einen Termin um 9 Uhr an.
@@ -16,7 +18,7 @@
 - Entfallen: die Fristenansichten Tabelle, Board und Zeitleiste und der separate Fristen-Monat (ersetzt durch die gruppierte Liste und den Kalendermonat), die Karte „Nächste Frist“, die Stundenplanansicht „Liste“ (auf dem Handy zeigt „Woche“ die Woche als Liste) und die Spalte „Dein Tag“ neben Tages- und Wochenraster (bleibt in der Monatsansicht).
 - Verschoben: Weitere Hochschultermine, Kalenderverbindung und iCal-Export stehen unter dem Kalender; Rückmeldung, Semesterzeiten und mycampus bleiben unter Fristen.
 
-## Unveröffentlicht
+### Eigene Aufgaben
 
 - Neu: „Meine Aufgaben“ zeigt die Aufgaben nach Fälligkeit (Überfällig, Heute, Nächste 7 Tage, Später, Ohne Datum, Erledigt) oder als Board nach Status. Karten lassen sich ziehen (Maus, Stift, Finger am Griff), mit Umschalt+Pfeiltasten verschieben oder auf dem Handy über eine Auswahlliste umstellen.
 - Neu: Restzeit-Chips zeigen „3 Tage überfällig“ (rot), „Heute“ (orange), „In 4 Tagen“ oder das Datum.
@@ -28,7 +30,7 @@
 - Geändert: Die Startseite zeigt nur Hauptaufgaben mit Unteraufgaben-Fortschritt; als Termin gilt das früheste offene Datum einschließlich Unteraufgaben.
 - Intern: Neue Datenbankmigration `ffc4e7a2b9d6` (Unteraufgaben, Reihenfolge, Labels) und `POST /api/tasks/{id}/move`.
 
-## Unveröffentlicht – Kurse und Moodle
+### Kurse und Moodle
 
 - Neu: Die Kursliste ist nach Semestern gruppiert und einklappbar; das aktuelle Semester steht oben, ist markiert und als einziges geöffnet. Jede Karte zeigt die nächste Veranstaltung, den Abgaben-Fortschritt und die nächste Prüfung.
 - Neu: Die Kursseite beginnt mit vier Kacheln (nächste Veranstaltung, nächste Prüfung, offene Abgaben, Kursnote) und hat die Reiter Inhalte, Aufgaben, Noten, Ankündigungen, Notizen und Ansichten.
@@ -41,7 +43,7 @@
 - Behoben: Abgaben in Gruppenaufgaben werden mit dem Stand der Gruppe gemeldet.
 - Entfallen: der Reiter „Übersicht“ der Kursseite (Schreibtisch, Weitere Werkzeuge und Kursverlauf stehen jetzt unter Inhalte), die Schalter „Alle Semester“ / „Nur aktuelles Semester“ und der Einleitungssatz der Kursliste.
 
-## Unveröffentlicht
+### Notizen und Schnellnotizen
 
 - Neu: Die Notizen-Seite zeigt alle Notizen als Tabelle mit Titel, Vorschau, Kurs und „Zuletzt bearbeitet“, nach Titel, Kurs oder Datum sortierbar und nach Text, Kennung und Kurs filterbar. Darüber liegen bis zu drei „Weiterschreiben“-Karten.
 - Neu: Eine neue Notiz beginnt mit dem Cursor im Titel; Enter springt in den Text. „Notiz anlegen“ steht im Kopf der Seite.
@@ -52,7 +54,7 @@
 - Behoben: Die Suche mit Typ-Filter zeigte Notizen und Schnellnotizen aus dem Papierkorb.
 - Behoben: Der Link „Ursprüngliche Schnellnotiz“ in einer Notiz bleibt in der App; „Zum Einarbeiten“ auf der Startseite zeigt nur offene Einträge und öffnet den angeklickten.
 
-## Unveröffentlicht
+### Suche und Befehle
 
 - Neu: Strg/⌘+K zeigt eine einzige, nach Güte sortierte Trefferliste über Kurse, Notizen, Schnellnotizen, Unterlagen, Markierungen, Eingang, eigene Aufgaben, Abgaben, Termine, Fristen, Prüfungen, Karten, Forenbeiträge, Projekte, Übungen, Programmier- und Prüfungsaufgaben und Uni-Mail. Tab und Umschalt+Tab wechseln die Reiter (Alle, Notizen, Unterlagen, Aufgaben, Termine, Karten, Kurse, Sonstiges).
 - Neu: `in:Kurs`, `#label`, `semester:Name`, `has:question` und `before:JJJJ-MM-TT` werden zu Filter-Chips mit Vorschlägen; die Rücktaste im leeren Feld entfernt den letzten.
@@ -66,7 +68,7 @@
 - Entfallen: Die vier Felder der alten Suchseite (Suchbegriff mit Schaltfläche „Suchen“, Kurs, Semester, Art) und die Filterknöpfe der Palette; dafür gibt es Reiter und Chips. Die aufklappbare Dokumentvorschau entfällt, weil die Fundstelle direkt unter dem Treffer steht.
 - Entfallen: Das ständig sichtbare Erfassungsfeld unten in der Palette. Schnell festhalten ist eine eigene Ansicht (Strg/⌘+Alt+N oder der Eintrag „Schnell festhalten“).
 
-## Unveröffentlicht
+### Lernen und Karteikarten
 
 - Neu: Karteikarten zeigen jeden Stapel als Kachel mit Neu, Lernen und Fällig, Kurs und nächster Prüfung, gegliedert in „Bereit zum Lernen“ und „Alles erledigt“, mit Start-Knopf und Kursfilter.
 - Neu: Jeder Stapel hat eine eigene Seite mit großen Zahlen, Unterstapeln und Kartenraster (Taste L lernt, Taste C schreibt).
@@ -77,7 +79,7 @@
 - Behoben: Das Bearbeiten einer Karte in der Kartenbibliothek schreibt die Vorderseite nicht mehr zusätzlich in die Rückseite. Formatierte Karten werden dort nur noch angezeigt, damit Formatierung nicht verloren geht.
 - Entfällt: Die frühere Stapelliste, die Anzahl „heute geplant · Karten mit Unterstapeln“ je Zeile, die Liste „Kartenzahl je Stapel“ in der Statistik und die Übungen auf der Lernübersicht.
 
-## Unveröffentlicht
+### Prüfungen und Noten
 
 - Neu: Seite „Prüfungen“ (`/exams`) als Zeitstrahl. Vergangene Prüfungen stehen gedimmt über der Heute-Markierung, die nächste offene ist eine hervorgehobene Karte mit „Als Nächstes“, Kurs-Chip und den Tagen bis zum Termin. Prüfungen lassen sich selbst eintragen (Taste C), bearbeiten, archivieren und wiederherstellen.
 - Neu: Status je Prüfung (Anstehend, Lernen, Erledigt), Raum und Kurs; verknüpfte Kartenstapel mit offenen Karten; Lernblöcke direkt an der Prüfung planen, übernehmen, starten und entfernen. Erledigte Prüfungen bekommen keine Lernblock-Vorschläge mehr. Anmeldestand und Nachweisbild aus PRIMUSS stehen an der Prüfung; Titel und Termin solcher Prüfungen bleiben beim Portal.
@@ -86,7 +88,7 @@
 - Geändert: Die Bereiche „Fortschritt“, „Semestermatrix“ und die flache Modulliste auf der Notenseite sind durch die Kennzahlen und Semesterbänder ersetzt. Verknüpfungen auf Prüfungen führen auf den Zeitstrahl statt auf die Notenseite.
 - Geändert: Der Datenexport enthält zusätzlich Module, Teilleistungen, Prüfungsstapel und Lernblöcke. Neue Datenbankmigration `a7c3e1f5b9d2`.
 
-## Unveröffentlicht
+### Einstellungen
 
 - Neu: Einstellungen als flache Bereichsliste (Allgemein, Darstellung, Kalender, Editor, Lernen, Verbindungen, Sicherung, KI/Agent, Tastenkürzel, Über). Jede Zeile hat Titel, kurze Hilfe und das Steuerelement rechts; ein Suchfeld findet Zeilen über alle Bereiche. Einzelne Einstellungen sind verlinkbar (`/settings#appearance.theme`).
 - Neu: Verbindungen (Moodle, Hochschulportale, Uni-Mail, Kalender-Abo, Geräte, GitHub) als Karten mit Status; Kalender-Link und Geräteverwaltung öffnen sich direkt darunter. Die Sicherung zeigt oben Zustand, letzte Sicherung, Automatik und Anzahl der Stände.
@@ -95,7 +97,7 @@
 - Geändert: Ruhezeit, Fristwarnung und Intervalle speichern je Zeile beim Ändern; der Knopf „Einstellungen speichern“ entfällt. Frühere Bereiche „Erinnerungen“, „Daten & Sync“ und „Feedback“ gehen in Kalender, Sicherung/Verbindungen und Über auf; alte Links führen weiter dorthin.
 - Geändert: Technik (Sync- und Sicherungsintervall, Gerätewechsel, Abgabe über die App, Systemseite) steht je Bereich unter „Erweitert“.
 
-## Unveröffentlicht
+### Dateien, Angepinnt und Papierkorb
 
 - Neu: Eigene Dateien und Hochschulunterlagen als Kachelraster mit Typ-Symbol oder Vorschau (Bilder, erste PDF-Seite), Typ-Plakette, Name und Datum; die Liste ist per Umschalter wählbar und bleibt gewählt. Beide Seiten haben Suche; Hochschulunterlagen lassen sich sortieren und zeigen jetzt auch mehr als 50 Dokumente (Seiten).
 - Neu: Ablageleiste unter den eigenen Dateien: Link einfügen, Dateien auf die Seite ziehen, aus der Zwischenablage einfügen oder auswählen. Die Zuordnung zu Kurs und Abschnitt öffnet sich als Dialog an der Datei; gespeicherte Links lassen sich einem Kurs zuordnen. Die Desktop-App reicht gezogene Dateien jetzt an die Seite weiter.
@@ -106,7 +108,7 @@
 - Neu (Backend): Anpinnen für alle Eintragsarten (Kurse, Unterlagen, Notizen, Schnellnotizen, Aufgaben, Abgaben, Fristen, Prüfungen, Projekte, Lernthemen, Übungen, Lern- und Coding-Aufgaben, Sammlungen, Sprachnotizen, Links) unter `/api/pins`. Einträge im Papierkorb behalten ihren Pin und erscheinen nach dem Wiederherstellen wieder; die Pins sind im Export enthalten. Neue Datenbankmigration `ffa2c8d5e1f6`.
 - Neu (Backend): `/api/library/own` führt Dateien aus dem Ordner, daraus übernommene Unterlagen und gespeicherte Links zusammen; `/api/library/documents` listet Hochschulunterlagen mit Suche, Sortierung und Seiten. Eigene Dateien lassen sich über `/api/drop/upload` hinzufügen (vorhandene Dateien werden nie überschrieben), Bilder im Ordner haben eine Vorschau.
 
-## Unveröffentlicht
+### Rahmen und Detailseiten
 
 - Neu: Die ausgeblendete Seitenleiste gleitet herein, sobald der Mauszeiger am linken Fensterrand ruht, und verschwindet wieder; die Stecknadel heftet sie dauerhaft an.
 - Neu: Die Datumskarte wechselt zwischen fälligen Aufgaben, Fristen der nächsten sieben Tage, heutigen Terminen und fälligen Karten. Ein Klick öffnet genau die genannte Liste; beim Zeigen oder per Tastatur steht die Zeile still.

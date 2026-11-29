@@ -2,7 +2,7 @@
 
 import { describe, expect, it, vi } from 'vitest'
 import { fileBadge, linkHost, linkTitle, webAddress } from './library'
-import { relativeTime } from './relativeTime'
+import { relativeDuration } from './relativeTime'
 
 vi.mock('@/api', () => ({ request: vi.fn() }))
 vi.mock('@/offlineCache', () => ({ queryClient: { invalidateQueries: vi.fn() } }))
@@ -49,6 +49,6 @@ describe('relative time', () => {
     ['2026-10-20T12:00:00Z', 'vor 3 Wochen'],
     ['2025-09-01T12:00:00Z', 'letztes Jahr'],
   ])('describes %s', (moment, text) => {
-    expect(relativeTime(new Date(moment), now, 'de-DE')).toBe(text)
+    expect(relativeDuration(new Date(moment), now, 'de-DE')).toBe(text)
   })
 })

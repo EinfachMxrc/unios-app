@@ -1,5 +1,18 @@
 <!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
 
+
+## 30.11.2026 – Integration des UniOS-Neuaufbaus
+
+Designbasis und Pakete 1–10 sind auf einem Branch zusammengeführt. Kalender,
+Fristen und Kurse verwenden für Abgaben denselben persönlichen Status und die
+aktuellste Moodle-Beobachtung. Aufgaben, Notizen und Dateien sind über Suche,
+Verknüpfungen und Pins erreichbar. OpenAPI und die Frontend-Typen wurden aus
+dem gemeinsamen Backend neu erzeugt.
+
+Alembic-Revision `ffd3b8e6a2c1` vereint die sechs Migrationszweige. Die bereits
+veröffentlichten Revisionskennungen und Vorgänger bleiben erhalten, damit auch
+ein Datenbestand aus einem einzelnen Paket aktualisiert werden kann.
+
 ## 20.10.2026 – 0.1.31: Notion-Tastatur und Markdown einfügen
 
 Block-Verschachtelung mit Tab/Umschalt+Tab (gespeichert als `children`), Verschieben und

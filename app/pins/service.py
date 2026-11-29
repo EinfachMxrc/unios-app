@@ -155,7 +155,7 @@ def _resource_target(session, item: Resource) -> tuple[str, str | None]:
 
 
 _PAGES = {
-    "note": "/notes?id={id}", "jot": "/jots#jot-{id}", "task": "/deadlines#tasks", "exam": "/grades",
+    "note": "/notes?id={id}", "jot": "/jots#jot-{id}", "task": "/tasks/{id}", "exam": "/exams#exam-{id}",
     "project": "/projects/{id}", "topic": "/learning?topic={id}", "exercise": "/learning",
     "assessment_task": "/assessment?task={id}", "assessment_attempt": "/assessment?task={task_id}",
     "coding_task": "/coding?task={id}", "coding_attempt": "/coding?task={task_id}",

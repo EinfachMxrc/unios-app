@@ -15,7 +15,7 @@ from app.assignments.progress import (
 )
 from app.config import Settings
 from app.deadlines.repository import DeadlineRows
-from app.submissions.service import readable_check
+from app.submissions.service import submission_evidence
 from app.timeutil import as_utc
 
 GroupId = Literal["overdue", "today", "this_week", "next_week", "later", "no_date", "done"]
@@ -102,7 +102,7 @@ class DeadlineOverviewService:
 
     def _assignment_state(self, rows: DeadlineRows, assignment_id: int) -> _State:
         row = rows.progress.get(assignment_id)
-        check = readable_check(self.settings, assignment_id)
+        check = submission_evidence(self.settings, assignment_id, rows.submissions.get(assignment_id))
         status, origin = effective(Choice(row.status, row.evidence) if row else None,
                                    confirmed(check.status if check else None))
         return _State(status, origin)

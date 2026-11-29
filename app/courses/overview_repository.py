@@ -18,6 +18,7 @@ from app.db.models import (
     Announcement,
     Assignment,
     AssignmentAttachment,
+    AssignmentProgress,
     AssignmentSubmission,
     CalendarEvent,
     Course,
@@ -72,6 +73,12 @@ class CourseOverviewRepository:
         rows = session.scalars(select(AssignmentSubmission).join(
             Assignment, Assignment.id == AssignmentSubmission.assignment_id
         ).where(Assignment.course_id.in_(course_ids)))
+        return {row.assignment_id: row for row in rows}
+
+    @staticmethod
+    def progress_choices(session: Session, assignment_ids: list[int]) -> dict[int, AssignmentProgress]:
+        rows = session.scalars(select(AssignmentProgress).where(
+            AssignmentProgress.assignment_id.in_(assignment_ids)))
         return {row.assignment_id: row for row in rows}
 
     @staticmethod

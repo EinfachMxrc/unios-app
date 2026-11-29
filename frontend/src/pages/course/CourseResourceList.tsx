@@ -3,17 +3,8 @@ import { PinButton } from '@/components/PinButton'
 
 import { useEffect, useMemo } from 'react'
 import { Link } from 'react-router-dom'
-import {
-  ArrowDownToLine,
-  ArrowRight,
-  File,
-  FileCode2,
-  FileSpreadsheet,
-  FileText,
-  Image,
-  Link2,
-  Presentation,
-} from 'lucide-react'
+import { ArrowDownToLine, ArrowRight } from 'lucide-react'
+import { fileKind } from '@/lib/fileKind'
 import { ListRows } from '@/components/State'
 import { ResourceHistory } from '@/components/ResourceHistory'
 import { useT } from '@/i18n/useT'

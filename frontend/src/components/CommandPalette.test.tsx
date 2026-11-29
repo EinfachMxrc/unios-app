@@ -79,8 +79,8 @@ vi.mock('@/i18n/useT', async () => {
   return {
     useT: (namespace: string) => ({
       t: (key: string, values: Record<string, unknown> = {}) => {
-        const strings = (namespaces[api.language] as Record<string, Record<string, string>>)[namespace]
-        return (strings?.[key] ?? key).replace(/{{(\w+)}}/g, (_match, name: string) => String(values[name] ?? ''))
+        const strings = (namespaces[api.language] as Record<string, Record<string, unknown>>)[namespace]
+        return String(strings?.[key] ?? key).replace(/{{(\w+)}}/g, (_match, name: string) => String(values[name] ?? ''))
       },
     }),
   }

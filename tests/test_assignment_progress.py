@@ -13,7 +13,7 @@ from sqlalchemy import text
 
 from alembic import command
 from app.assignments.progress import Choice, confirmed, effective
-from app.db.models import Assignment, Course, utc_now
+from app.db.models import Assignment, AssignmentSubmission, Course, utc_now
 from app.db.session import make_engine
 from app.export.repository import TABLES
 from app.main import create_app
@@ -72,6 +72,33 @@ def test_a_confirmed_moodle_submission_presets_the_status_until_the_student_deci
         assert client.get(path).json()["status"] == "in_progress"
         checked(settings, assignment_id, "graded", minutes=2)
         assert client.get(path).json()["status"] == "graded"
+
+
+def test_synced_moodle_status_is_shared_by_progress_courses_and_deadlines(settings, factory, coordinator):
+    assignment_id = prepare(factory)
+    with factory() as session:
+        assignment = session.get(Assignment, assignment_id)
+        assert assignment is not None
+        course_id = assignment.course_id
+        session.add(AssignmentSubmission(assignment_id=assignment_id, status="submitted", checked_at=utc_now()))
+        session.commit()
+
+    with client_for(settings, coordinator) as client:
+        path = f"/api/assignments/{assignment_id}/progress"
+        summary = f"/api/courses/{course_id}/summary"
+
+        def deadline_group() -> str:
+            groups = client.get("/api/deadlines/overview").json()["groups"]
+            return next(group["id"] for group in groups
+                        if any(item["assignment_id"] == assignment_id for item in group["items"]))
+
+        assert client.get(path).json()["status"] == "submitted"
+        assert client.get(summary).json()["assignments"][0]["state"] == "done"
+        assert deadline_group() == "done"
+        own = client.put(path, json={"status": "in_progress", "expected_revision": 0})
+        assert own.json()["status"] == "in_progress"
+        assert client.get(summary).json()["assignments"][0]["state"] == "open"
+        assert deadline_group() == "no_date"
 
 
 def test_stale_edits_and_unknown_assignments_are_rejected(settings, factory, coordinator):

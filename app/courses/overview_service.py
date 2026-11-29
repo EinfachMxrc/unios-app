@@ -6,11 +6,14 @@ from collections.abc import Callable
 from datetime import UTC, datetime, timedelta
 from urllib.parse import urljoin
 
+from app.assignments.progress import Choice, confirmed, effective
+from app.assignments.service import PROPERTY_STATUS
 from app.config import Settings
 from app.courses.matching import CourseMatcher
 from app.courses.overview_repository import CourseOverviewRepository
 from app.db.models import Assignment, AssignmentSubmission, CourseGradeItem
 from app.files.sidecars import safe_external_url
+from app.submissions.service import submission_evidence
 from app.timeutil import as_utc
 
 HANDED_IN = frozenset({"submitted", "graded"})
@@ -28,7 +31,7 @@ def task_state(assignment: Assignment, submission: AssignmentSubmission | None,
     if assignment.removed_upstream:
         return "removed"
     status = submission.status if submission else None
-    if status in HANDED_IN or personal == "done":
+    if personal == "done" or (personal is None and status in HANDED_IN):
         return "done"
     due = _utc((submission.extension_at if submission else None) or assignment.due_at)
     if due is None or due >= now:
@@ -64,7 +67,7 @@ class CourseOverviewService:
             exams = self._next_exams(self.repository.exams(session), matcher, now)
             assignments = self.repository.assignments(session, ids)
             submissions = self.repository.submissions(session, ids)
-            personal = self.repository.workflow(session, [item.id for item in assignments])
+            personal = self._personal_states(session, assignments, submissions)
             states: dict[int, list[str]] = defaultdict(list)
             for item in assignments:
                 states[item.course_id].append(
@@ -87,7 +90,7 @@ class CourseOverviewService:
             exams = self.repository.exams(session)
             assignments = self.repository.assignments(session, [course_id])
             submissions = self.repository.submissions(session, [course_id])
-            personal = self.repository.workflow(session, [item.id for item in assignments])
+            personal = self._personal_states(session, assignments, submissions)
             attachments = self._attachments(session, course_id)
             items = self.repository.grade_items(session, course_id)
             lines = {item.assignment_id: item for item in items if item.assignment_id}
@@ -117,6 +120,20 @@ class CourseOverviewService:
                            "created_at": _utc(item.created_at)}
                           for item in self.repository.announcements(session, course_id)],
             }
+
+    def _personal_states(self, session, assignments, submissions) -> dict[int, str]:
+        ids = [item.id for item in assignments]
+        result = self.repository.workflow(session, ids)
+        choices = self.repository.progress_choices(session, ids)
+        for assignment_id in ids:
+            row = choices.get(assignment_id)
+            observation = submission_evidence(self.settings, assignment_id, submissions.get(assignment_id))
+            if row is not None or observation is not None:
+                choice = Choice(row.status, row.evidence) if row is not None else None
+                status, origin = effective(choice, confirmed(observation.status if observation else None))
+                if origin != "default":
+                    result[assignment_id] = PROPERTY_STATUS[status]
+        return result
 
     @staticmethod
     def _columns(row) -> dict:

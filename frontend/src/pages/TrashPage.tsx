@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import { ListChecks, NotebookPen, RotateCcw, Search, SearchX, StickyNote, Trash2 } from 'lucide-react'
-import { dateFromApi, localDate, useApi } from '@/api'
+import { activeIntlLocale, dateFromApi, localDate, useApi } from '@/api'
 import { ActionFeedback } from '@/components/ActionFeedback'
 import { ConfirmDialog } from '@/components/ConfirmDialog'
 import { CourseChip } from '@/components/CourseChip'
@@ -13,7 +13,7 @@ import { Input } from '@/components/ui/input'
 import { useWritableHost } from '@/hooks/host'
 import { extractApiErrorMessage } from '@/hooks/useApiMutation'
 import { useT } from '@/i18n/useT'
-import { relativeTime } from '@/lib/relativeTime'
+import { relativeDuration } from '@/lib/relativeTime'
 import { emptyTrash, eraseFromTrash, restoreFromTrash, type TrashItem, type TrashKind } from '@/lib/trash'
 import './TrashPage.css'
 
@@ -206,7 +206,7 @@ export function TrashPage() {
                       </td>
                       <td className="trash-cell-deleted">
                         <time dateTime={deleted.toISOString()} title={localDate(item.deleted_at)}>
-                          {relativeTime(item.deleted_at)}
+                          {relativeDuration(deleted, new Date(), activeIntlLocale())}
                         </time>
                       </td>
                       <td className="trash-cell-actions">

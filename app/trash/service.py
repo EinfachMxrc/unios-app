@@ -146,7 +146,7 @@ def trash_task(session: Session, task_id: str) -> Task:
     if task is None:
         raise TrashMissing("Aufgabe nicht gefunden")
     now = utc_now()
-    for item in [task, *session.scalars(select(Task).where(Task.parent_id  .in_(erased_ids)))]:
+    for item in [task, *session.scalars(select(Task).where(Task.parent_id == task_id))]:
         item.deleted_at = now
         item.revision += 1
     session.commit()
@@ -154,7 +154,7 @@ def trash_task(session: Session, task_id: str) -> Task:
 
 
 def _subtasks(session: Session, task_id: str) -> list[Task]:
-    return list(session.scalars(select(Task).where(Task.parent_id  .in_(erased_ids))
+    return list(session.scalars(select(Task).where(Task.parent_id == task_id)
                                 .execution_options(**INCLUDE_TRASHED)))
 
 
@@ -194,8 +194,8 @@ def erase_task(session: Session, task_id: str) -> None:
     session.flush()
     pins.remove(session, "task", task_id)
     session.execute(delete(LinkEdge).where(
-        ((LinkEdge.from_type == "task") & (LinkEdge.from_id  .in_(erased_ids))) |
-        ((LinkEdge.to_type == "task") & (LinkEdge.to_id  .in_(erased_ids)))))
+        ((LinkEdge.from_type == "task") & (LinkEdge.from_id.in_(erased_ids))) |
+        ((LinkEdge.to_type == "task") & (LinkEdge.to_id.in_(erased_ids)))))
     session.delete(task)
     session.commit()
 

@@ -40,7 +40,7 @@ import {
   type SearchHit,
   type SearchInput,
 } from '@/components/search/searchModel'
-import { KEYS, PaletteFooter, isMac } from './CommandPaletteParts'
+import { KEYS, PaletteFooter } from './CommandPaletteParts'
 import { PaletteList } from './palette/PaletteList'
 import { usePaletteCommands } from './palette/usePaletteCommands'
 import { usePaletteSections, type PaletteMode } from './palette/usePaletteSections'
@@ -213,6 +213,7 @@ function PaletteBody({
   const preferences = usePreferences()
   const searchable = preferences.modules.search
   const { t } = useT('commandPalette')
+  const captureShortcut = useShortcutLabel().label('palette.capture')
   const { t: tSearch } = useT('search')
   const inputRef = useRef<HTMLInputElement>(null)
   const [panel, setPanel] = useState<Panel>(actionsRequested ? 'actions' : null)
@@ -349,7 +350,7 @@ function PaletteBody({
       <div className="command-search">
         {view === 'capture' ? (
           <p className="command-heading">
-            {t('quickCapture')} <kbd>{t(isMac() ? 'captureShortcutMac' : 'captureShortcutOther')}</kbd>
+            {t('quickCapture')} {captureShortcut && <kbd>{captureShortcut}</kbd>}
           </p>
         ) : (
           <SearchField

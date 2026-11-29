@@ -11,7 +11,7 @@ vi.mock('@/api', () => ({
   useApi: (path: string) => ({
     data: path.startsWith('/api/tasks')
       ? {
-          tasks: [1, 2, 3].map((n) => ({ id: String(n), status: 'open', due_on: '2026-11-29' })),
+          tasks: [1, 2, 3].map((n) => ({ id: String(n), title: String(n), parent_id: null, position: n, status: 'open', due_on: '2026-11-29' })),
         }
       : path === '/api/anki/study/status'
         ? { mode: 'integrated', due: 12 }

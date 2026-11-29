@@ -10,7 +10,7 @@ it('lists what is waiting, tasks first, each with the list it opens', () => {
   expect(lines.map((line) => [line.key, line.count, line.to])).toEqual([
     ['dayDueTasks', 3, '/deadlines#tasks'],
     ['dayDeadlines', 2, '/deadlines'],
-    ['daySessions', 1, '/deadlines#timetable'],
+    ['daySessions', 1, '/calendar'],
     ['dayCards', 12, '/study'],
   ])
 })

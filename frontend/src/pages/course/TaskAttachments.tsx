@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom'
 import { useT } from '@/i18n/useT'
 import { openHref } from '@/lib/materialView'
 import type { CourseTask } from '@/types'
-import { fileKind } from './CourseResourceList'
+import { fileKind } from '@/lib/fileKind'
 
 export function TaskAttachments({ files }: { files: CourseTask['attachments'] }) {
   const { t } = useT('courses')

@@ -6,6 +6,7 @@ import { Check, ListChecks, RotateCcw, Trash2 } from 'lucide-react'
 import { activeIntlLocale, useApi } from '@/api'
 import { ActionFeedback } from '@/components/ActionFeedback'
 import { EntryRail } from '@/components/entry/EntryRail'
+import { PinButton } from '@/components/PinButton'
 import { Shell } from '@/components/Shell'
 import { Empty, Failure, Loading } from '@/components/State'
 import { TrashUndo } from '@/components/TrashUndo'
@@ -113,6 +114,7 @@ export function TaskPage() {
       actions={
         canWrite && (
           <>
+            <PinButton kind="task" id={task.id} showLabel />
             <Button
               size="sm"
               variant={done ? 'outline' : 'default'}

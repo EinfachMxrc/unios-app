@@ -10,7 +10,7 @@ from app.assignments.progress import (
     confirmed,
     effective,
 )
-from app.submissions.service import readable_check
+from app.submissions.service import submission_evidence
 from app.timeutil import as_utc
 
 # The same state in the three-step property that saved views and the agent read.
@@ -46,20 +46,20 @@ class ProgressService:
         if not self.repository.exists(assignment_id):
             raise ProgressMissing("Aufgabe nicht gefunden")
         row = self.repository.find(assignment_id)
-        check = readable_check(self.settings, assignment_id)
+        check = submission_evidence(self.settings, assignment_id, self.repository.mirrored_submission(assignment_id))
         choice = Choice(row.status, row.evidence) if row else None
         status, origin = effective(choice, confirmed(check.status if check else None))
         return ProgressView(assignment_id=assignment_id, status=status, origin=origin,
                             revision=row.revision if row else 0,
                             updated_at=as_utc(row.updated_at) if row else None,
                             moodle_status=check.status if check else None,
-                            moodle_checked_at=check.checked_at if check else None)
+                            moodle_checked_at=as_utc(check.checked_at) if check else None)
 
     def change(self, assignment_id: int, expected_revision: int, status: ProgressStatus) -> ProgressView:
         self.coordinator.assert_writer()
         if not self.repository.exists(assignment_id):
             raise ProgressMissing("Aufgabe nicht gefunden")
-        check = readable_check(self.settings, assignment_id)
+        check = submission_evidence(self.settings, assignment_id, self.repository.mirrored_submission(assignment_id))
         saved = self.repository.save(assignment_id, expected_revision, status,
                                      confirmed(check.status if check else None),
                                      PROPERTY_STATUS[status], self.coordinator.assert_writer)

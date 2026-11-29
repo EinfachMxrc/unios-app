@@ -3,7 +3,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowUpRight, Pin } from 'lucide-react'
-import { activeIntlLocale, localDate } from '@/api'
+import { activeIntlLocale, dateFromApi, localDate } from '@/api'
 import { PinButton } from '@/components/PinButton'
 import { PIN_KIND_ICONS } from '@/components/pinKindIcons'
 import { Shell } from '@/components/Shell'
@@ -13,7 +13,7 @@ import { useCampusDay } from '@/hooks/useCampusDay'
 import { useT } from '@/i18n/useT'
 import { courseHue } from '@/lib/courseHue'
 import { groupPins, PIN_KIND_ORDER, usePins, type PinItem, type PinKind } from '@/lib/pins'
-import { relativeTime } from '@/lib/relativeTime'
+import { relativeDuration } from '@/lib/relativeTime'
 import './PinnedPage.css'
 
 const DAY: Intl.DateTimeFormatOptions = { day: '2-digit', month: '2-digit', year: 'numeric' }
@@ -112,7 +112,7 @@ function PinnedRow({ item }: { item: PinItem }) {
   const { t } = useT('pins')
   const { day: today } = useCampusDay()
   const external = /^https?:/i.test(item.url)
-  let meta = t('pinnedAt', { when: relativeTime(item.pinned_at) })
+  let meta = t('pinnedAt', { when: relativeDuration(dateFromApi(item.pinned_at), new Date(), activeIntlLocale()) })
   let late = false
   if (item.done) meta = t('done')
   else if (item.due_on) {
