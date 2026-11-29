@@ -17,9 +17,7 @@ export function defaultSidebarLayout(preferences: Preferences): SidebarLayout {
   return {
     version: 1,
     workspace: ['today', 'courses', 'learning', 'notes', 'deadlines'],
-    library: preferences.advanced
-      ? ['pinned', 'search', 'voice', 'collections', 'rules', 'journal', 'jots']
-      : ['pinned'],
+    library: preferences.advanced ? ['search', 'voice', 'collections', 'rules', 'journal', 'jots'] : [],
     courseOrder: [],
     hiddenCourses: [],
     showCourses: true,
