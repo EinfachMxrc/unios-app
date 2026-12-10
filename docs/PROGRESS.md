@@ -1,6 +1,17 @@
 <!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
 
 
+## 10.12.2026 – Release 0.1.33 veröffentlicht, nicht mehr auf Moodle eingeklappt
+
+0.1.33 ist mit Windows- und Linux-Paketen veröffentlicht; die vollständige Matrix lief
+auf dem Quellstand `5b4753f` grün. Der eigene Server läuft auf 0.1.33, alle
+Migrationen liefen nach Marcs Sicherung ohne Fehler, die Stände davor sind gesondert
+aufbewahrt. Die Mac-App wurde lokal signiert gebaut und installiert; die vorherigen
+Programmstände bleiben erhalten.
+
+Danach: Unterlagen und Aufgaben, die nicht mehr auf Moodle sind, sind im Kurs
+eingeklappt. Typecheck, ESLint, Build und die Browserabläufe aus `phase1` bestanden.
+
 ## 10.12.2026 – Release 0.1.33 vorbereitet
 
 PR #78 nach `main` gemergt. README-Screenshots und Demo-GIF mit der neuen Oberfläche
