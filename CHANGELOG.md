@@ -2,7 +2,7 @@
 
 # Änderungen
 
-## 0.1.33 – UniOS-Neuaufbau (30.11.2026)
+## 0.1.33 – UniOS-Neuaufbau (10.12.2026)
 
 ### Kalender und Fristen
 

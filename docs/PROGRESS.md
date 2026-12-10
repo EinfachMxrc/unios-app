@@ -1,6 +1,13 @@
 <!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
 
 
+## 10.12.2026 – Release 0.1.33 vorbereitet
+
+PR #78 nach `main` gemergt. README-Screenshots und Demo-GIF mit der neuen Oberfläche
+aus einem getrennten Demo-Dienst neu aufgenommen, Aufnahmeskripte an die neue
+Kursseite angepasst, Release-Notizen geschrieben. Der Server wurde noch nicht
+aktualisiert; davor ist ein geprüfter Snapshot nötig.
+
 ## 30.11.2026 – Integration des UniOS-Neuaufbaus
 
 Designbasis und Pakete 1–10 sind auf einem Branch zusammengeführt. Kalender,
