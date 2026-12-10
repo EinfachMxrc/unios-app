@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { ChevronDown, FileText } from 'lucide-react'
+import { useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { ListPagination } from '@/components/ListPagination'
 import { Empty, Panel } from '@/components/State'
@@ -36,8 +37,14 @@ export function CourseContents({
   const { hash } = location
   const [folded, setFolded] = useWorkspaceState(`course:${courseId}:folded-sections`, NONE)
   const targetId = Number(/^#resource-(\d+)$/.exec(hash)?.[1] ?? 0)
-  const materials = detail.resources.filter((item) => item.group_category !== 'other_group')
-  const others = detail.resources.filter((item) => item.group_category === 'other_group')
+  // What Moodle no longer offers stays available, folded away below the current material.
+  const current = detail.resources.filter((item) => !item.removed_upstream)
+  const gone = detail.resources.filter((item) => item.removed_upstream)
+  const materials = current.filter((item) => item.group_category !== 'other_group')
+  const others = current.filter((item) => item.group_category === 'other_group')
+  const [goneShown, setGoneShown] = useState(false)
+  // A search result and a linked file are never hidden.
+  const goneOpen = goneShown || Boolean(search.trim()) || gone.some((item) => item.id === targetId)
   const position = new Map(detail.sections.map((section) => [section.id, section.position]))
   const sections = [...new Set(materials.map((item) => item.section_id))].sort(
     (a, b) => (position.get(a ?? -1) ?? 0) - (position.get(b ?? -1) ?? 0),
@@ -106,7 +113,39 @@ export function CourseContents({
             </section>
           )
         })}
+        {gone.length > 0 && (
+          <section className="course-material-group">
+            <h2>
+              <button
+                type="button"
+                aria-expanded={goneOpen}
+                aria-controls="section-gone"
+                onClick={() => {
+                  setGoneShown(!goneOpen)
+                  if (goneOpen) leaveTarget()
+                }}
+              >
+                <ChevronDown size={16} aria-hidden="true" />
+                <span>{t('taskGroup_removed')}</span>
+                <small>{t('itemCount', { count: gone.length })}</small>
+              </button>
+            </h2>
+            <div id="section-gone" hidden={!goneOpen}>
+              {goneOpen && (
+                <CourseResourceList
+                  detail={detail}
+                  hash={hash}
+                  canWrite={canWrite}
+                  courseId={courseId}
+                  resources={gone}
+                  grouped
+                />
+              )}
+            </div>
+          </section>
+        )}
         {materials.length === 0 &&
+          gone.length === 0 &&
           (search.trim() && !targetId ? (
             <p className="muted-text">{t('noMatchingMaterials')}</p>
           ) : (

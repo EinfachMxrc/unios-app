@@ -2,6 +2,10 @@
 
 # Änderungen
 
+## Unveröffentlicht
+
+- Geändert: Unterlagen und Aufgaben, die nicht mehr auf Moodle sind, stehen im Kurs eingeklappt unter „Nicht mehr auf Moodle“. Der Zusatz an jeder einzelnen Zeile entfällt. Gelöscht wird nichts.
+
 ## 0.1.33 – UniOS-Neuaufbau (10.12.2026)
 
 ### Kalender und Fristen
