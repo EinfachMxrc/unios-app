@@ -14,6 +14,7 @@ vi.mock('@/api', () => ({ request: mocks.request, useApi: mocks.api }))
 vi.mock('@/hooks/host', () => ({ useWritableHost: () => true }))
 vi.mock('@/i18n/useT', () => ({ useT: () => ({ t: (key: string) => key }) }))
 vi.mock('@/components/Shell', () => ({ Shell: ({ children }: { children: ReactNode }) => <div>{children}</div> }))
+vi.mock('@/components/PinButton', () => ({ PinButton: () => null }))
 vi.mock('@/components/LearningTabs', () => ({ LearningTabs: () => null }))
 vi.mock('@/components/coding/CodeEditor', () => ({
   CodeEditor: ({

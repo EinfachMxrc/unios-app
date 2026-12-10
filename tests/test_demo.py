@@ -27,10 +27,11 @@ def test_demo_is_isolated_and_idempotent(tmp_path):
     assert first == second
     engine = create_engine(f"sqlite:///{first['database']}")
     with Session(engine) as session:
-        assert session.scalar(select(func.count()).select_from(Course)) == 4
+        # Four courses now and two from the earlier demo semester.
+        assert session.scalar(select(func.count()).select_from(Course)) == 6
         assert session.scalar(select(func.count()).select_from(ResourceVersion)) == 12
         assert session.scalar(select(func.count()).select_from(Deadline)) == 6
-        assert session.scalar(select(func.count()).select_from(Exam)) == 1
+        assert session.scalar(select(func.count()).select_from(Exam)) == 3
         assert session.scalar(select(func.count()).select_from(Exercise)) == 4
         assert session.scalar(select(func.count()).select_from(Note)) == 3
         assert session.scalar(select(func.count()).select_from(Change)) == 3

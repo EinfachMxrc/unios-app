@@ -1,0 +1,49 @@
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+.pin-button {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 30px;
+  min-height: 30px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: var(--ui-radius-control);
+  color: var(--app-muted);
+  font-size: 0.78rem;
+  font-weight: 500;
+}
+.pin-button:hover:not(:disabled) {
+  background: var(--app-surface-alt);
+  color: var(--app-text);
+}
+.pin-button:disabled {
+  cursor: default;
+  opacity: 0.55;
+}
+.pin-button[data-pinned] {
+  color: var(--app-accent);
+}
+.pin-button[data-pinned] svg {
+  fill: currentColor;
+}
+.pin-button-labelled {
+  padding: 0 10px;
+  border-color: var(--app-border);
+  background: var(--app-surface);
+}
+.version-links > .pin-button {
+  min-height: 28px;
+}
+.pin-button-failure {
+  flex-basis: 100%;
+  color: var(--destructive);
+  font-size: 0.75rem;
+}
+@media (pointer: coarse), (max-width: 600px) {
+  .pin-button {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}

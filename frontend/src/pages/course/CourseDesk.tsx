@@ -6,8 +6,6 @@ import { useT } from '@/i18n/useT'
 import { hasMaterialView, hasPdfView } from '@/lib/materialView'
 import { useCourseStudyResume } from '@/lib/studyResume'
 import { useApi } from '@/api'
-import type { ComponentProps } from 'react'
-import { CourseResourceList } from './CourseResourceList'
 import type { CourseDetail, Material, NotesResponse } from '@/types'
 
 export function CourseDesk({ detail, notes }: { detail: CourseDetail; notes?: NotesResponse }) {
@@ -64,24 +62,5 @@ export function CourseDesk({ detail, notes }: { detail: CourseDetail; notes?: No
         </Link>
       </Button>
     </section>
-  )
-}
-
-export function CourseDeskMaterials({ resources, ...props }: ComponentProps<typeof CourseResourceList>) {
-  const { t } = useT('courses')
-  const sections = [...new Set(resources.map((item) => item.section_id))].sort(
-    (a, b) =>
-      (props.detail.sections.find((item) => item.id === a)?.position ?? 0) -
-      (props.detail.sections.find((item) => item.id === b)?.position ?? 0),
-  )
-  return (
-    <>
-      {sections.map((id) => (
-        <section className="course-material-group" key={id ?? 'other'}>
-          <h3>{props.detail.sections.find((item) => item.id === id)?.name ?? t('otherSection')}</h3>
-          <CourseResourceList {...props} grouped resources={resources.filter((item) => item.section_id === id)} />
-        </section>
-      ))}
-    </>
   )
 }

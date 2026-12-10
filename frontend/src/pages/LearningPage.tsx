@@ -2,7 +2,7 @@
 
 import { useWorkspaceState } from '@/lib/workspaceState'
 import { useState } from 'react'
-import { Link, useLocation, useNavigate } from 'react-router-dom'
+import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { ArrowRight, MessageCircleQuestion } from 'lucide-react'
 import { useT } from '@/i18n/useT'
 import { request, useApi } from '@/api'
@@ -11,7 +11,6 @@ import { AddonWidgetSlot } from '@/addons/AddonWidgetSlot'
 import { FocusTimerPanel } from '@/components/FocusTimerPanel'
 import { LearningTabs } from '@/components/LearningTabs'
 import { LearningStatusPanel } from '@/components/LearningStatusPanel'
-import { PracticePanel } from '@/components/PracticePanel'
 import { StudyBlocksPanel } from '@/components/StudyBlocksPanel'
 import { StudyCyclesPanel } from '@/components/StudyCyclesPanel'
 import { WeeklyLearningPanel } from '@/components/WeeklyLearningPanel'
@@ -26,18 +25,18 @@ import { queryClient } from '@/offlineCache'
 import type { LearningQuestions, Overview, PracticeItem, StudyBlock } from '@/types'
 import type { components } from '@/generated/api'
 import { focusPath } from '@/lib/learningFocus'
+import { nextAccepted } from '@/lib/plannedWork'
 import { ListPagination } from '@/components/ListPagination'
 import { extractApiErrorMessage } from '@/hooks/useApiMutation'
+import { LearningAreas } from './learning/LearningAreas'
+import { ReadyDecks } from './learning/ReadyDecks'
+import './study/decks.css'
 
 export function LearningPage() {
   const { t } = useT('learning')
   const { t: quality } = useT('quality')
   const { data, error, loading, updatedAt, reload } = useApi<LearningQuestions>('/api/learning/questions')
-  const {
-    data: practiceItems,
-    error: practiceError,
-    loading: practiceLoading,
-  } = useApi<PracticeItem[]>('/api/learning/practice')
+  const { data: practiceItems } = useApi<PracticeItem[]>('/api/learning/practice')
   const { data: cardStatus } = useApi<{ mode: string; due: number }>('/api/anki/study/status')
   const { data: overview } = useApi<Overview>('/api/overview')
   const { data: cycles } = useApi<components['schemas']['CycleView'][]>('/api/learning/cycles')
@@ -69,20 +68,8 @@ export function LearningPage() {
   const hasDueCards = cardStatus?.mode === 'integrated' && cardStatus.due > 0
   const hasPractice = Boolean(practiceItems?.length)
   const nextAssignment = overview?.deadlines.find((item) => item.course_id && item.assignment_id)
-  const now = Date.now()
-  const chronological = (a: string, b: string) => {
-    const first = Date.parse(a),
-      second = Date.parse(b)
-    const firstFuture = first >= now,
-      secondFuture = second >= now
-    return firstFuture !== secondFuture ? (firstFuture ? -1 : 1) : firstFuture ? first - second : second - first
-  }
-  const acceptedBlock = blocks
-    ?.filter((item) => item.status === 'accepted')
-    .sort((a, b) => chronological(a.starts_at, b.starts_at))[0]
-  const acceptedCycle = cycles
-    ?.filter((item) => item.status === 'accepted')
-    .sort((a, b) => chronological(a.ends_at, b.ends_at))[0]
+  const acceptedBlock = nextAccepted(blocks, (item) => item.starts_at)
+  const acceptedCycle = nextAccepted(cycles, (item) => item.ends_at)
   const nextAction = acceptedBlock
     ? {
         to: focusPath({ kind: 'block', id: acceptedBlock.id }),
@@ -109,7 +96,7 @@ export function LearningPage() {
           }
         : hasPractice
           ? {
-              to: '#learning-practice',
+              to: '/assessment#learning-practice',
               label: t('nextActionChoosePractice'),
               title: t('practiceTitle'),
               hint: t('practiceIntro'),
@@ -150,6 +137,12 @@ export function LearningPage() {
     }
   }
 
+  // Exercises moved to their own area; old links keep working.
+  if (location.hash === '#learning-practice' || new URLSearchParams(location.search).has('practice')) {
+    const courseId = Number(new URLSearchParams(location.search).get('course_id'))
+    return <Navigate replace to={`/assessment${courseId ? `?course_id=${courseId}` : ''}#learning-practice`} />
+  }
+
   return (
     <Shell title={t('pageTitle')} eyebrow={t('pageEyebrow')} cachedAt={updatedAt}>
       <LearningTabs />
@@ -170,6 +163,8 @@ export function LearningPage() {
           </Link>
         </Button>
       </section>
+      <LearningAreas cardStatus={cardStatus} exercises={practiceItems?.length ?? null} />
+      {cardStatus?.mode === 'integrated' && <ReadyDecks />}
       {(Boolean(cycles?.length) || Boolean(blocks?.length)) && (
         <div className="learning-focus-grid">
           {Boolean(cycles?.length) && <StudyCyclesPanel />}
@@ -177,15 +172,7 @@ export function LearningPage() {
         </div>
       )}
       <div className="learning-sections">
-        <div className="learning-column" id="learning-practice">
-          {(practiceLoading || practiceError || hasPractice) && (
-            <PracticePanel
-              courseId={
-                Number(new URLSearchParams(location.search).get('course_id')) || acceptedBlock?.course_id || undefined
-              }
-              previewLimit={new URLSearchParams(location.search).get('practice') === 'all' ? undefined : 5}
-            />
-          )}
+        <div className="learning-column">
           <Panel title={t('openQuestionsTitle')} action={<MessageCircleQuestion size={20} />}>
             <p className="muted-text mb-4">{t('openQuestionsCount', { count: openCount })}</p>
             <label className="mb-4 flex items-center gap-2 text-sm">

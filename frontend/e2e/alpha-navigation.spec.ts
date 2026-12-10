@@ -16,7 +16,7 @@ for (const theme of ['light', 'dark']) {
         width === 390
           ? navigation.locator('a:not([href="/more"])')
           : navigation.locator('.sidebar-group:not(.sidebar-courses):not(.sidebar-recents) a.nav-item')
-      await expect(core).toHaveText(['Heute', 'Kurse', 'Lernen', 'Notizen', 'Termine'])
+      await expect(core).toHaveText(['Heute', 'Kurse', 'Lernen', 'Notizen', 'Kalender', 'Fristen'])
       await expect(page.locator('.app-nav').getByRole('button', { name: 'Bibliothek' })).toHaveCount(0)
       const tools = page.locator('.more-tools')
       await expect(tools).not.toHaveAttribute('open', '')

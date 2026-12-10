@@ -7,7 +7,9 @@ import { studyDuePath, type StudyDueResponse } from '@/studyTypes'
 /** URL strings are complete TanStack key elements; a global key is no prefix for scoped URLs. */
 export function isStudyReadKey(key: QueryKey): boolean {
   return (
-    key[0] === 'api' && typeof key[1] === 'string' && /^\/api\/anki\/study\/(?:status|stats|due)(?:\?|$)/.test(key[1])
+    key[0] === 'api' &&
+    typeof key[1] === 'string' &&
+    /^\/api\/anki\/study\/(?:status|stats|due|decks)(?:\?|$)/.test(key[1])
   )
 }
 

@@ -24,6 +24,35 @@ test('Rückmeldung zeigt offenen Status und Frist nach lesendem Abgleich', async
     checked = true
     return route.fulfill({ json: { rows: [enrollment], warnings: [] } })
   })
+  await page.route('**/api/deadlines/overview', (route) =>
+    route.fulfill({
+      json: {
+        groups: checked
+          ? [
+              {
+                id: 'later',
+                total: 1,
+                items: [
+                  {
+                    key: 'deadline:17',
+                    title: 'Rückmeldung: Fiktives Semester',
+                    due_at: enrollment.deadline_at,
+                    course_id: null,
+                    course_name: null,
+                    assignment_id: null,
+                    deadline_id: 17,
+                    url: null,
+                    status: 'not_started',
+                    origin: null,
+                    needs_confirmation: false,
+                  },
+                ],
+              },
+            ]
+          : [],
+      },
+    }),
+  )
   await page.route('**/api/deadlines', (route) =>
     route.fulfill({
       json: {
@@ -55,7 +84,5 @@ test('Rückmeldung zeigt offenen Status und Frist nach lesendem Abgleich', async
   await page.locator('.deadline-sources > summary').click()
   await page.getByRole('button', { name: 'Rückmeldestatus prüfen' }).click()
   await expect(page.getByText('Noch offen')).toBeVisible()
-  await expect(
-    page.locator('.deadline-next').getByText('Rückmeldung: Fiktives Semester', { exact: true }),
-  ).toBeVisible()
+  await expect(page.locator('.deadline-row').getByText('Rückmeldung: Fiktives Semester', { exact: true })).toBeVisible()
 })

@@ -3,6 +3,7 @@ import { useLayoutEffect, useRef } from 'react'
 import { useLocation, useNavigate, useNavigationType } from 'react-router-dom'
 import { rememberWorkspace, workspaceValue } from '@/lib/workspaceState'
 import { recentHandle, rememberObject } from '@/lib/recentObjects'
+import { matchesShortcut } from '@/lib/shortcuts'
 
 type View = { x: number; y: number; focus: number; width?: number }
 const controls = 'a[href],button,input,select,textarea,[contenteditable="true"],[tabindex]:not(h1)'
@@ -53,23 +54,16 @@ export function WorkspaceNavigation() {
   const previousLocation = useRef(location)
   useLayoutEffect(() => {
     const onKey = (event: KeyboardEvent) => {
-      if (
-        !event.ctrlKey ||
-        event.metaKey ||
-        event.altKey ||
-        event.shiftKey ||
-        event.repeat ||
-        !['ArrowLeft', 'ArrowRight'].includes(event.key) ||
-        event.defaultPrevented
-      )
-        return
+      if (event.repeat || event.defaultPrevented) return
+      const back = matchesShortcut(event, 'history.back')
+      if (!back && !matchesShortcut(event, 'history.forward')) return
       if (
         event.target instanceof Element &&
         event.target.closest('input,textarea,select,[contenteditable],[role="textbox"],[role="dialog"]')
       )
         return
       event.preventDefault()
-      navigate(event.key === 'ArrowLeft' ? -1 : 1)
+      navigate(back ? -1 : 1)
     }
     document.addEventListener('keydown', onKey)
     return () => document.removeEventListener('keydown', onKey)
@@ -89,7 +83,13 @@ export function WorkspaceNavigation() {
       previous.pathname === '/activity' &&
       location.pathname === '/activity' &&
       previous.hash === location.hash
-    const passivePage = passiveFilter || passiveReaderPage(previous, location, action)
+    // Typing on the results page rewrites its address; the field keeps the focus.
+    const passiveSearch =
+      action === 'REPLACE' &&
+      location.state?.searchSync === true &&
+      previous.pathname === '/search' &&
+      location.pathname === '/search'
+    const passivePage = passiveFilter || passiveSearch || passiveReaderPage(previous, location, action)
     previousLocation.current = location
     const key = `history:${location.pathname}${location.search}${location.hash}:${location.key}`
     const restoredKey = location.state?.workspaceTabRestoreKey

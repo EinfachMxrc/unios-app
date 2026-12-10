@@ -9,6 +9,7 @@ from sqlalchemy import text
 from sqlalchemy.orm import Session
 
 from app.config import Settings
+from app.db.codes import JOT_PREFIX, parse_code
 from app.db.models import Course, Jot, Note, utc_now
 from app.db.trash import INCLUDE_TRASHED
 from app.intake.smart_capture import triage
@@ -98,16 +99,31 @@ def assign(session: Session, jot_id: str, *, course_id: int | None, note_id: str
     return jot
 
 
+_HIT_FIELDS = """j.id, 'JOT-' || j.number AS code, j.kind, j.course_id, c.name AS course_name,
+               s.name AS semester_name, j.note_id, j.created_at"""
+
+
 def search_jots(session: Session, query: str, *, course_id: int | None = None,
                 semester_id: int | None = None, limit: int = 50) -> list[dict]:
     from app.extract.search import search_expression
 
-    expression = search_expression(query)
+    code = parse_code(query)
+    if code is not None and code[0] == JOT_PREFIX:
+        rows = session.execute(text(f"""
+            SELECT {_HIT_FIELDS}, substr(j.body, 1, 200) AS excerpt
+            FROM jots AS j
+            LEFT JOIN courses AS c ON c.id = j.course_id
+            LEFT JOIN semesters AS s ON s.id = c.semester_id
+            WHERE j.number = :number AND j.deleted_at IS NULL
+              AND (:course_id IS NULL OR c.id = :course_id)
+              AND (:semester_id IS NULL OR s.id = :semester_id)
+        """), {"number": code[1], "course_id": course_id, "semester_id": semester_id}).mappings().all()
+        return [dict(row) for row in rows]
+    expression = search_expression(query, prefix=True)
     if not expression:
         return []
-    rows = session.execute(text("""
-        SELECT j.id, j.kind, j.course_id, c.name AS course_name,
-               s.name AS semester_name, j.note_id, j.created_at,
+    rows = session.execute(text(f"""
+        SELECT {_HIT_FIELDS},
                snippet(jots_fts, 1, '【', '】', '…', 18) AS excerpt
         FROM jots_fts
         JOIN jots AS j ON j.id = jots_fts.jot_id

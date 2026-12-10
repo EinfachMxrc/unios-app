@@ -2,21 +2,18 @@
 
 import { expect, test } from './fixtures'
 
-test('deadline views share the same records and palette opens an exact PDF page', async ({ page }) => {
+test('the deadline list groups by due date and the palette opens an exact PDF page', async ({ page }) => {
   await page.goto('/deadlines')
-  await page.locator('.deadline-page-switch').getByRole('button', { name: 'Abgaben', exact: true }).click()
-  const views = page.locator('.view-switch[aria-label="Fristenansicht"]')
-  await expect(page.getByRole('button', { name: 'Tabelle' })).toHaveAttribute('aria-pressed', 'true')
-  await page.getByRole('button', { name: 'Board' }).click()
-  await expect(page.getByRole('button', { name: 'Board' })).toHaveAttribute('aria-pressed', 'true')
-  await page.getByRole('button', { name: 'Zeitleiste' }).click()
-  await expect(page.getByRole('button', { name: 'Zeitleiste' })).toHaveAttribute('aria-pressed', 'true')
-  await views.getByRole('button', { name: 'Kalender', exact: true }).click()
-  await expect(views.getByRole('button', { name: 'Kalender', exact: true })).toHaveAttribute('aria-pressed', 'true')
+  const group = page.getByRole('region', { name: 'Fristen nach Fälligkeit' }).locator('h2 button').first()
+  await expect(group).toBeVisible()
+  await group.click()
+  await expect(group).toHaveAttribute('aria-expanded', 'false')
+  await group.click()
+  await expect(group).toHaveAttribute('aria-expanded', 'true')
 
   await page.keyboard.press('Control+k')
-  await page.getByRole('textbox', { name: 'Befehl suchen' }).fill('Rekursionstiefe')
-  const hit = page.getByRole('button', { name: /04_Schleifen.pdf.*Folie\/Seite 2/ })
+  await page.getByRole('combobox', { name: 'Suchen', exact: true }).fill('Rekursionstiefe')
+  const hit = page.getByRole('option', { name: /04_Schleifen.pdf.*Seite 2/ })
   await expect(hit).toBeVisible()
   await hit.click()
   await expect(page).toHaveURL(/\/material\/\d+\?page=2/)

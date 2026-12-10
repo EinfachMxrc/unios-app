@@ -11,10 +11,13 @@ import { LearningTabs } from '@/components/LearningTabs'
 import { Button } from '@/components/ui/button'
 import { Empty, Failure, Loading } from '@/components/State'
 import { OralAnswer } from '@/components/OralAnswer'
+import { useAnchorScroll } from '@/hooks/useAnchorScroll'
 import { AssessmentInline, AssessmentQuestion } from '@/components/AssessmentQuestion'
+import { PinButton } from '@/components/PinButton'
 import type { CoursesResponse } from '@/types'
 import type { AssessmentKind, AssessmentTask, Exam } from './assessmentTypes'
 import { extractApiErrorMessage } from '@/hooks/useApiMutation'
+import { PracticeArea } from './learning/PracticeArea'
 import './AssessmentPage.css'
 
 const kinds: AssessmentKind[] = [
@@ -68,6 +71,8 @@ export function AssessmentPage() {
     reload: reloadTask,
   } = useApi<AssessmentTask>(`${base}/tasks/${id}`, { enabled: !!id, refetchInterval: id ? 3000 : undefined })
   const { data: runningExams } = useApi<{ exams: Exam[] }>(`${base}/exams`, { refetchInterval: 5000 })
+  // Practice deep links point below the heading; scroll once the page has its content.
+  useAnchorScroll(Boolean(tasks))
   const {
     data: exam,
     error: examError,
@@ -159,6 +164,7 @@ export function AssessmentPage() {
         )}
         {message && <p role="status">{message}</p>}
         {error && <Failure message={error} />}
+        {!id && !examId && <PracticeArea courseId={Number(params.get('course_id')) || Number(course) || null} />}
         {taskError && <Failure message={taskError} />}
         {!examId && !!runningExams?.exams.length && (
           <section className="assessment-exam-bar">
@@ -631,6 +637,7 @@ function AssessmentWorkspace({ task, exam, reload }: { task: AssessmentTask; exa
         </span>
         <h2>{task.title}</h2>
         {task.topic && !examRunning && <p className="muted-text">{task.topic}</p>}
+        {!examRunning && <PinButton kind="assessment_task" id={task.id} showLabel />}
       </header>
       {task.status === 'proposed' && (
         <section className="assessment-proposal">

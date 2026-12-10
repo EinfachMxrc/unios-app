@@ -135,6 +135,14 @@ export const COGNATE_WORDS = new Set(
     'Mo',
     'Fr',
     'Sa',
+    // Settings: the same word, unit or key cap in both languages.
+    'Editor',
+    'Navigation',
+    'App',
+    'Normal',
+    'px',
+    'Alt',
+    'Esc',
   ].map((word) => word.toLocaleLowerCase('en-US')),
 )
 

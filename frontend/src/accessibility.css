@@ -26,13 +26,18 @@
   outline: 3px solid var(--app-accent, #22768a);
   outline-offset: 3px;
 }
-/* The palette field fills its whole row; the row shows focus with an accent underline instead of a box around the text. */
-.command-input:focus-visible,
-.command-item:focus-visible {
+/* The search field fills its whole row, so a box around the text would be noise: the caret marks the focus, and the
+   results page also tints the border of the card around it. */
+.search-field input:focus-visible {
   outline: none;
 }
 .command-search:has(.command-input:focus-visible) {
   box-shadow: inset 0 -2px 0 var(--app-accent);
+}
+/* A note title is the head of its page; focus shows as an underline instead of a box. */
+.note-form .note-title-input:focus-visible {
+  outline: none;
+  box-shadow: 0 2px 0 var(--app-accent);
 }
 html[data-high-contrast='true'] {
   --app-muted: #303030;

@@ -1,9 +1,10 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """Metadata queries only: no file reads or full version histories."""
-from sqlalchemy import and_, func, or_, select
+from sqlalchemy import and_, bindparam, func, or_, select, text
 from sqlalchemy.orm import aliased
 
 from app.courses.classification import teaching_courses
+from app.db.codes import NOTE_PREFIX, parse_code
 from app.db.models import (
     Announcement,
     Assignment,
@@ -16,6 +17,13 @@ from app.db.models import (
     SectionGroupAssignment,
     Semester,
 )
+
+
+def _german_order(column):
+    """Case-insensitive order with umlauts next to their base letter (SQLite lowers ASCII only)."""
+    for letter, base in (('Ä', 'a'), ('Ö', 'o'), ('Ü', 'u'), ('ä', 'a'), ('ö', 'o'), ('ü', 'u')):
+        column = func.replace(column, letter, base)
+    return func.lower(column)
 
 
 def page(query, session, offset, limit):
@@ -45,17 +53,33 @@ class CatalogRepository:
                                                           .order_by(Announcement.created_at.desc()))),
                     'semesters': list(session.scalars(select(Semester).order_by(Semester.id.desc())))}
 
-    def note_page(self, course_id, offset, limit, query):
+    def note_page(self, course_id, offset, limit, query, sort, descending):
         with self.factory() as session:
-            rows, info = self.notes(session, course_id, offset, limit, query)
+            rows, info = self.notes(session, course_id, offset, limit, query, sort, descending)
             courses = list(session.scalars(select(Course).where(teaching_courses()).order_by(Course.name)))
-            return rows, courses, info
+            return rows, courses, self.previews(session, [row[0].id for row in rows]), info
 
-    def jot_page(self, course_id, offset, limit, jot_id):
+    @staticmethod
+    def previews(session, note_ids):
+        """The start of each current text, from the search index instead of the revision files."""
+        if not note_ids:
+            return {}
+        statement = text('SELECT note_id, substr(body, 1, 600) FROM notes_fts WHERE note_id IN :ids').bindparams(
+            bindparam('ids', expanding=True))
+        return {note_id: body for note_id, body in session.execute(statement, {'ids': note_ids})}
+
+    def jot_page(self, course_id, offset, limit, jot_id, preset, since):
         with self.factory() as session:
             statement = select(Jot).order_by(Jot.created_at.desc(), Jot.id)
             if course_id is not None:
                 statement = statement.where(Jot.course_id == course_id)
+            presets = {'open': [Jot.incorporated_at.is_(None)], 'incorporated': [Jot.incorporated_at.is_not(None)],
+                       'week': [] if since is None else [Jot.created_at >= since], 'all': []}
+            counts = {name: session.scalar(select(func.count()).select_from(
+                statement.where(*conditions).order_by(None).subquery())) for name, conditions in presets.items()}
+            # A deep link shows its entry whichever preset is selected.
+            if jot_id is None:
+                statement = statement.where(*presets[preset])
             if jot_id is not None:
                 statement = statement.where(Jot.id == jot_id)
             selected, info = page(statement, session, offset, limit)
@@ -65,7 +89,7 @@ class CatalogRepository:
             courses = list(session.scalars(select(Course).where(teaching_courses()).order_by(Course.name)))
             notes = session.execute(select(Note, Course.name).join(Course)
                                     .order_by(Note.updated_at.desc(), Note.id)).all()
-            return rows, tasks, courses, notes, info
+            return rows, tasks, courses, notes, counts, info
 
     def materials(self, session, course_id, offset, limit, query='', resource_id=None):
         statement = select(Resource).outerjoin(CourseSection).where(Resource.course_id == course_id)
@@ -96,13 +120,20 @@ class CatalogRepository:
                                     newer.version > ResourceVersion.version).exists()))
         return resources, list(versions), info
 
-    def notes(self, session, course_id, offset, limit, query=''):
-        statement = select(Note, Course.name).join(Course).order_by(Note.updated_at.desc(), Note.id)
+    def notes(self, session, course_id, offset, limit, query='', sort='updated', descending=True):
+        column = {'title': _german_order(Note.title), 'course': _german_order(Course.name),
+                  'updated': Note.updated_at}[sort]
+        order = column.desc() if descending else column.asc()
+        statement = select(Note, Course.name).join(Course).order_by(order, Note.updated_at.desc(), Note.id)
         if course_id is not None:
             statement = statement.where(Note.course_id == course_id)
         if query:
             pattern = '%' + query.replace('\\', '\\\\').replace('%', '\\%').replace('_', '\\_') + '%'
-            statement = statement.where(Note.title.ilike(pattern, escape='\\'))
+            matches = Note.title.ilike(pattern, escape='\\')
+            code = parse_code(query)
+            if code is not None and code[0] == NOTE_PREFIX:
+                matches = or_(matches, Note.number == code[1])
+            statement = statement.where(matches)
         return page(statement, session, offset, limit)
 
     def versions(self, resource_id, offset, limit):

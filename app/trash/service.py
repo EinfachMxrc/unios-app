@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-"""Putting notes and quick captures in the trash, bringing them back, erasing them.
+"""Putting notes, quick captures and tasks in the trash, bringing them back, erasing them.
 
 Trashing keeps everything (revisions, files, links) and only takes the item out
 of sight: ``deleted_at`` hides it from ORM queries (app.db.trash) and its
@@ -17,13 +17,23 @@ from sqlalchemy import delete, select, text, update
 from sqlalchemy.orm import Session
 
 from app.config import Settings
-from app.db.models import Course, Jot, LinkEdge, Note, NoteVersion, VoiceMemo, utc_now
+from app.db.models import (
+    Course,
+    Jot,
+    LinkEdge,
+    Note,
+    NoteVersion,
+    Task,
+    VoiceMemo,
+    utc_now,
+)
 from app.db.trash import INCLUDE_TRASHED
 from app.files.localpath import resolve_local
 from app.notes.store import NoteMissing, read_note
 from app.notes.wikilinks import refresh_incoming_wikilinks, sync_wikilinks
+from app.pins import repository as pins
 
-TrashKind = Literal["note", "jot"]
+TrashKind = Literal["note", "jot", "task"]
 
 
 class TrashMissing(LookupError):
@@ -84,10 +94,15 @@ def erase_note(session: Session, settings: Settings, note_id: str) -> None:
     folders = _note_folders(settings, session, note)
     session.execute(update(Jot).where(Jot.note_id == note_id).values(note_id=None)
                     .execution_options(**INCLUDE_TRASHED))
+    # The worked-in text goes with the note, so those quick notes are open again.
+    session.execute(update(Jot).where(Jot.incorporated_note_id == note_id)
+                    .values(incorporated_at=None, incorporated_note_id=None)
+                    .execution_options(**INCLUDE_TRASHED))
     session.execute(delete(LinkEdge).where(
         ((LinkEdge.from_type == "note") & (LinkEdge.from_id == note_id)) |
         ((LinkEdge.to_type == "note") & (LinkEdge.to_id == note_id))))
     session.execute(delete(NoteVersion).where(NoteVersion.note_id == note_id))
+    pins.remove(session, "note", note_id)
     session.delete(note)
     session.commit()
     # Files go last: a failed commit must not leave a note without its text.
@@ -120,7 +135,68 @@ def erase_jot(session: Session, jot_id: str) -> None:
     session.execute(delete(LinkEdge).where(
         ((LinkEdge.from_type == "jot") & (LinkEdge.from_id == jot_id)) |
         ((LinkEdge.to_type == "jot") & (LinkEdge.to_id == jot_id))))
+    pins.remove(session, "jot", jot_id)
     session.delete(jot)
+    session.commit()
+
+
+def trash_task(session: Session, task_id: str) -> Task:
+    """Subtasks go along; the shared timestamp marks what belongs together."""
+    task = session.get(Task, task_id)
+    if task is None:
+        raise TrashMissing("Aufgabe nicht gefunden")
+    now = utc_now()
+    for item in [task, *session.scalars(select(Task).where(Task.parent_id == task_id))]:
+        item.deleted_at = now
+        item.revision += 1
+    session.commit()
+    return task
+
+
+def _subtasks(session: Session, task_id: str) -> list[Task]:
+    return list(session.scalars(select(Task).where(Task.parent_id == task_id)
+                                .execution_options(**INCLUDE_TRASHED)))
+
+
+def _trashed_task(session: Session, task_id: str) -> Task:
+    task = session.get(Task, task_id, execution_options=INCLUDE_TRASHED)
+    if task is None or task.deleted_at is None:
+        raise TrashMissing("Aufgabe liegt nicht im Papierkorb")
+    return task
+
+
+def restore_task(session: Session, task_id: str) -> Task:
+    task = _trashed_task(session, task_id)
+    if task.parent_id is not None:
+        parent = session.get(Task, task.parent_id, execution_options=INCLUDE_TRASHED)
+        if parent is None or parent.deleted_at is not None:
+            # Its parent stays in the trash, so the subtask comes back on its own.
+            task.parent_id = None
+    together = [item for item in _subtasks(session, task_id) if item.deleted_at == task.deleted_at]
+    for item in [task, *together]:
+        item.deleted_at = None
+        item.revision += 1
+    session.commit()
+    return task
+
+
+def erase_task(session: Session, task_id: str) -> None:
+    task = _trashed_task(session, task_id)
+    erased_ids = [task_id]
+    for item in _subtasks(session, task_id):
+        if item.deleted_at == task.deleted_at:
+            erased_ids.append(item.id)
+            pins.remove(session, "task", item.id)
+            session.delete(item)
+        else:
+            # Deleted earlier on its own: it keeps its place in the trash.
+            item.parent_id = None
+    session.flush()
+    pins.remove(session, "task", task_id)
+    session.execute(delete(LinkEdge).where(
+        ((LinkEdge.from_type == "task") & (LinkEdge.from_id.in_(erased_ids))) |
+        ((LinkEdge.to_type == "task") & (LinkEdge.to_id.in_(erased_ids)))))
+    session.delete(task)
     session.commit()
 
 
@@ -141,6 +217,17 @@ def trash_items(session: Session) -> list[dict]:
                                        "course_id": jot.course_id,
                                        "course_name": courses.get(jot.course_id) if jot.course_id else None,
                                        "deleted_at": jot.deleted_at}))
+    tasks = session.scalars(select(Task).where(Task.deleted_at.is_not(None))
+                            .execution_options(**INCLUDE_TRASHED)).all()
+    removed_at = {task.id: task.deleted_at for task in tasks}
+    for task in tasks:
+        assert task.deleted_at is not None  # the query selects trashed tasks only
+        if task.parent_id is not None and removed_at.get(task.parent_id) == task.deleted_at:
+            continue  # listed and restored with its parent
+        items.append((task.deleted_at, {"kind": "task", "id": task.id, "title": task.title,
+                                        "course_id": task.course_id,
+                                        "course_name": courses.get(task.course_id) if task.course_id else None,
+                                        "deleted_at": task.deleted_at}))
     return [item for _, item in sorted(items, key=lambda pair: pair[0], reverse=True)]
 
 
@@ -149,6 +236,8 @@ def empty_trash(session: Session, settings: Settings) -> int:
     for item in trash_items(session):
         if item["kind"] == "note":
             erase_note(session, settings, item["id"])
+        elif item["kind"] == "task":
+            erase_task(session, item["id"])
         else:
             erase_jot(session, item["id"])
         erased += 1

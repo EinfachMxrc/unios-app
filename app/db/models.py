@@ -4,6 +4,7 @@ from datetime import UTC, date, datetime
 
 from sqlalchemy import (
     JSON,
+    BigInteger,
     Boolean,
     Date,
     DateTime,
@@ -12,8 +13,12 @@ from sqlalchemy import (
     String,
     Text,
     UniqueConstraint,
+    event,
+    text,
 )
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
+
+from app.db.codes import JOT_PREFIX, NOTE_PREFIX, format_code
 
 
 def utc_now() -> datetime:
@@ -183,6 +188,12 @@ class Note(Base):
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now)
     # Set while the note sits in the trash; queries hide it (app.db.trash).
     deleted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), index=True)
+    # Assigned on insert from entry_counters and never reused; shown as NOT-<number>.
+    number: Mapped[int | None] = mapped_column(Integer, unique=True, index=True)
+
+    @property
+    def code(self) -> str | None:
+        return format_code(NOTE_PREFIX, self.number)
 
 
 class NoteVersion(Base):
@@ -208,6 +219,72 @@ class Jot(Base):
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now)
     # Set while the capture sits in the trash; queries hide it (app.db.trash).
     deleted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), index=True)
+    # Assigned on insert from entry_counters and never reused; shown as JOT-<number>.
+    number: Mapped[int | None] = mapped_column(Integer, unique=True, index=True)
+    # Set once the capture was worked into a note ("eingearbeitet"). That note is
+    # kept apart from note_id, which stays the student's own assignment.
+    incorporated_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), index=True)
+    incorporated_note_id: Mapped[str | None] = mapped_column(String(36))
+
+    @property
+    def code(self) -> str | None:
+        return format_code(JOT_PREFIX, self.number)
+
+
+class EntryCounter(Base):
+    """The last number handed out per prefix, so erased entries never free theirs."""
+
+    __tablename__ = "entry_counters"
+    prefix: Mapped[str] = mapped_column(String(8), primary_key=True)
+    last_number: Mapped[int] = mapped_column(Integer)
+
+
+def _number_entries(model: type[Note] | type[Jot], prefix: str) -> None:
+    @event.listens_for(model, "before_insert")
+    def assign_number(mapper, connection, target) -> None:
+        if target.number is None:
+            target.number = connection.execute(text(
+                "INSERT INTO entry_counters(prefix, last_number) VALUES (:prefix, 1) "
+                "ON CONFLICT(prefix) DO UPDATE SET last_number = last_number + 1 RETURNING last_number"
+            ), {"prefix": prefix}).scalar_one()
+
+
+_number_entries(Note, NOTE_PREFIX)
+_number_entries(Jot, JOT_PREFIX)
+
+
+class Task(Base):
+    """Something the student writes down themselves; university assignments stay separate."""
+
+    __tablename__ = "tasks"
+    id: Mapped[str] = mapped_column(String(36), primary_key=True)
+    title: Mapped[str] = mapped_column(String(300))
+    notes: Mapped[str] = mapped_column(Text, default="")
+    status: Mapped[str] = mapped_column(String(10), default="open", index=True)
+    due_on: Mapped[date | None] = mapped_column(Date)
+    course_id: Mapped[int | None] = mapped_column(ForeignKey("courses.id"), index=True)
+    # A subtask points at its parent; subtasks do not have subtasks of their own.
+    parent_id: Mapped[str | None] = mapped_column(ForeignKey("tasks.id"), index=True)
+    # Manual order among the tasks that share a parent.
+    position: Mapped[int] = mapped_column(Integer, default=0)
+    labels: Mapped[list[str]] = mapped_column(JSON, default=list)
+    revision: Mapped[int] = mapped_column(Integer, default=1)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now)
+    completed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    # Set while the task sits in the trash; queries hide it (app.db.trash).
+    deleted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), index=True)
+
+
+class Pin(Base):
+    """One entry the student pinned. The entry itself stays where it lives."""
+
+    __tablename__ = "pins"
+    __table_args__ = (UniqueConstraint("object_type", "object_id"),)
+    id: Mapped[int] = mapped_column(primary_key=True)
+    object_type: Mapped[str] = mapped_column(String(30))
+    object_id: Mapped[str] = mapped_column(String(80))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now)
 
 
 class StudyJournalDay(Base):
@@ -379,6 +456,53 @@ class Assignment(Base):
     removed_upstream: Mapped[bool] = mapped_column(Boolean, default=False)
 
 
+class AssignmentSubmission(Base):
+    """The learner's own hand-in state as last read from the university. Read only."""
+
+    __tablename__ = "assignment_submissions"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    assignment_id: Mapped[int] = mapped_column(ForeignKey("assignments.id"), unique=True)
+    status: Mapped[str] = mapped_column(String(20))
+    grade: Mapped[str | None] = mapped_column(String(200))
+    feedback: Mapped[str | None] = mapped_column(Text)
+    submitted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    extension_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    checked_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now)
+
+
+class AssignmentAttachment(Base):
+    """A file the task description carries; the file itself is a normal resource."""
+
+    __tablename__ = "assignment_attachments"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    assignment_id: Mapped[int] = mapped_column(ForeignKey("assignments.id"), index=True)
+    resource_id: Mapped[int] = mapped_column(ForeignKey("resources.id"), unique=True)
+
+
+class CourseGradeItem(Base):
+    """One line of a course gradebook, mirrored from the university."""
+
+    __tablename__ = "course_grade_items"
+    __table_args__ = (UniqueConstraint("source", "source_key"),)
+    id: Mapped[int] = mapped_column(primary_key=True)
+    source: Mapped[str] = mapped_column(String(40))
+    source_key: Mapped[str] = mapped_column(String(200))
+    course_id: Mapped[int] = mapped_column(ForeignKey("courses.id"), index=True)
+    assignment_id: Mapped[int | None] = mapped_column(ForeignKey("assignments.id"))
+    item_type: Mapped[str] = mapped_column(String(20))
+    module: Mapped[str | None] = mapped_column(String(40))
+    name: Mapped[str] = mapped_column(String(500), default="")
+    grade: Mapped[str | None] = mapped_column(String(200))
+    grade_range: Mapped[str | None] = mapped_column(String(100))
+    percentage: Mapped[str | None] = mapped_column(String(50))
+    weight: Mapped[str | None] = mapped_column(String(50))
+    feedback: Mapped[str | None] = mapped_column(Text)
+    graded_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    position: Mapped[int] = mapped_column(Integer, default=0)
+    checked_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now)
+    removed_upstream: Mapped[bool] = mapped_column(Boolean, default=False)
+
+
 class Project(Base):
     __tablename__ = "projects"
     id: Mapped[int] = mapped_column(primary_key=True)
@@ -443,6 +567,18 @@ class SubmissionAttempt(Base):
     warning: Mapped[str | None] = mapped_column(Text)
 
 
+class AssignmentProgress(Base):
+    """The student's own hand-in status of an assignment; Moodle evidence only ever moves it forward."""
+
+    __tablename__ = "assignment_progress"
+    assignment_id: Mapped[int] = mapped_column(ForeignKey("assignments.id"), primary_key=True)
+    status: Mapped[str] = mapped_column(String(12))
+    # The confirmed Moodle state that was already known when the status was chosen.
+    evidence: Mapped[str | None] = mapped_column(String(12))
+    revision: Mapped[int] = mapped_column(Integer, default=1)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now)
+
+
 class Deadline(Base):
     __tablename__ = "deadlines"
     __table_args__ = (UniqueConstraint("source", "source_key"),)
@@ -494,6 +630,9 @@ class Announcement(Base):
     body: Mapped[str] = mapped_column(Text, default="")
     url: Mapped[str | None] = mapped_column(Text)
     created_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    forum_name: Mapped[str | None] = mapped_column(String(300))
+    author: Mapped[str | None] = mapped_column(String(200))
+    replies: Mapped[int | None] = mapped_column(Integer)
 
 
 class CalendarEvent(Base):
@@ -567,6 +706,19 @@ class Exam(Base):
     source_key: Mapped[str] = mapped_column(String(200), unique=True)
     title: Mapped[str] = mapped_column(String(500))
     exam_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    status: Mapped[str] = mapped_column(String(10), default="upcoming", server_default="upcoming")
+    location: Mapped[str | None] = mapped_column(String(200))
+    revision: Mapped[int] = mapped_column(Integer, default=1, server_default="1")
+    archived_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), index=True)
+
+
+class ExamDeck(Base):
+    """A flashcard deck the student studies for one exam. The name is kept for decks that disappear."""
+
+    __tablename__ = "exam_decks"
+    exam_id: Mapped[int] = mapped_column(ForeignKey("exams.id"), primary_key=True)
+    deck_id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
+    name: Mapped[str] = mapped_column(String(300))
 
 
 class ExamRegistration(Base):
@@ -604,6 +756,7 @@ class AcademicModule(Base):
     source_key: Mapped[str] = mapped_column(String(200))
     title: Mapped[str] = mapped_column(String(300))
     semester_id: Mapped[int | None] = mapped_column(ForeignKey("semesters.id"), index=True)
+    course_id: Mapped[int | None] = mapped_column(ForeignKey("courses.id"), index=True)
     ects_hundredths: Mapped[int] = mapped_column(Integer)
     grade_hundredths: Mapped[int | None] = mapped_column(Integer)
     weight_hundredths: Mapped[int | None] = mapped_column(Integer)
@@ -623,6 +776,23 @@ class AcademicModuleRevision(Base):
     revision: Mapped[int] = mapped_column(Integer)
     snapshot: Mapped[dict] = mapped_column(JSON)
     changed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now)
+
+
+class GradeComponent(Base):
+    """One graded part of a module (exam, project, paper) with its own weight in percent."""
+
+    __tablename__ = "grade_components"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    module_id: Mapped[int] = mapped_column(ForeignKey("academic_modules.id"), index=True)
+    exam_id: Mapped[int | None] = mapped_column(ForeignKey("exams.id"), index=True)
+    title: Mapped[str] = mapped_column(String(300))
+    weight_hundredths: Mapped[int | None] = mapped_column(Integer)
+    grade_hundredths: Mapped[int | None] = mapped_column(Integer)
+    revision: Mapped[int] = mapped_column(Integer, default=1)
+    history: Mapped[list[dict]] = mapped_column(JSON, default=list)
+    archived_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now)
 
 
 class SyncRun(Base):

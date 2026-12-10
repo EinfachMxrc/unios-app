@@ -2,23 +2,20 @@
 import { expect, test } from './fixtures'
 import { calendarNow } from './calendar-fixtures'
 
-test('saved schedule section keeps next deadline reachable and the timetable deep link intentional', async ({
-  page,
-}) => {
+test('the former timetable link opens the calendar and the deadline page remembers its view', async ({ page }) => {
   await page.clock.install({ time: new Date(calendarNow) })
+  await page.goto('/deadlines#timetable')
+  await expect(page).toHaveURL(/\/calendar$/)
+  await expect(page.locator('#timetable')).toBeVisible()
   await page.goto('/deadlines')
   const switcher = page.locator('.deadline-page-switch')
-  await expect(switcher.getByRole('button', { name: 'Kalender', exact: true })).toHaveAttribute('aria-pressed', 'true')
-  await expect(page.locator('.deadline-next')).toBeVisible()
-  await switcher.getByRole('button', { name: 'Abgaben', exact: true }).click()
-  await expect(page.getByRole('table', { name: 'Fristen als Tabelle' })).toBeVisible()
+  await expect(switcher.getByRole('button', { name: 'Fristen', exact: true })).toHaveAttribute('aria-pressed', 'true')
+  await switcher.getByRole('button', { name: 'Meine Aufgaben', exact: true }).click()
   await page.reload()
-  await expect(switcher.getByRole('button', { name: 'Abgaben', exact: true })).toHaveAttribute('aria-pressed', 'true')
-  await page.goto('/deadlines#timetable')
-  await expect(page.locator('#timetable')).toBeVisible()
-  await expect(switcher.getByRole('button', { name: 'Kalender', exact: true })).toHaveAttribute('aria-pressed', 'true')
-  await switcher.getByRole('button', { name: 'Abgaben', exact: true }).click()
-  await expect(page.getByRole('table', { name: 'Fristen als Tabelle' })).toBeVisible()
+  await expect(switcher.getByRole('button', { name: 'Meine Aufgaben', exact: true })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  )
 })
 
 test('secondary source failure is distinct from setup and does not block the main deadline', async ({ page }) => {
@@ -37,7 +34,7 @@ test('secondary source failure is distinct from setup and does not block the mai
   const failure = sources.getByRole('alert').filter({ hasText: 'Fixture source unavailable' })
   await expect(failure).toBeVisible()
   await expect(sources.getByRole('link', { name: 'PRIMUSS einrichten', exact: true })).toHaveCount(0)
-  await expect(page.locator('.deadline-next')).toBeVisible()
+  await expect(page.locator('.deadline-row').first()).toBeVisible()
   fail = false
   await failure.getByRole('button', { name: 'Daten erneut laden', exact: true }).click()
   await expect(sources.getByRole('link', { name: 'PRIMUSS einrichten', exact: true })).toBeVisible()
@@ -59,7 +56,7 @@ test.describe('coarse pointer targets', () => {
         }),
       ),
     )
-    await page.goto('/deadlines')
+    await page.goto('/calendar')
     const action = page.locator('.sidebar-course-toggle').first()
     await expect(action).toBeVisible()
     await expect(action).toHaveCSS('opacity', '1')

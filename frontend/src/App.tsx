@@ -38,8 +38,14 @@ import { JotOutboxSync } from '@/hooks/useJotOutbox'
 import { AnnotationOutboxSync } from '@/hooks/useAnnotationOutbox'
 import { StudySync } from '@/components/StudySync'
 import { CampusSyncIndicator } from '@/components/CampusSyncIndicator'
+const CalendarPage = lazyArea('calendar', () =>
+  import('@/pages/CalendarPage').then((module) => ({ default: module.CalendarPage })),
+)
 const DeadlinesPage = lazyArea('deadlines', () =>
   import('@/pages/DeadlinesPage').then((module) => ({ default: module.DeadlinesPage })),
+)
+const TaskPage = lazyArea('task', () =>
+  import('@/pages/tasks/TaskPage').then((module) => ({ default: module.TaskPage })),
 )
 const MarketplacePage = lazyArea('marketplace', () =>
   import('@/pages/MarketplacePage').then((module) => ({ default: module.MarketplacePage })),
@@ -58,6 +64,9 @@ const ActivityPage = lazyArea('activity', () =>
   import('@/pages/ActivityPage').then((module) => ({ default: module.ActivityPage })),
 )
 const TrashPage = lazyArea('trash', () => import('@/pages/TrashPage').then((module) => ({ default: module.TrashPage })))
+const PinnedPage = lazyArea('pinned', () =>
+  import('@/pages/PinnedPage').then((module) => ({ default: module.PinnedPage })),
+)
 import { NotFound } from '@/pages/NotFound'
 import { MorePage } from '@/pages/MorePage'
 import { SettingsPage } from '@/pages/SettingsPage'
@@ -94,9 +103,9 @@ import { useLanguageSync } from '@/i18n/useLanguageSync'
 import { useT } from '@/i18n/useT'
 import { isDesktopApp, openExternalUrl } from '@/lib/desktop'
 import { InAppLinks } from '@/components/InAppLinks'
+import { WhatsNew } from '@/components/WhatsNew'
 import { externalTarget } from '@/lib/inAppLinks'
 import '@/accessibility'
-import '@/components/Topbar.css'
 import '@/styles/application.css'
 import { ClientGate } from '@/components/ServerConnection'
 import { RecoveryModeGate, RuntimeVerifiedOnly } from '@/components/RecoveryModeGate'
@@ -121,10 +130,14 @@ const ProjectPage = lazyArea('project', () =>
 const GradesPage = lazyArea('grades', () =>
   import('@/pages/GradesPage').then((module) => ({ default: module.GradesPage })),
 )
+const ExamsPage = lazyArea('exams', () => import('@/pages/ExamsPage').then((module) => ({ default: module.ExamsPage })))
 const MailPage = lazyArea('mail', () => import('@/pages/MailPage').then((module) => ({ default: module.MailPage })))
 const StudyPage = lazyArea('study', () => import('@/pages/StudyPage').then((module) => ({ default: module.StudyPage })))
 const StudySessionPage = lazyArea('studySession', () =>
   import('@/pages/StudySessionPage').then((module) => ({ default: module.StudySessionPage })),
+)
+const DeckPage = lazyArea('studyDeck', () =>
+  import('@/pages/DeckPage').then((module) => ({ default: module.DeckPage })),
 )
 const AnalyticsPage = lazyArea('analytics', () =>
   import('@/pages/AnalyticsPage').then((module) => ({ default: module.AnalyticsPage })),
@@ -146,7 +159,9 @@ const pageElements: Record<string, ReactNode> = {
   learning: <LearningPage />,
   learningFocus: <FocusWorkspacePage />,
   notes: <NotesPage />,
+  calendar: <CalendarPage />,
   deadlines: <DeadlinesPage />,
+  task: <TaskPage />,
   inbox: <InboxPage />,
   search: <SearchPage />,
   jots: <JotsPage />,
@@ -162,6 +177,7 @@ const pageElements: Record<string, ReactNode> = {
   journal: <JournalPage />,
   digest: <DigestPage />,
   projects: <ProjectsPage />,
+  exams: <ExamsPage />,
   grades: <GradesPage />,
   mail: <MailPage />,
   mensa: <MensaPage />,
@@ -178,12 +194,14 @@ const pageElements: Record<string, ReactNode> = {
   system: <SystemPage />,
   activity: <ActivityPage />,
   trash: <TrashPage />,
+  pinned: <PinnedPage />,
   settings: <SettingsPage />,
   more: <MorePage />,
   course: <CoursePage />,
   material: <MaterialPage />,
   document: <DocumentPage />,
   studySession: <StudySessionPage />,
+  studyDeck: <DeckPage />,
   studyCards: <CardQueuePage manualOnly />,
   project: <ProjectPage />,
   addon: <AddonPage />,
@@ -281,6 +299,7 @@ function RoutedApp() {
         <InAppLinks />
         <WorkspaceTabsController />
         <WorkspaceNavigation />
+        <WhatsNew />
         <RouteBoundary>
           <Suspense fallback={<RouteLoading />}>
             <Routes>

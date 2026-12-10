@@ -8,7 +8,7 @@ from pydantic import BaseModel, Field
 from app.entities.schema import EntityKind, EntityRef, RelationKind
 from app.host.lease import HostCoordinator
 from app.links import service
-from app.links.service import LinkItemView, LinkTargetView
+from app.links.service import ContextItemView, LinkItemView, LinkTargetView
 
 
 class LinkInput(BaseModel):
@@ -31,6 +31,11 @@ def links_router(factory, coordinator: HostCoordinator) -> APIRouter:
     def get_target(kind: EntityKind, object_id: str):
         with factory() as session:
             return service.target(session, EntityRef(type=kind, id=object_id))
+
+    @router.get("/{kind}/{object_id}/context", response_model=list[ContextItemView])
+    def get_context(kind: EntityKind, object_id: str):
+        with factory() as session:
+            return service.context(session, EntityRef(type=kind, id=object_id))
 
     @router.get("/{kind}/{object_id}", response_model=list[LinkItemView])
     def get_links(kind: EntityKind, object_id: str):

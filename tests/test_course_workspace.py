@@ -53,7 +53,7 @@ def test_download_is_not_attendance_and_inactive_preserves_history(settings, fac
         session.commit()
     app = FastAPI()
     app.include_router(journal_router(settings, factory, coordinator))
-    app.include_router(course_router(factory, coordinator))
+    app.include_router(course_router(settings, factory, coordinator))
     client = TestClient(app)
     day = client.get("/api/journal/2026-09-30").json()
     assert len(day["materials"]) == 1

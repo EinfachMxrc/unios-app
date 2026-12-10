@@ -35,7 +35,7 @@ const courses = [
   },
 ]
 const layout = {
-  version: 1 as const,
+  version: 2 as const,
   workspace: ids,
   library: [],
   courseOrder: [],

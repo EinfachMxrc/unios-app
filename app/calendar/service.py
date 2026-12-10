@@ -191,9 +191,9 @@ class TimetableService:
             self.repository.stop(self.source, self.coordinator)
             self.store.save({"institution": self.settings.institution_slug, "subscribed": False})
 
-    def events(self, day: date) -> list[dict]:
+    def events(self, day: date, days: int = 7) -> list[dict]:
         start = datetime.combine(day, time.min, self.settings.timezone).astimezone(UTC)
-        end = datetime.combine(day + timedelta(days=7), time.min, self.settings.timezone).astimezone(UTC)
+        end = datetime.combine(day + timedelta(days=days), time.min, self.settings.timezone).astimezone(UTC)
         return self.edits.events(start, end, self.selection)
 
     def slots(self) -> list[dict]:

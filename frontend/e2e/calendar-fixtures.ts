@@ -70,3 +70,26 @@ export const calendarDeadlines = {
   courses: { '1': 'Mathematik', '2': 'Programmieren', '3': 'Digitale Systeme' },
   events: [],
 }
+
+/** The same due dates as the grouped list returns them; the calendar marks them on their days. */
+export const calendarOverview = {
+  groups: [
+    {
+      id: 'later',
+      total: calendarDeadlines.deadlines.length,
+      items: calendarDeadlines.deadlines.map((item) => ({
+        key: `deadline:${item.id}`,
+        title: item.title,
+        due_at: item.due_at,
+        course_id: item.course_id,
+        course_name: item.course_id ? calendarDeadlines.courses[String(item.course_id) as '1' | '2' | '3'] : null,
+        assignment_id: null,
+        deadline_id: item.id,
+        url: null,
+        status: 'not_started',
+        origin: null,
+        needs_confirmation: false,
+      })),
+    },
+  ],
+}

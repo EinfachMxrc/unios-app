@@ -15,6 +15,7 @@ from sqlalchemy.orm import Session
 
 from app.anki import study_undo_repository
 from app.anki.collection import open_collection
+from app.anki.study_faces import editable_faces, next_intervals
 from app.anki.study_review_receipts import (
     NativeReviewIdentity,
     NativeReviewReceipt,
@@ -58,6 +59,7 @@ def card_data(col: Collection, card_id: int, last_review_ms: int | None) -> dict
     return {
         "id": int(card.id), "note_id": int(note.id),
         "_source_identity": source_identity,
+        "editable": editable_faces(note),
         "front_html": card.question(), "back_html": card.answer(),
         "deck": col.decks.name(card.did), "tags": list(note.tags),
         "due": card.due, "queue": card.queue,
@@ -172,7 +174,8 @@ class StudyCollection:
 
     def cards(self, ids: Sequence[int]) -> list[dict[str, Any]]:
         reviews = last_review_ms_batch(self._col, ids)
-        return [card_data(self._col, card_id, reviews.get(card_id)) for card_id in ids]
+        return [{**card_data(self._col, card_id, reviews.get(card_id)),
+                 "intervals": next_intervals(self._col, card_id)} for card_id in ids]
 
     def summary(self) -> dict[str, Any]:
         return collection_counts(self._col)

@@ -7,7 +7,7 @@ test('modules disappear everywhere and technical details require advanced view',
   await page.getByRole('main').getByRole('link', { name: 'Einstellungen' }).click()
   await expect(page.getByRole('heading', { name: 'Einstellungen' })).toBeVisible()
   await page.getByRole('switch', { name: 'Kurse' }).click()
-  await page.getByRole('switch', { name: 'Termine' }).click()
+  await page.getByRole('switch', { name: 'Kalender und Fristen' }).click()
   await page.getByRole('switch', { name: 'Hinweise' }).click()
   await page.getByRole('switch', { name: 'Suche' }).click()
   // The simple default has four primary destinations. Disabling courses

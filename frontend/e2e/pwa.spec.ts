@@ -87,19 +87,15 @@ test('the private read cache keeps study pages available offline without saving 
   await expectPersisted(page, 'api:/api/overview')
   await page.goto('/courses')
   await expect(page.getByRole('link', { name: /Programmieren 1/ }).first()).toBeVisible()
-  await expectPersisted(page, 'api:/api/courses?all_semesters=false&include_inactive=false')
+  await expectPersisted(page, 'api:/api/course-overview')
   await page.goto('/courses/1')
   await expect(page.getByRole('heading', { name: 'Programmieren 1' })).toBeVisible()
   await expectPersisted(page, 'api:/api/courses/1')
   await page.goto('/deadlines')
-  await page.getByRole('button', { name: 'Abgaben', exact: true }).click()
-  await expect(
-    page.getByLabel('Fristen als Tabelle').getByRole('button', { name: 'Schleifen üben', exact: true }),
-  ).toBeVisible()
-  await expectPersisted(page, 'api:/api/deadlines')
+  await expect(page.locator('.deadline-row-title').first()).toBeVisible()
+  await expectPersisted(page, 'api:/api/deadlines/overview')
   await page.goto('/search?q=Rekursionstiefe')
   await expect(page.locator('.search-result').first()).toBeVisible()
-  await expectPersisted(page, 'api:/api/search?q=Rekursionstiefe')
   await expectPersisted(page, 'api:/api/search/offline-index')
   await page.goto('/system')
   await expect(page.getByRole('heading', { name: 'System', exact: true })).toBeVisible()
@@ -125,10 +121,9 @@ test('the private read cache keeps study pages available offline without saving 
     .toEqual(
       expect.arrayContaining([
         'api:/api/overview',
-        'api:/api/courses?all_semesters=false&include_inactive=false',
+        'api:/api/course-overview',
         'api:/api/courses/1',
-        'api:/api/deadlines',
-        'api:/api/search?q=Rekursionstiefe',
+        'api:/api/deadlines/overview',
         'api:/api/search/offline-index',
       ]),
     )
@@ -168,16 +163,15 @@ test('the private read cache keeps study pages available offline without saving 
   await expect(page.locator('.search-result').first()).toBeVisible()
   await expect(page.getByText(/Offline – Stand: \d{2}\.\d{2}\.\d{4}/)).toBeVisible()
   await page.goto('/search?q=Funktionsaufrufe')
-  await expect(page.getByText(/Treffer in gespeicherten Inhalten/)).toBeVisible()
+  await expect(page.getByText(/Ohne Verbindung: gesucht wird/)).toBeVisible()
   await expect(page.locator('.search-result').first()).toContainText('Rekursionstiefe und Funktionsaufrufe')
   await expect(page.locator('.search-result').first()).toContainText('Seite 2')
-  await page.getByLabel('Kurs filtern').selectOption({ label: 'Mathematik' })
-  await expect(page.getByText('Keine gespeicherten Treffer')).toBeVisible()
+  const field = page.getByRole('textbox', { name: 'Suchbegriff' })
+  await field.fill('Funktionsaufrufe in:Mathematik ')
+  await expect(page.getByRole('button', { name: 'Filter entfernen: Kurs: Mathematik' })).toBeVisible()
+  await expect(page.getByText('Keine Treffer', { exact: true })).toBeVisible()
   await page.goto('/deadlines')
-  await expect(page.getByRole('button', { name: 'Abgaben', exact: true })).toHaveAttribute('aria-pressed', 'true')
-  await expect(
-    page.getByLabel('Fristen als Tabelle').getByRole('button', { name: 'Schleifen üben', exact: true }),
-  ).toBeVisible()
+  await expect(page.locator('.deadline-row-title').first()).toBeVisible()
   await page.goto('/courses')
   await expect(page.getByRole('link', { name: /Programmieren 1/ }).first()).toBeVisible()
   await page.goto('/courses/1')
@@ -206,7 +200,7 @@ test('the private read cache keeps study pages available offline without saving 
 test('cached courses remain visible when the browser is online but the host cannot be reached', async ({ page }) => {
   await page.goto('/courses')
   await expect(page.getByRole('link', { name: /Programmieren 1/ }).first()).toBeVisible()
-  await expectPersisted(page, 'api:/api/courses?all_semesters=false&include_inactive=false')
+  await expectPersisted(page, 'api:/api/course-overview')
   await page.route('**/api/**', (route) => route.abort('failed'))
   await page.reload()
   await expect(page.getByRole('link', { name: /Programmieren 1/ }).first()).toBeVisible()

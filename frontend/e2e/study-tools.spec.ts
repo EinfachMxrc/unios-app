@@ -306,7 +306,7 @@ test('practice answers accept keyboard formulas and keep the submitted math in h
   expect(
     (await page.request.put(`/api/ai/exercises/${item.id}`, { data: { ...exercise, status: 'approved' } })).ok(),
   ).toBeTruthy()
-  await page.goto('/learning')
+  await page.goto('/assessment')
   const row = page.locator('.data-row').filter({ hasText: exercise.question })
   await row.getByRole('button', { name: 'Aufgabe üben', exact: true }).click()
   const answer = row.getByRole('textbox', { name: 'Deine Antwort', exact: true })

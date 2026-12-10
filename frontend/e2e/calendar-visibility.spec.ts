@@ -6,7 +6,7 @@ import { access, mkdir } from 'node:fs/promises'
 import path from 'node:path'
 import type { Locator, Page, TestInfo } from '@playwright/test'
 import { expect, test } from './fixtures'
-import { calendarDeadlines, calendarEvents, calendarNow, calendarStatus } from './calendar-fixtures'
+import { calendarDeadlines, calendarOverview, calendarEvents, calendarNow, calendarStatus } from './calendar-fixtures'
 
 const preferencesKey = 'unios-calendar-preferences-v1'
 const lateEvent = {
@@ -38,10 +38,11 @@ test.beforeEach(async ({ page }) => {
     })
   })
   await page.route('**/api/deadlines', (route) => route.fulfill({ json: calendarDeadlines }))
+  await page.route('**/api/deadlines/overview', (route) => route.fulfill({ json: calendarOverview }))
 })
 
 async function openCalendar(page: Page) {
-  await page.goto('/deadlines#timetable')
+  await page.goto('/calendar')
   const schedule = page.locator('#timetable')
   await expect(schedule.getByRole('button', { name: 'Arbeitswoche', exact: true })).toHaveAttribute(
     'aria-pressed',
@@ -315,7 +316,7 @@ test('mobile agenda retains full titles, times, rooms and accessible day selecti
   page,
 }, testInfo) => {
   await page.setViewportSize({ width: 390, height: 844 })
-  await page.goto('/deadlines#timetable')
+  await page.goto('/calendar')
   const schedule = page.locator('#timetable')
   const thursday = schedule.getByRole('button', { name: /Donnerstag, 8\. Oktober 2026$/ })
   await expect(thursday).toBeVisible()
@@ -378,7 +379,7 @@ test('enlarged text preserves complete details and fits without horizontal overf
   await expectReturnedFocus(page, expand, testInfo)
   await page.setViewportSize({ width: 390, height: 844 })
   await schedule.getByRole('button', { name: /Donnerstag, 8\. Oktober 2026$/ }).click()
-  const heading = schedule.locator('.timetable-navigation strong')
+  const heading = schedule.locator('.calendar-toolbar-range strong')
   await expect
     .poll(() => heading.evaluate((element) => element.scrollWidth - element.clientWidth))
     .toBeLessThanOrEqual(1)

@@ -74,9 +74,9 @@ test('switching to English updates shell, Today, and Settings, and persists acro
   // Learning page.
   await page.goto('/learning')
   await expect(page.getByRole('heading', { name: 'Learning', exact: true })).toBeVisible()
-  await expect(page.getByRole('link', { name: 'Overview & exercises' })).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Overview' })).toBeVisible()
   await expect(page.getByRole('link', { name: 'Flashcards', exact: true })).toBeVisible()
-  await expect(page.getByText('YOUR NEXT STEP', { exact: true })).toBeVisible()
+  await expect(page.getByText('Your next step', { exact: true })).toBeVisible()
 
   // Inbox page.
   await page.goto('/inbox')
@@ -101,7 +101,7 @@ test('switching to English updates shell, Today, and Settings, and persists acro
   // Grades page.
   await page.goto('/grades')
   await expect(page.getByRole('heading', { name: 'Grades and ECTS', exact: true })).toBeVisible()
-  await expect(page.getByText('Progress', { exact: true })).toBeVisible()
+  await expect(page.getByText('Current semester', { exact: true })).toBeVisible()
   await expect(page.getByRole('button', { name: 'Add module' })).toBeVisible()
 
   // AI page.
@@ -125,7 +125,7 @@ test('switching to English updates shell, Today, and Settings, and persists acro
 
   await page.goto('/learning')
   await expect(page.getByRole('heading', { name: 'Lernen', exact: true })).toBeVisible()
-  await expect(page.getByRole('link', { name: 'Überblick & Übungen' })).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Überblick' })).toBeVisible()
 
   await page.goto('/inbox')
   await expect(page.getByRole('heading', { name: 'Eingang', exact: true })).toBeVisible()
@@ -140,7 +140,7 @@ test('switching to English updates shell, Today, and Settings, and persists acro
 
   await page.goto('/grades')
   await expect(page.getByRole('heading', { name: 'Noten und ECTS', exact: true })).toBeVisible()
-  await expect(page.getByText('Fortschritt', { exact: true })).toBeVisible()
+  await expect(page.getByText('Aktuelles Semester', { exact: true })).toBeVisible()
   await expect(page.getByRole('button', { name: 'Modul ergänzen' })).toBeVisible()
 
   await page.goto('/ai')

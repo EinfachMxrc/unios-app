@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { useEffect, useLayoutEffect, useRef } from 'react'
-import { isReaderSplitToggle, readerZoomCommand } from './readerGestures'
+import { matchesShortcut } from '@/lib/shortcuts'
+import { readerZoomCommand } from './readerGestures'
 
 type ReaderShortcutActions = {
   zoom: (direction: -1 | 1) => void
@@ -26,7 +27,7 @@ export function useReaderShortcuts(actions: ReaderShortcutActions) {
   useEffect(() => {
     function onKey(event: KeyboardEvent) {
       if (event.defaultPrevented) return
-      if (isReaderSplitToggle(event)) {
+      if (matchesShortcut(event, 'reader.noteBeside')) {
         // A modifier chord types nothing, so it works while writing in the note too.
         event.preventDefault()
         current.current.toggleNoteBeside()
@@ -34,7 +35,7 @@ export function useReaderShortcuts(actions: ReaderShortcutActions) {
       }
       const target = event.target instanceof HTMLElement ? event.target : null
       const typing = Boolean(target?.closest('input, textarea, select, [contenteditable="true"]'))
-      if (event.key.toLowerCase() === 'g' && !event.ctrlKey && !event.metaKey && !event.altKey && !typing) {
+      if (matchesShortcut(event, 'reader.jumpToPage') && !typing) {
         event.preventDefault()
         current.current.jumpToPage()
         return

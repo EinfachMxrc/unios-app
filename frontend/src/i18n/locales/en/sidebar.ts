@@ -24,4 +24,6 @@ export default {
   resetDone: 'Defaults restored.',
   deviceOnly: 'Changes are saved immediately on this device.',
   done: 'Done',
+  dayLine: '{{date}} · week {{week}}',
+  badge: '{{count}} waiting',
 }

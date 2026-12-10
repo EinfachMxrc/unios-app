@@ -12,8 +12,8 @@ test('palette reopens a recently read note and supports clearing this window his
   await page.locator('.app-nav a[href="/courses"]').click()
   await expect(page.getByRole('heading', { name: 'Kurse', exact: true })).toBeVisible()
   await page.keyboard.press('Control+k')
-  const recent = page.getByRole('region', { name: 'Zuletzt geöffnet' })
-  await expect(recent.getByRole('button', { name: 'Vorlesung zur Rekursion', exact: true })).toBeVisible()
+  const recent = page.getByRole('dialog').getByRole('group', { name: 'Zuletzt geöffnet' })
+  await expect(recent.getByRole('option', { name: 'Vorlesung zur Rekursion', exact: true })).toBeVisible()
   for (const theme of ['light', 'dark']) {
     await page.evaluate((value) => {
       localStorage.setItem('unios-theme', value)
@@ -25,10 +25,10 @@ test('palette reopens a recently read note and supports clearing this window his
       await page.screenshot({ path: info.outputPath(`recent-${theme}-${width}.png`), animations: 'disabled' })
     }
   }
-  await recent.getByRole('button', { name: 'Vorlesung zur Rekursion', exact: true }).click()
+  await recent.getByRole('option', { name: 'Vorlesung zur Rekursion', exact: true }).click()
   await expect(page).toHaveURL(new RegExp(`/notes\\?id=${id}`))
   await page.keyboard.press('Control+k')
-  await page.getByRole('button', { name: 'Verlauf leeren', exact: true }).click()
+  await page.getByRole('option', { name: 'Verlauf leeren', exact: true }).click()
   await expect(recent).toHaveCount(0)
 })
 
@@ -43,10 +43,11 @@ test('Ctrl arrows navigate history while text fields retain their editing shortc
   await page.keyboard.press('Control+ArrowRight')
   await expect(page).toHaveURL(/\/courses$/)
   await page.keyboard.press('Control+k')
-  await page.getByRole('textbox', { name: 'Befehl suchen' }).fill('Programmieren')
+  const field = page.getByRole('combobox', { name: 'Suchen', exact: true })
+  await field.fill('Programmieren')
   await page.keyboard.press('Control+ArrowLeft')
   await expect(page).toHaveURL(/\/courses$/)
-  await expect(page.getByRole('textbox', { name: 'Befehl suchen' })).toHaveValue('Programmieren')
+  await expect(field).toHaveValue('Programmieren')
 })
 
 test('recent PDF preserves its last page and disappears when its module is disabled', async ({ page }) => {
@@ -64,12 +65,12 @@ test('recent PDF preserves its last page and disappears when its module is disab
   await expect(page.locator('.material-pager')).toContainText('Seite 2 von 3')
   await page.locator('.app-nav a[href="/courses"]').click()
   await page.keyboard.press('Control+k')
-  const recent = page.getByRole('region', { name: 'Zuletzt geöffnet' })
-  await recent.getByRole('button', { name: '04_Schleifen.pdf', exact: true }).click()
+  const recent = page.getByRole('dialog').getByRole('group', { name: 'Zuletzt geöffnet' })
+  await recent.getByRole('option', { name: '04_Schleifen.pdf', exact: true }).click()
   await expect(page).toHaveURL(/\/material\/\d+\?page=2$/)
   await expect(page.locator('.material-pager')).toContainText('Seite 2 von 3')
   await page.locator('.app-sidebar a[href="/settings"]').click()
   await page.getByRole('switch', { name: 'Kurse', exact: true }).click()
   await page.keyboard.press('Control+k')
-  await expect(recent.getByRole('button', { name: '04_Schleifen.pdf', exact: true })).toHaveCount(0)
+  await expect(recent.getByRole('option', { name: '04_Schleifen.pdf', exact: true })).toHaveCount(0)
 })

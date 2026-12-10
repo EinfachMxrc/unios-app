@@ -61,7 +61,8 @@ export default {
   pageTitle: 'Collections',
   introKicker: 'Saved views',
   introTitle: 'A question for your study content.',
-  introText: 'Filter topics, materials, deadlines, PDF questions and notes. Your view updates as the data changes.',
+  introText:
+    'Filter topics, materials, deadlines, tasks, PDF questions and notes. Your view updates as the data changes.',
   myViewsTitle: 'My views',
   newCollectionAria: 'New collection',
   noViewsSavedText: 'No view saved yet.',
@@ -130,4 +131,11 @@ export default {
   filtersChangedNotice: 'Filters changed. “Show results” loads the new selection.',
   viewSavedMessage: 'View saved. Results stay up to date as source data changes.',
   viewArchivedMessage: 'View archived.',
+  kindTasks: 'My tasks',
+  taskDueLabel: 'Due date',
+  taskDueOverdue: 'Overdue',
+  taskDueToday: 'Today',
+  taskDueWeek: 'Next 7 days',
+  taskDueUndated: 'No date',
+  taskQueryLabel: 'Search text',
 } as const

@@ -59,7 +59,8 @@ test('Schrift, Kontrast, Tastatur und reduzierte Bewegung bleiben erhalten', asy
     document.documentElement.style.fontSize = '200%'
   })
   await page.setViewportSize({ width: 650, height: 600 })
-  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBeTruthy()
+  await expect(page.locator('.mobile-brand')).toBeVisible()
+  await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true)
   await page.emulateMedia({ reducedMotion: 'reduce' })
   for (const theme of ['dark', 'light']) {
     await page.evaluate((value) => localStorage.setItem('unios-theme', value), theme)

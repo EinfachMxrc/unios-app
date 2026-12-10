@@ -26,7 +26,7 @@ test('PDF tabs retain page, zoom and an unsaved split note across switching, clo
   await zoom.press('Enter')
   await expect(zoom).toHaveValue('150')
   await expect(page.locator('[data-material-page="12"] canvas').first()).toBeInViewport()
-  await openInTab(page, page.locator('.app-sidebar').getByRole('link', { name: 'Termine', exact: true }))
+  await openInTab(page, page.locator('.app-sidebar').getByRole('link', { name: 'Fristen', exact: true }))
   await expect(page).toHaveURL(/\/deadlines$/)
   await expect(page.getByRole('navigation', { name: 'Offene Inhalte' }).locator('[data-workspace-tab]')).toHaveCount(2)
   await page.getByRole('navigation', { name: 'Offene Inhalte' }).locator('[data-workspace-tab]').first().click()
@@ -74,7 +74,7 @@ test('notes preserve a draft and cursor while another tab is used and reuse an a
 
 test('tabs reorder with the keyboard, restore a closed tab, and open search from a new tab', async ({ page }) => {
   await page.goto('/courses/1')
-  await openInTab(page, page.locator('.app-sidebar').getByRole('link', { name: 'Termine', exact: true }))
+  await openInTab(page, page.locator('.app-sidebar').getByRole('link', { name: 'Fristen', exact: true }))
   const tabs = page.locator('[data-workspace-tab]')
   const original = await tabs.first().textContent()
   await expect(async () => {
@@ -125,7 +125,7 @@ test('desktop modifier clicks and shortcuts control app tabs in one window', asy
   await page.goto('/courses/1')
   await page
     .locator('.app-sidebar')
-    .getByRole('link', { name: 'Termine', exact: true })
+    .getByRole('link', { name: 'Fristen', exact: true })
     .click({ modifiers: ['ControlOrMeta'] })
   await expect(page).toHaveURL(/\/deadlines$/)
   await expect(page.locator('[data-workspace-tab]')).toHaveCount(2)
@@ -161,7 +161,7 @@ test('desktop modifier clicks inside a note open a workspace tab', async ({ page
 for (const width of [1440, 390]) {
   test(`tab controls fit at ${width}px in both themes`, async ({ page }, testInfo) => {
     await page.goto('/courses/1')
-    await openInTab(page, page.locator('.app-sidebar').getByRole('link', { name: 'Termine', exact: true }))
+    await openInTab(page, page.locator('.app-sidebar').getByRole('link', { name: 'Fristen', exact: true }))
     await page.getByRole('button', { name: 'Neuer Tab', exact: true }).click()
     await page.setViewportSize({ width, height: 960 })
     const directory = path.resolve('..', 'docs/qa/notion-tabs-20261016')

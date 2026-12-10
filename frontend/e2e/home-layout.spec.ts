@@ -2,7 +2,7 @@
 
 import { expect, test } from './fixtures'
 
-test('quiet home shows next steps, new material, and five navigation choices', async ({ page }) => {
+test('quiet home shows next steps, new material, and six navigation choices', async ({ page }) => {
   await page.goto('/')
   await expect(page.getByRole('heading', { name: 'Heute', exact: true })).toBeVisible()
   await expect(page.getByText('Als Nächstes', { exact: true })).toBeVisible()
@@ -11,8 +11,8 @@ test('quiet home shows next steps, new material, and five navigation choices', a
   await expect(page.getByText(/Neue Datei: 04_Schleifen\.pdf/)).toBeVisible()
   await expect(page.locator('.metric-grid')).toHaveCount(0)
   await expect(page.getByText('Anki fällig')).toHaveCount(0)
-  // Simple mode keeps the five primary study destinations in the workspace.
-  await expect(page.locator('.sidebar-group').filter({ hasText: 'Arbeitsbereich' }).getByRole('link')).toHaveCount(5)
+  // Simple mode keeps the six primary study destinations in the workspace.
+  await expect(page.locator('.sidebar-group').filter({ hasText: 'Arbeitsbereich' }).getByRole('link')).toHaveCount(6)
   expect(await page.locator('main').innerText()).not.toMatch(
     /\b(?:Lease|Sicherung|Hash|Generation|Connector|Sidecar|MCP|Token)\b/i,
   )
@@ -21,13 +21,13 @@ test('quiet home shows next steps, new material, and five navigation choices', a
   await page.getByRole('button', { name: 'Befehlspalette öffnen' }).click()
   const palette = page.getByRole('dialog', { name: 'Befehlspalette' })
   await expect(palette).toBeVisible()
-  await palette.getByRole('textbox', { name: 'Befehl suchen' }).fill('Schleifen')
-  await palette.getByRole('textbox', { name: 'Befehl suchen' }).press('Enter')
+  await palette.getByRole('combobox', { name: 'Suchen', exact: true }).fill('Schleifen')
+  await palette.getByRole('combobox', { name: 'Suchen', exact: true }).press('Shift+Enter')
   await expect(page).toHaveURL(/\/search\?q=Schleifen$/)
   await page.goto('/')
 
   await page.setViewportSize({ width: 390, height: 844 })
-  await expect(page.getByRole('navigation', { name: 'Mobile Navigation' }).getByRole('link')).toHaveCount(5)
+  await expect(page.getByRole('navigation', { name: 'Mobile Navigation' }).getByRole('link')).toHaveCount(6)
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390)
   // Below 900px the header's own "Mehr" shortcut (.more-top-link) also becomes
   // visible alongside the bottom Mobile Navigation's "Mehr" link, so an

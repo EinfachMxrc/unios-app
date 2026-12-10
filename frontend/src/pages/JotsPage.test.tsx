@@ -2,14 +2,13 @@
 // @vitest-environment jsdom
 
 import type { ReactNode } from 'react'
-import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { QueryClientProvider } from '@tanstack/react-query'
 import { MemoryRouter, useLocation } from 'react-router-dom'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { queryClient } from '@/offlineCache'
-import { keepNewNoteDraft, newNoteDraftFor } from '@/noteDraft'
 import messages from '@/i18n/locales/de/jots'
-import { docFromApi, docText, parseBody } from '@/editor/doc'
+import { docFromApi, docText } from '@/editor/doc'
 import type { Jot, JotsResponse, NoteDetail } from '@/types'
 import { JotsPage } from './JotsPage'
 
@@ -19,7 +18,12 @@ const mocks = vi.hoisted(() => ({
   pending: [] as Jot[],
   taskCourse: null as number | null,
 }))
-vi.mock('@/api', () => ({ request: mocks.request, localDate: (date: string) => date }))
+vi.mock('@/api', () => ({
+  request: mocks.request,
+  localDate: (date: string) => date,
+  useApi: () => ({ data: null, error: null, loading: false }),
+}))
+vi.mock('@/lib/relativeTime', () => ({ relativeTime: (date: string) => date }))
 vi.mock('@/offlineCache', async () => {
   const { QueryClient } = await import('@tanstack/react-query')
   return {
@@ -32,6 +36,7 @@ vi.mock('@/hooks/useJotOutbox', () => ({ useJotOutbox: () => ({ pending: mocks.p
 vi.mock('@/jotQueue', () => ({ flushJots: vi.fn() }))
 vi.mock('@/components/JotCapture', () => ({ JotCapture: () => null }))
 vi.mock('@/components/LinkedItems', () => ({ LinkedItems: () => null }))
+vi.mock('@/components/PinButton', () => ({ PinButton: () => null }))
 vi.mock('@/components/Shell', () => ({ Shell: ({ children }: { children: ReactNode }) => <main>{children}</main> }))
 vi.mock('@/i18n/useT', () => ({
   useT: () => ({
@@ -104,9 +109,19 @@ function response(
       },
     ],
     notes: [detail().note],
+    counts: { open: selected.length, incorporated: 2, week: 7, all: selected.length + 2 },
     page: { total: selected.length, offset, limit: 20, has_more: offset + 20 < selected.length },
   }
 }
+const createdId = 'cccccccc-0000-0000-0000-000000000009'
+const patches = () => mocks.request.mock.calls.filter((call) => call[1]?.method === 'PATCH')
+const statusCall = (id: string, note: string | null) => [
+  `/api/jots/${id}/status`,
+  expect.objectContaining({
+    method: 'PATCH',
+    body: JSON.stringify({ incorporated: note !== null, note_id: note }),
+  }),
+]
 function Location() {
   const location = useLocation()
   return (
@@ -143,6 +158,12 @@ beforeEach(() => {
     if (path.startsWith('/api/jots?'))
       return mocks.listFailure ? Promise.reject(new Error('Synthetic refetch error')) : Promise.resolve(response(path))
     if (path === '/api/host') return Promise.resolve({ mode: 'host', generation: 12 })
+    if (path === '/api/notes' && options?.method === 'POST') {
+      const sent = JSON.parse(options.body as string)
+      const made = detail('', sent.document)
+      return Promise.resolve({ ...made, note: { ...made.note, id: createdId, title: sent.title } })
+    }
+    if (path.startsWith('/api/notes?')) return Promise.resolve({ notes: [], courses: [] })
     if (path.startsWith('/api/notes/'))
       return Promise.resolve(
         options?.method === 'PUT' ? detail('', JSON.parse(options.body as string).document) : detail(),
@@ -216,7 +237,8 @@ it('explicit copy appends note text with revision and lease guards while leaving
   expect(JSON.stringify(sent.document)).toContain(`"href":"/jots#jot-${items[0].id}"`)
   expect(screen.getByText('Synthetischer Eintrag 1')).toBeTruthy()
   expect(screen.getByRole('link', { name: 'Mitschrift öffnen' }).getAttribute('href')).toBe(`/notes?id=${noteId}`)
-  expect(mocks.request.mock.calls.some((call) => call[1]?.method === 'PATCH')).toBe(false)
+  // Only the status changes; course and own note assignment are not rewritten.
+  await waitFor(() => expect(patches()).toEqual([statusCall(items[0].id, noteId)]))
 })
 
 it('opens the existing smart-capture task in its real course after the jot was assigned elsewhere', async () => {
@@ -228,15 +250,77 @@ it('opens the existing smart-capture task in its real course after the jot was a
   )
 })
 
-it('prepares a new-note form using the existing device draft and navigates only after persistence', async () => {
-  keepNewNoteDraft(3, null, 'Vorheriger Titel', 'Vorheriger Entwurf')
+it('shows the open entries first and switches between the four lists with their counts', async () => {
+  open('/jots?offset=40')
+  await screen.findByText('Synthetischer Eintrag 41')
+  expect(mocks.request.mock.calls[0][0]).toContain('preset=open')
+  expect(screen.getByRole('button', { name: 'Offen 205' }).getAttribute('aria-pressed')).toBe('true')
+  expect(screen.getByRole('button', { name: 'Diese Woche 7' })).toBeTruthy()
+  expect(screen.getByRole('button', { name: 'Alle 207' })).toBeTruthy()
+  fireEvent.click(screen.getByRole('button', { name: 'Eingearbeitet 2' }))
+  await waitFor(() => expect(screen.getByTestId('location').textContent).toBe('/jots?view=incorporated'))
+  await waitFor(() =>
+    expect(mocks.request.mock.calls.some((call) => call[0].includes('preset=incorporated'))).toBe(true),
+  )
+})
+
+it('turns a quick note into a new note, marks it and offers to open it again', async () => {
   open()
-  await expandFirst()
-  fireEvent.click(screen.getByRole('button', { name: 'Neue Mitschrift mit diesem Eintrag' }))
-  expect(screen.getByTestId('location').textContent).toBe('/notes?new=1&course_id=3')
-  expect(newNoteDraftFor(3, null)?.title).toBe('Vorheriger Titel')
-  expect(docText(parseBody(newNoteDraftFor(3, null)!.body))).toContain('Vorheriger Entwurf\nSynthetischer Eintrag 1')
-  expect(mocks.request.mock.calls.some((call) => call[1]?.method === 'POST')).toBe(false)
+  await screen.findByText('Synthetischer Eintrag 1')
+  fireEvent.click(screen.getByRole('button', { name: `Einarbeiten: ${items[0].body}` }))
+  await screen.findByText(`Synthetischer Eintrag 1 ist eingearbeitet in „${items[0].body}“.`)
+  const create = mocks.request.mock.calls.find((call) => call[1]?.method === 'POST')!
+  expect(create[0]).toBe('/api/notes')
+  expect(JSON.parse(create[1].body)).toMatchObject({ course_id: 3, title: items[0].body })
+  expect(patches()).toEqual([statusCall(items[0].id, createdId)])
+  expect(screen.getByRole('link', { name: 'Notiz öffnen' }).getAttribute('href')).toBe(`/notes?id=${createdId}`)
+  fireEvent.click(screen.getByRole('button', { name: 'Wieder offen' }))
+  await waitFor(() => expect(patches()[1]).toEqual(statusCall(items[0].id, null)))
+})
+
+it('asks for a course before a note can come from an entry without one', async () => {
+  items[0] = { ...items[0], course_id: null, note_id: null }
+  try {
+    open()
+    await screen.findByText('Synthetischer Eintrag 1')
+    fireEvent.click(screen.getByRole('button', { name: `Einarbeiten: ${items[0].body}` }))
+    const course = screen.getByRole('combobox', { name: `Kurs der neuen Notiz für ${items[0].body}` })
+    expect(mocks.request.mock.calls.some((call) => call[1]?.method === 'POST')).toBe(false)
+    fireEvent.change(course, { target: { value: '3' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Notiz anlegen' }))
+    await waitFor(() => expect(patches()).toEqual([statusCall(items[0].id, createdId)]))
+  } finally {
+    items[0] = jot(1)
+  }
+})
+
+it('keeps the entry open and says why when the note cannot be created', async () => {
+  const normal = mocks.request.getMockImplementation()!
+  mocks.request.mockImplementation((path: string, options?: RequestInit) =>
+    options?.method === 'POST' ? Promise.reject(new Error('Synthetic create failure')) : normal(path, options),
+  )
+  open()
+  await screen.findByText('Synthetischer Eintrag 1')
+  fireEvent.click(screen.getByRole('button', { name: `Einarbeiten: ${items[0].body}` }))
+  await screen.findByText('Synthetic create failure')
+  expect(patches()).toEqual([])
+})
+
+it('shows where a worked-in entry went and reopens it', async () => {
+  items[0] = { ...items[0], incorporated_at: '2026-10-01T08:00:00', incorporated_note_id: noteId, code: 'JOT-1' }
+  try {
+    open('/jots?view=incorporated')
+    await screen.findByText('Synthetischer Eintrag 1')
+    expect(screen.queryByRole('button', { name: `Einarbeiten: ${items[0].body}` })).toBeNull()
+    const row = within(document.getElementById(`jot-${items[0].id}`)!)
+    // The target is named once, even when it is also the entry's own note.
+    expect(row.getByRole('link', { name: 'Mitschrift' }).getAttribute('href')).toBe(`/notes?id=${noteId}`)
+    expect(row.getByText('JOT-1')).toBeTruthy()
+    fireEvent.click(row.getByRole('button', { name: 'Wieder öffnen' }))
+    await waitFor(() => expect(patches()).toEqual([statusCall(items[0].id, null)]))
+  } finally {
+    items[0] = jot(1)
+  }
 })
 
 it('keeps cached rows and selected assignment fields visible alongside a failed refetch', async () => {
@@ -267,4 +351,10 @@ it('keeps the offline outbox intact while rendering at most 20 pending entries p
   expect(screen.getByText('Pending 20')).toBeTruthy()
   expect(screen.queryByText('Pending 0')).toBeNull()
   expect(mocks.pending).toHaveLength(45)
+})
+
+it('leaves a later page that no longer holds any entry', async () => {
+  open('/jots?offset=400')
+  await waitFor(() => expect(screen.getByTestId('location').textContent).toBe('/jots'))
+  await screen.findByText('Synthetischer Eintrag 1')
 })

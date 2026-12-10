@@ -11,6 +11,7 @@ import { useApi, request } from '@/api'
 import { Button } from '@/components/ui/button'
 import { Shell } from '@/components/Shell'
 import { Failure, Loading } from '@/components/State'
+import { PinButton } from '@/components/PinButton'
 import { useWritableHost } from '@/hooks/host'
 import { useBusyAction } from '@/hooks/useBusyAction'
 import type { CoursesResponse } from '@/types'
@@ -41,6 +42,11 @@ function viewOptions(t: TypedT<'collections'>): Array<{ id: View; label: string;
     { id: 'board', label: t('viewBoard'), icon: Columns3 },
     { id: 'calendar', label: t('viewCalendar'), icon: CalendarDays },
   ]
+}
+
+/** Mixed views hold no tasks, so their conditions do not offer them. */
+function withoutTasks(labels: Record<Kind, string>): Record<Kind, string> {
+  return Object.fromEntries(Object.entries(labels).filter(([kind]) => kind !== 'tasks')) as Record<Kind, string>
 }
 
 type CollectionEditor = {
@@ -157,6 +163,10 @@ export function CollectionsPage() {
       unread_only: false,
       has_questions: false,
       submission_filter: 'all',
+      task_due: 'all',
+      query: '',
+      // Tasks have labels and a status, but none of the other shared properties.
+      ...(kind === 'tasks' ? { priority: null, exam_relevant: null, difficulty: null } : {}),
     }
     setConfig(next)
   }
@@ -342,7 +352,9 @@ export function CollectionsPage() {
                   </label>
                 ) : (
                   <label>
-                    {config.kind === 'deadlines' ? t('dueInDaysLabel') : t('fromLastDaysLabel')}
+                    {config.kind === 'deadlines' || config.kind === 'tasks'
+                      ? t('dueInDaysLabel')
+                      : t('fromLastDaysLabel')}
                     <input
                       type="number"
                       min="1"
@@ -395,6 +407,34 @@ export function CollectionsPage() {
                     <option value="desc">{t('sortDesc')}</option>
                   </select>
                 </label>
+                {config.kind === 'tasks' && (
+                  <>
+                    <label>
+                      {t('taskDueLabel')}
+                      <select
+                        className="native-select"
+                        value={config.task_due ?? 'all'}
+                        onChange={(event) =>
+                          setConfig({ ...config, task_due: event.target.value as Config['task_due'] })
+                        }
+                      >
+                        <option value="all">{t('allOption')}</option>
+                        <option value="overdue">{t('taskDueOverdue')}</option>
+                        <option value="today">{t('taskDueToday')}</option>
+                        <option value="week">{t('taskDueWeek')}</option>
+                        <option value="undated">{t('taskDueUndated')}</option>
+                      </select>
+                    </label>
+                    <label>
+                      {t('taskQueryLabel')}
+                      <input
+                        value={config.query ?? ''}
+                        maxLength={120}
+                        onChange={(event) => setConfig({ ...config, query: event.target.value })}
+                      />
+                    </label>
+                  </>
+                )}
                 {(config.kind === 'deadlines' || config.kind === 'all') && (
                   <>
                     <label>
@@ -502,53 +542,57 @@ export function CollectionsPage() {
                       onChange={(event) => setConfig({ ...config, tag: event.target.value || null })}
                     />
                   </label>
-                  <label>
-                    {t('priorityLabel')}
-                    <select
-                      className="native-select"
-                      value={config.priority ?? ''}
-                      onChange={(event) =>
-                        setConfig({ ...config, priority: (event.target.value as Config['priority']) || null })
-                      }
-                    >
-                      <option value="">{t('allOption')}</option>
-                      <option value="low">{t('priorityLow')}</option>
-                      <option value="medium">{t('priorityMedium')}</option>
-                      <option value="high">{t('priorityHigh')}</option>
-                    </select>
-                  </label>
-                  <label>
-                    {t('examRelevantLabel')}
-                    <select
-                      className="native-select"
-                      value={config.exam_relevant === null ? '' : String(config.exam_relevant)}
-                      onChange={(event) =>
-                        setConfig({
-                          ...config,
-                          exam_relevant: event.target.value === '' ? null : event.target.value === 'true',
-                        })
-                      }
-                    >
-                      <option value="">{t('allOption')}</option>
-                      <option value="true">{t('yesOption')}</option>
-                      <option value="false">{t('noOption')}</option>
-                    </select>
-                  </label>
-                  <label>
-                    {t('difficultyLabel')}
-                    <select
-                      className="native-select"
-                      value={config.difficulty ?? ''}
-                      onChange={(event) =>
-                        setConfig({ ...config, difficulty: (event.target.value as Config['difficulty']) || null })
-                      }
-                    >
-                      <option value="">{t('allOption')}</option>
-                      <option value="easy">{t('difficultyEasy')}</option>
-                      <option value="medium">{t('difficultyMedium')}</option>
-                      <option value="hard">{t('difficultyHard')}</option>
-                    </select>
-                  </label>
+                  {config.kind !== 'tasks' && (
+                    <>
+                      <label>
+                        {t('priorityLabel')}
+                        <select
+                          className="native-select"
+                          value={config.priority ?? ''}
+                          onChange={(event) =>
+                            setConfig({ ...config, priority: (event.target.value as Config['priority']) || null })
+                          }
+                        >
+                          <option value="">{t('allOption')}</option>
+                          <option value="low">{t('priorityLow')}</option>
+                          <option value="medium">{t('priorityMedium')}</option>
+                          <option value="high">{t('priorityHigh')}</option>
+                        </select>
+                      </label>
+                      <label>
+                        {t('examRelevantLabel')}
+                        <select
+                          className="native-select"
+                          value={config.exam_relevant === null ? '' : String(config.exam_relevant)}
+                          onChange={(event) =>
+                            setConfig({
+                              ...config,
+                              exam_relevant: event.target.value === '' ? null : event.target.value === 'true',
+                            })
+                          }
+                        >
+                          <option value="">{t('allOption')}</option>
+                          <option value="true">{t('yesOption')}</option>
+                          <option value="false">{t('noOption')}</option>
+                        </select>
+                      </label>
+                      <label>
+                        {t('difficultyLabel')}
+                        <select
+                          className="native-select"
+                          value={config.difficulty ?? ''}
+                          onChange={(event) =>
+                            setConfig({ ...config, difficulty: (event.target.value as Config['difficulty']) || null })
+                          }
+                        >
+                          <option value="">{t('allOption')}</option>
+                          <option value="easy">{t('difficultyEasy')}</option>
+                          <option value="medium">{t('difficultyMedium')}</option>
+                          <option value="hard">{t('difficultyHard')}</option>
+                        </select>
+                      </label>
+                    </>
+                  )}
                   <label>
                     {t('statusLabel')}
                     <select
@@ -571,7 +615,7 @@ export function CollectionsPage() {
               </details>
               <OrConditions
                 groups={config.any_groups}
-                labels={labels}
+                labels={config.kind === 'tasks' ? labels : withoutTasks(labels)}
                 courses={courses?.courses}
                 onChange={(any_groups) => setConfig({ ...config, any_groups })}
               />
@@ -608,6 +652,7 @@ export function CollectionsPage() {
           <section className="collections-results">
             <div className="collections-result-heading">
               <h3>{t('resultsTitle')}</h3>
+              {selected && <PinButton kind="collection" id={selected.id} showLabel />}
               <span>
                 {result
                   ? `${t('resultsCount', { count: result.total })}${result.total > 200 ? t('firstVisibleSuffix') : ''}`

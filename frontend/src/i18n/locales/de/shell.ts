@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 export default {
+  historyBack: 'Zurück',
+  historyForward: 'Vor',
   workspaceTabs: 'Offene Inhalte',
   newTab: 'Neuer Tab',
   closeCurrentTab: 'Aktuellen Tab schließen',
@@ -25,9 +27,9 @@ export default {
   brandName: 'UniOS',
   brandTagline: 'Mein Studienraum',
   hideSidebar: 'Seitenleiste ausblenden',
-  hideSidebarTitle: 'Seitenleiste ausblenden (Strg/⌘+\\)',
+  hideSidebarTitle: 'Seitenleiste ausblenden ({{keys}})',
   showSidebar: 'Seitenleiste einblenden',
-  showSidebarTitle: 'Seitenleiste einblenden (Strg/⌘+\\)',
+  showSidebarTitle: 'Seitenleiste einblenden ({{keys}})',
   newNote: 'Neue Notiz',
   mainNavigation: 'Hauptnavigation',
   mobileNavigation: 'Mobile Navigation',

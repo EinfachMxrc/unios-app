@@ -6,13 +6,14 @@ test.beforeEach(async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1000 })
 })
 
-test('personal status is editable from deadlines and the course, preserves properties and has safe Undo', async ({
+test('the hand-in status is editable from deadlines and the course, keeps properties and has safe Undo', async ({
   page,
 }) => {
   const course = await (await page.request.get('/api/courses/1')).json()
   const assignment = course.assignments.find((item: { title: string }) => item.title === 'Schleifen üben')
   expect(assignment).toBeTruthy()
   const path = `/api/metadata/assignment/${assignment.id}`
+  const progress = `/api/assignments/${assignment.id}/progress`
   const initial = await (await page.request.get(path)).json()
   await page.request.put(path, {
     data: {
@@ -20,22 +21,18 @@ test('personal status is editable from deadlines and the course, preserves prope
       priority: 'high',
       exam_relevant: false,
       difficulty: 'hard',
-      workflow_status: 'open',
+      workflow_status: null,
       expected_revision: initial.revision,
     },
   })
   await page.goto('/deadlines')
-  await page.locator('.deadline-page-switch').getByRole('button', { name: 'Abgaben', exact: true }).click()
-  await page
-    .getByRole('table', { name: 'Fristen als Tabelle' })
-    .getByRole('button', { name: 'Schleifen üben', exact: true })
-    .click()
-  const status = page.getByRole('region', { name: 'Dein Arbeitsstand', exact: true })
+  const row = page.locator('.deadline-row').filter({ has: page.getByRole('button', { name: 'Schleifen üben' }) })
+  await row.getByRole('button', { name: 'Schleifen üben', exact: true }).click()
+  const status = page.getByRole('region', { name: 'Abgabestatus', exact: true })
   await status.getByRole('button', { name: 'In Arbeit', exact: true }).click()
   await expect(status.getByRole('button', { name: 'In Arbeit', exact: true })).toHaveAttribute('aria-pressed', 'true')
   await expect(status.getByRole('button', { name: 'Rückgängig', exact: true })).toBeEnabled()
-  const after = await (await page.request.get(path)).json()
-  expect(after).toMatchObject({
+  expect(await (await page.request.get(path)).json()).toMatchObject({
     tags: ['exam'],
     priority: 'high',
     exam_relevant: false,
@@ -43,12 +40,20 @@ test('personal status is editable from deadlines and the course, preserves prope
     workflow_status: 'working',
   })
   await status.getByRole('button', { name: 'Rückgängig', exact: true }).click()
-  await expect(status.getByRole('button', { name: 'Offen', exact: true })).toHaveAttribute('aria-pressed', 'true')
-  await status.getByRole('button', { name: 'Erledigt', exact: true }).click()
-  await expect(status.getByRole('button', { name: 'Erledigt', exact: true })).toHaveAttribute('aria-pressed', 'true')
+  await expect(status.getByRole('button', { name: 'Nicht begonnen', exact: true })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  )
+  await status.getByRole('button', { name: 'Abgegeben', exact: true }).click()
+  await expect(status.getByRole('button', { name: 'Abgegeben', exact: true })).toHaveAttribute('aria-pressed', 'true')
+  await page.keyboard.press('Escape')
+  // Handed in work moves into the folded finished group.
+  const done = page.locator('[data-group="done"]')
+  await done.getByRole('button', { name: /^Erledigt/ }).click()
+  await expect(done.getByRole('button', { name: 'Schleifen üben', exact: true })).toBeVisible()
   await page.goto(`/courses/1#assignment-${assignment.id}`)
-  const courseStatus = page.getByRole('region', { name: 'Dein Arbeitsstand', exact: true })
-  await expect(courseStatus.getByRole('button', { name: 'Erledigt', exact: true })).toHaveAttribute(
+  const courseStatus = page.getByRole('region', { name: 'Abgabestatus', exact: true })
+  await expect(courseStatus.getByRole('button', { name: 'Abgegeben', exact: true })).toHaveAttribute(
     'aria-pressed',
     'true',
   )
@@ -57,6 +62,7 @@ test('personal status is editable from deadlines and the course, preserves prope
       (item: { id: number }) => item.id === assignment.id,
     ).due_at,
   ).toBe(assignment.due_at)
+  expect((await (await page.request.get(progress)).json()).status).toBe('submitted')
   await page.setViewportSize({ width: 390, height: 844 })
   expect(
     (await courseStatus.getByRole('button', { name: 'In Arbeit', exact: true }).boundingBox())!.height,
@@ -64,26 +70,21 @@ test('personal status is editable from deadlines and the course, preserves prope
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390)
 })
 
-test('a concurrent personal metadata edit is shown after 409 and never overwritten by status or Undo', async ({
-  page,
-}) => {
+test('a concurrent status change is shown after 409 and never overwritten by Undo', async ({ page }) => {
   const course = await (await page.request.get('/api/courses/1')).json()
   const assignment = course.assignments[0],
-    path = `/api/metadata/assignment/${assignment.id}`
+    path = `/api/assignments/${assignment.id}/progress`
   await page.goto(`/courses/1#assignment-${assignment.id}`)
-  const status = page.getByRole('region', { name: 'Dein Arbeitsstand', exact: true })
+  const status = page.getByRole('region', { name: 'Abgabestatus', exact: true })
   await status.getByRole('button', { name: 'In Arbeit', exact: true }).click()
   await expect(status.getByRole('button', { name: 'Rückgängig', exact: true })).toBeEnabled()
   const saved = await (await page.request.get(path)).json()
-  await page.request.put(path, {
-    data: { ...saved, tags: ['changed-elsewhere'], workflow_status: 'done', expected_revision: saved.revision },
-  })
+  await page.request.put(path, { data: { status: 'graded', expected_revision: saved.revision } })
   await status.getByRole('button', { name: 'Rückgängig', exact: true }).click()
   await expect(status.getByRole('alert')).toContainText('inzwischen geändert')
-  await expect(status.getByRole('button', { name: 'Erledigt', exact: true })).toHaveAttribute('aria-pressed', 'true')
+  await expect(status.getByRole('button', { name: 'Bewertet', exact: true })).toHaveAttribute('aria-pressed', 'true')
   await expect(status.getByRole('button', { name: 'Rückgängig', exact: true })).toHaveCount(0)
-  const live = await (await page.request.get(path)).json()
-  expect(live).toMatchObject({ tags: ['changed-elsewhere'], workflow_status: 'done' })
+  expect((await (await page.request.get(path)).json()).status).toBe('graded')
 })
 
 test('project todos save inline, Undo preserves the project and an external revision is never overwritten', async ({
@@ -188,7 +189,7 @@ test('a status change retains the unsaved properties draft and requires a delibe
   const tags = drawer.getByRole('combobox', { name: 'Tags, mit Komma getrennt', exact: true })
   await tags.fill('#unsaved-draft')
   await drawer
-    .getByRole('region', { name: 'Dein Arbeitsstand', exact: true })
+    .getByRole('region', { name: 'Abgabestatus', exact: true })
     .getByRole('button', { name: 'In Arbeit', exact: true })
     .click()
   await expect(tags).toHaveValue('#unsaved-draft')
@@ -200,7 +201,8 @@ test('a status change retains the unsaved properties draft and requires a delibe
   await expect(drawer.getByRole('button', { name: 'Eigenschaften speichern', exact: true })).toBeDisabled()
   await drawer.getByRole('button', { name: 'Entwurf verwerfen und neu laden', exact: true }).click()
   await expect(tags).toHaveValue('')
-  await expect(drawer.getByRole('combobox', { name: 'Status', exact: true })).toHaveValue('working')
+  // The assignment's state has its own control; the properties offer no second one.
+  await expect(drawer.getByRole('combobox', { name: 'Status', exact: true })).toHaveCount(0)
   await tags.fill('#chosen-after-reload')
   await drawer.getByRole('button', { name: 'Eigenschaften speichern', exact: true }).click()
   await expect(drawer.locator('.metadata-editor').getByRole('status')).toContainText('Eigenschaften gespeichert')

@@ -8,7 +8,7 @@ import { Dialog } from 'radix-ui'
 import type { PDFDocumentProxy } from 'pdfjs-dist'
 import 'react-pdf/dist/Page/AnnotationLayer.css'
 import 'react-pdf/dist/Page/TextLayer.css'
-import { ArrowDownToLine, ChevronLeft, ChevronRight, MessageCircleQuestion, PanelsTopLeft, X } from 'lucide-react'
+import { ArrowDownToLine, ChevronLeft, ChevronRight, Info, MessageCircleQuestion, PanelsTopLeft, X } from 'lucide-react'
 import { useT } from '@/i18n/useT'
 import { Button } from '@/components/ui/button'
 import { Shell } from '@/components/Shell'
@@ -18,7 +18,6 @@ import { useWritableHost } from '@/hooks/host'
 import { useHostOnline } from '@/hostAvailability'
 import { useAnnotationOutbox } from '@/hooks/useAnnotationOutbox'
 import { useAnchorScroll } from '@/hooks/useAnchorScroll'
-import { EntityProperties } from '@/components/EntityProperties'
 import { AddonWidgetSlot } from '@/addons/AddonWidgetSlot'
 import type { Material, MaterialAnnotation } from '@/types'
 import { ReaderPage, type OCRStatus } from '@/pages/material/ReaderParts'
@@ -34,7 +33,9 @@ import { rememberObject } from '@/lib/recentObjects'
 import { useOfflineFileUrl } from '@/lib/courseOffline'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
 import { ReaderAnnotations } from './material/ReaderAnnotations'
-import { ReaderStudyTools } from './material/ReaderStudyTools'
+import { EntryRail } from '@/components/entry/EntryRail'
+import { EntityActions } from '@/components/EntityActions'
+import { ReaderStudyTools, type ReaderStudyTab } from './material/ReaderStudyTools'
 import { ReaderPageNavigator } from './material/ReaderPageNavigator'
 import { pageBadges } from './material/pdfSearch'
 import { PdfClipTool } from './material/PdfClipTool'
@@ -97,6 +98,7 @@ export function MaterialReader({
   initialWorkspace?: boolean
 }) {
   const { t } = useT('material')
+  const { t: entry } = useT('entry')
   const { t: nav } = useT('nav')
   const { t: quality } = useT('quality')
   const { t: learning } = useT('learning')
@@ -131,12 +133,12 @@ export function MaterialReader({
   const [workspaceLayout, setWorkspaceLayout] = useWorkspaceState<'split' | 'write'>('reader:layout', 'split', {
     valid: (value): value is 'split' | 'write' => value === 'split' || value === 'write',
   })
-  const [studyTab, setStudyTab] = useWorkspaceState<'annotations' | 'notes' | 'recall'>(
+  const [studyTab, setStudyTab] = useWorkspaceState<ReaderStudyTab>(
     `pdf:${versionId}:studyTab`,
     embedded || initialWorkspace ? 'notes' : 'annotations',
     {
-      valid: (value): value is 'annotations' | 'notes' | 'recall' =>
-        value === 'annotations' || value === 'notes' || value === 'recall',
+      valid: (value): value is ReaderStudyTab =>
+        value === 'annotations' || value === 'notes' || value === 'recall' || value === 'details',
     },
   )
   const [excerptRevision, setExcerptRevision] = useState(0)
@@ -635,6 +637,26 @@ export function MaterialReader({
         selectedNoteId={citedNoteId ?? selectedNoteId}
         currentPage={page}
         pageCount={pages || undefined}
+        details={
+          <EntryRail
+            fixed
+            kind="resource"
+            id={String(data.resource_id)}
+            rows={[
+              { label: t('courseLabel'), value: <Link to={`/courses/${data.course_id}`}>{data.course_name}</Link> },
+              { label: t('fileLabel'), value: data.resource_name },
+              { label: t('versionRowLabel'), value: String(data.version) },
+              {
+                label: t('questionsLabel'),
+                value: String(data.annotations.filter((item) => item.kind === 'question' && !item.resolved).length),
+              },
+            ]}
+            metadata="material"
+            activity="material"
+          >
+            <EntityActions resourceId={data.resource_id} />
+          </EntryRail>
+        }
       >
         <ReaderAnnotations
           material={data}
@@ -765,6 +787,16 @@ export function MaterialReader({
               >
                 {t('annotationsButton', { count: data.annotations.length })}
               </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => {
+                  setStudyTab('details')
+                  setNotesOpen(true)
+                }}
+              >
+                <Info size={15} aria-hidden="true" /> {entry('details')}
+              </Button>
               {canWrite && ocr && ocr.pending_pages > 0 && (
                 <Button
                   variant="outline"
@@ -811,26 +843,6 @@ export function MaterialReader({
                   <a href={`/api/material/${versionId}/export`}>
                     <ArrowDownToLine size={15} /> {t('exportWithAnnotations')}
                   </a>
-                  {!embedded && (
-                    <EntityProperties
-                      rows={[
-                        {
-                          label: t('courseLabel'),
-                          value: <Link to={`/courses/${data.course_id}`}>{data.course_name}</Link>,
-                        },
-                        { label: t('fileLabel'), value: data.resource_name },
-                        { label: t('versionRowLabel'), value: String(data.version) },
-                        {
-                          label: t('questionsLabel'),
-                          value: String(
-                            data.annotations.filter((item) => item.kind === 'question' && !item.resolved).length,
-                          ),
-                        },
-                      ]}
-                      metadata={{ kind: 'material', id: String(data.resource_id) }}
-                      activity={{ kind: 'material', id: String(data.resource_id) }}
-                    />
-                  )}
                 </div>
               </details>
             </div>

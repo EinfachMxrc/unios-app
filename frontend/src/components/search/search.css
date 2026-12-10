@@ -1,0 +1,228 @@
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+/* Field, filter chips, type tabs and result rows, shared by the palette and the results page. */
+@layer theme, base, components, utilities, workspace, interactions, accessibility;
+@layer workspace {
+  .search-field {
+    display: flex;
+    flex: 1;
+    min-width: 0;
+    align-items: center;
+    gap: 12px;
+    color: var(--app-muted);
+  }
+  .search-field > svg {
+    flex: none;
+  }
+  .search-field-line {
+    display: flex;
+    flex: 1;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    padding-block: 8px;
+  }
+  .search-field input {
+    flex: 1 1 9rem;
+    min-width: 0;
+    height: 40px;
+    border: 0;
+    outline: none;
+    background: transparent;
+    color: var(--app-text);
+    font: inherit;
+    font-size: 1.05rem;
+  }
+  .search-field input::placeholder {
+    color: var(--app-muted);
+    opacity: 0.75;
+  }
+  .search-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    max-width: 100%;
+    height: 26px;
+    padding: 0 7px 0 10px;
+    border: 1px solid color-mix(in srgb, var(--app-accent) 30%, transparent);
+    border-radius: 999px;
+    background: var(--app-blue-soft);
+    color: var(--app-text);
+    font: inherit;
+    font-size: 0.75rem;
+    font-weight: 550;
+    cursor: pointer;
+    transition: border-color var(--ui-color-duration) var(--ui-color-ease);
+  }
+  .search-chip[data-hue] {
+    border-color: color-mix(in srgb, var(--course-hue) 45%, transparent);
+    background: color-mix(in srgb, var(--course-hue) 14%, transparent);
+  }
+  .search-chip:hover {
+    border-color: var(--app-accent);
+  }
+  .search-chip[data-hue]:hover {
+    border-color: var(--course-hue);
+  }
+  .search-chip > span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .search-chip > svg {
+    flex: none;
+    color: var(--app-muted);
+  }
+
+  .search-tabs {
+    display: flex;
+    flex: none;
+    gap: 2px;
+    overflow-x: auto;
+    padding: 6px 12px 0;
+    border-bottom: 1px solid var(--app-border);
+    scrollbar-width: none;
+  }
+  .search-tabs::-webkit-scrollbar {
+    display: none;
+  }
+  .search-tabs > button {
+    display: inline-flex;
+    flex: none;
+    align-items: baseline;
+    gap: 5px;
+    padding: 6px 9px 8px;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    background: none;
+    color: var(--app-muted);
+    font: inherit;
+    font-size: 0.8rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition:
+      color var(--ui-color-duration) var(--ui-color-ease),
+      border-color var(--ui-color-duration) var(--ui-color-ease);
+  }
+  .search-tabs > button:hover {
+    color: var(--app-text);
+  }
+  .search-tabs > button[aria-selected='true'] {
+    border-bottom-color: var(--app-accent);
+    color: var(--app-text);
+    font-weight: 600;
+  }
+  .search-tabs > button[data-empty]:not([aria-selected='true']) {
+    opacity: 0.6;
+  }
+  .search-tabs small {
+    color: var(--app-muted);
+    font-size: 0.68rem;
+    font-variant-numeric: tabular-nums;
+    font-weight: 500;
+  }
+
+  /* One row: icon, title with its context, course and date on the right. */
+  .hit-icon {
+    display: grid;
+    flex: none;
+    width: 28px;
+    height: 28px;
+    place-items: center;
+    border-radius: var(--ui-radius-item);
+    background: var(--app-surface-alt);
+    color: var(--app-muted);
+  }
+  .hit-icon[data-group='notes'],
+  .hit-icon[data-group='tasks'],
+  .hit-icon[data-group='courses'] {
+    color: var(--app-accent);
+  }
+  .hit-icon[data-group='dates'] {
+    color: var(--warm);
+  }
+  .hit-text {
+    display: grid;
+    flex: 1;
+    min-width: 0;
+    gap: 1px;
+  }
+  .hit-text > strong {
+    overflow: hidden;
+    font-size: 0.875rem;
+    font-weight: 560;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .hit-text > strong[data-done] {
+    color: var(--app-muted);
+    text-decoration: line-through;
+    text-decoration-color: color-mix(in srgb, var(--app-muted) 55%, transparent);
+  }
+  .hit-meta {
+    display: flex;
+    gap: 6px;
+    min-width: 0;
+    color: var(--app-muted);
+    font-size: 0.75rem;
+    white-space: nowrap;
+  }
+  .hit-meta > span:first-child {
+    flex: none;
+  }
+  .hit-excerpt {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .hit-excerpt::before {
+    content: '·';
+    margin-right: 6px;
+  }
+  .hit-aside {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 8px;
+    color: var(--app-muted);
+    font-size: 0.72rem;
+    white-space: nowrap;
+  }
+  .hit-aside .course-chip {
+    max-width: 148px;
+  }
+  .hit-date {
+    min-width: 3.4rem;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+  .hit-date[data-soon] {
+    padding: 1px 7px;
+    border-radius: 999px;
+    background: var(--warm-soft);
+    color: var(--app-text);
+    font-weight: 600;
+  }
+
+  @media (max-width: 600px) {
+    /* Narrow rows keep the title readable: the course shrinks to its colour dot. */
+    .hit-aside .course-chip > span {
+      display: none;
+    }
+    .hit-aside {
+      gap: 6px;
+    }
+    .search-field input {
+      font-size: 1rem;
+    }
+  }
+}
+
+/* Outside the layers, because the course chip's own rules are unlayered: on narrow screens only its dot remains. */
+@media (max-width: 600px) {
+  .hit-aside .course-chip {
+    gap: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+  }
+}

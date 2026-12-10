@@ -23,7 +23,11 @@ export type CalendarSegment = {
   column: number
   columns: number
 }
-export type CalendarView = 'day' | 'workweek' | 'week' | 'list'
+export type CalendarView = 'day' | 'workweek' | 'week' | 'month'
+/** In keyboard order: the keys 1 to 4. */
+export const CALENDAR_VIEWS: CalendarView[] = ['day', 'workweek', 'week', 'month']
+/** Six whole weeks, so that the month grid never changes its height. */
+export const MONTH_GRID_DAYS = 42
 
 export function calendarWeekStart(day: string): string {
   const weekday = new Date(`${day}T12:00:00Z`).getUTCDay()
@@ -32,8 +36,28 @@ export function calendarWeekStart(day: string): string {
 
 export function calendarDisplayDays(day: string, view: CalendarView): string[] {
   if (view === 'day') return [day]
-  const start = calendarWeekStart(day)
-  return Array.from({ length: view === 'workweek' ? 5 : 7 }, (_, index) => shiftMenuDay(start, index))
+  const { start, days } = calendarRange(day, view)
+  return Array.from({ length: view === 'workweek' ? 5 : days }, (_, index) => shiftMenuDay(start, index))
+}
+
+/** The days whose appointments a view needs: whole weeks, six of them for a month. */
+export function calendarRange(day: string, view: CalendarView): { start: string; days: number } {
+  return view === 'month'
+    ? { start: calendarWeekStart(`${day.slice(0, 7)}-01`), days: MONTH_GRID_DAYS }
+    : { start: calendarWeekStart(day), days: 7 }
+}
+
+/** The same day one month on or back; the 31st falls on the last day of a shorter month. */
+export function shiftCalendarMonth(day: string, amount: number): string {
+  const [year, month, date] = day.split('-').map(Number)
+  const last = new Date(Date.UTC(year, month + amount, 0)).getUTCDate()
+  return new Date(Date.UTC(year, month - 1 + amount, Math.min(date, last), 12)).toISOString().slice(0, 10)
+}
+
+/** Where the arrows lead: one day, one week or one month. */
+export function calendarStep(day: string, view: CalendarView, direction: 1 | -1): string {
+  if (view === 'month') return shiftCalendarMonth(day, direction)
+  return shiftMenuDay(day, direction * (view === 'day' ? 1 : 7))
 }
 
 /** Civil clock coordinates in the campus timezone, including overnight continuations. */

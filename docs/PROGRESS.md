@@ -1,5 +1,18 @@
 <!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
 
+
+## 30.11.2026 – Integration des UniOS-Neuaufbaus
+
+Designbasis und Pakete 1–10 sind auf einem Branch zusammengeführt. Kalender,
+Fristen und Kurse verwenden für Abgaben denselben persönlichen Status und die
+aktuellste Moodle-Beobachtung. Aufgaben, Notizen und Dateien sind über Suche,
+Verknüpfungen und Pins erreichbar. OpenAPI und die Frontend-Typen wurden aus
+dem gemeinsamen Backend neu erzeugt.
+
+Alembic-Revision `ffd3b8e6a2c1` vereint die sechs Migrationszweige. Die bereits
+veröffentlichten Revisionskennungen und Vorgänger bleiben erhalten, damit auch
+ein Datenbestand aus einem einzelnen Paket aktualisiert werden kann.
+
 ## 20.10.2026 – 0.1.31: Notion-Tastatur und Markdown einfügen
 
 Block-Verschachtelung mit Tab/Umschalt+Tab (gespeichert als `children`), Verschieben und
@@ -3705,3 +3718,33 @@ Prüfung: Backend-pytest, ruff und mypy; Frontend-Typecheck, Lint, Vitest und Bu
 Playwright mit lokalem Fake-Server (`e2e/note-editor.spec.ts` und angepasste
 Fachspecs). Der Bestand echter Daten wurde nicht angefasst; vor dem ersten Speichern
 einer bestehenden Notiz mit dieser Version sollte ein geprüfter Snapshot vorliegen.
+
+### Startseite, eigene Aufgaben und Rahmen · 25.11.2026
+
+Eigene Aufgaben als Domäne `app/tasks/` (API, Service, Repository, Migration
+`ffa1b7c3d9e4`, Papierkorb, Export). Startseite aus kleinen Bausteinen unter
+`frontend/src/pages/today/`. Neues Design: `styles/tokens.css` (einzige Farbquelle),
+`shell.css`, `components.css`, `polish.css`; das alte `workspace-layout.css` ist gelöscht,
+nur Seitenraster stehen ohne alte Optik in `page-layouts.css`. Vor der ersten Nutzung mit echtem
+Bestand ist wegen der Migration ein geprüfter Snapshot nötig. Nicht umgesetzt:
+Handy-App, Konto mit Cloud-Abgleich, Suchen und Ersetzen im Block-Editor.
+
+### Neuaufbau Paket 1: Kalender und Fristen · 28.11.2026
+
+Kalender unter `/calendar` (`frontend/src/components/calendar/`, Kopfzeile, Monat,
+Tastenkürzel), Fristenliste unter `/deadlines`. Backend: Abgabestatus in
+`app/assignments/` (Migration `ffb2c8d4e0a1`), gruppierte Abfrage in `app/deadlines/`
+(`GET /api/deadlines/overview`), `GET /api/timetable/events` mit `days` bis 42.
+Vor der ersten Nutzung mit echtem Bestand ist wegen der Migration ein geprüfter
+Snapshot nötig. Beim Zusammenführen mit weiteren Paketen die Alembic-Kette prüfen:
+alle Pakete setzen auf `ffa1b7c3d9e4` auf.
+
+### Lernen und Karteikarten · 28.11.2026
+
+Stapel als Kacheln, Stapelseite `/study/deck/:deck`, Karten direkt schreiben und neue
+Lernsitzung (`frontend/src/pages/study/`). Backend: `app/anki/deck_{api,service,repository,schema}.py`
+fasst Stapel je Kurs und Prüfung zusammen; `app/anki/study_faces.py` liest die Intervalle,
+die Anki je Bewertung planen würde. Die Planung selbst ist unverändert: Zusammenfassung und
+Intervalle lesen nur, `test_reading_summaries_keeps_the_last_answer_undoable` und
+`test_due_cards_announce_the_intervals_anki_then_applies` sichern das ab. Keine Migration.
+Offen: Stapel und Karten umbenennen oder löschen, Bilder beim Karten schreiben.

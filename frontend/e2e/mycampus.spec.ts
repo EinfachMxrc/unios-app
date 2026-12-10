@@ -83,7 +83,10 @@ test('mycampus bringt News und Termine in die Terminansicht', async ({ page }) =
   await page.locator('.deadline-sources > summary').click()
   await page.getByRole('button', { name: 'mycampus abgleichen' }).click()
   await expect(page.getByText('Fiktive Nachricht')).toBeVisible()
-  await expect(page.getByText('Fiktiver Infoabend')).toBeVisible()
   await expect(page.getByText('1 Termine und 1 News neu', { exact: false })).toBeVisible()
   await expect(page.getByText('Zuletzt erfolgreich gelesen:', { exact: false })).toBeVisible()
+  // University events are listed under the calendar.
+  await page.goto('/calendar')
+  await page.getByText('Weitere Hochschultermine').click()
+  await expect(page.getByText('Fiktiver Infoabend')).toBeVisible()
 })

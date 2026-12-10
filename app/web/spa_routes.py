@@ -9,10 +9,10 @@ extra routes in ``App.tsx``. ``tests/test_spa_routes.py`` lists every frontend r
 import re
 
 STATIC_ROUTES = frozenset({
-    "/", "/activity", "/addons", "/ai", "/analytics", "/anki", "/assessment", "/campus", "/coding",
-    "/collections", "/courses", "/deadlines", "/digest", "/drop", "/exercises", "/explanations", "/grades",
+    "/", "/activity", "/addons", "/ai", "/analytics", "/anki", "/assessment", "/calendar", "/campus", "/coding",
+    "/collections", "/courses", "/deadlines", "/digest", "/drop", "/exams", "/exercises", "/explanations", "/grades",
     "/import", "/inbox", "/jobs", "/jots", "/journal", "/learning", "/mail", "/marketplace", "/mensa", "/more",
-    "/notes", "/notifications", "/projects", "/rooms", "/rules", "/search", "/settings", "/setup", "/study",
+    "/notes", "/notifications", "/pinned", "/projects", "/rooms", "/rules", "/search", "/settings", "/setup", "/study",
     "/study/cards", "/system", "/trash", "/university-documents", "/voice", "/welcome", "/workspace/new",
 })
 
@@ -22,9 +22,11 @@ DYNAMIC_ROUTES = tuple(re.compile(pattern) for pattern in (
     r"/material/\d+",
     r"/document/\d+",
     r"/projects/\d+",
+    r"/tasks/[^/]+",
     r"/addons/[^/]+",
     r"/journal/[^/]+",
     r"/study/session/[^/]+",
+    r"/study/deck/[^/]+",
     r"/learning/focus/[^/]+/[^/]+",
 ))
 

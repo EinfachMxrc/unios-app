@@ -252,6 +252,8 @@ describe('global note link metadata', () => {
       '/projects/1',
       '/assessment?task=7',
       '/coding?task=8',
+      '/jots#jot-aaaaaaaa-0000-0000-0000-000000000001',
+      '/jots#JOT-3',
     ]) {
       expect(internalNoteHref(href)).toBe(href)
       expect(internalNoteHref(`http://127.0.0.1:8000${href}`, 'http://127.0.0.1:8000')).toBe(href)

@@ -16,6 +16,7 @@ from app.collections.schema import (
     GroupBy,
     Kind,
     Sort,
+    TaskDue,
     View,
 )
 from app.collections.service import _apply, _config, _results, _view
@@ -46,7 +47,8 @@ def collections_router(settings: Settings, factory, coordinator: HostCoordinator
                 visible_fields: str = '["title","course","date","status"]',
                 time_filter: Literal["all", "upcoming", "overdue"] = "all",
                 unread_only: bool = False, has_questions: bool = False,
-                submission_filter: Literal["all", "unsubmitted"] = "all"):
+                submission_filter: Literal["all", "unsubmitted"] = "all",
+                task_due: TaskDue = "all", query: str = ""):
         try:
             if len(any_groups) > 4000 or len(visible_fields) > 200:
                 raise ValueError("Zu viele Filter")
@@ -58,7 +60,8 @@ def collections_router(settings: Settings, factory, coordinator: HostCoordinator
                                       group_by=group_by, any_groups=json.loads(any_groups), sort_direction=sort_direction,
                                       visible_fields=json.loads(visible_fields), time_filter=time_filter,
                                       unread_only=unread_only, has_questions=has_questions,
-                                      submission_filter=submission_filter)
+                                      submission_filter=submission_filter,
+                                      task_due=task_due, query=query)
         except (ValidationError, ValueError) as exc:
             raise HTTPException(422, "Ungültige Filter") from exc
         with factory() as session:

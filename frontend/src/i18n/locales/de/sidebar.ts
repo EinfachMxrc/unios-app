@@ -25,4 +25,6 @@ export default {
   resetDone: 'Standard wiederhergestellt.',
   deviceOnly: 'Änderungen werden sofort auf diesem Gerät gespeichert.',
   done: 'Fertig',
+  dayLine: '{{date}} · KW {{week}}',
+  badge: '{{count}} offen',
 }

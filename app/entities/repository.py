@@ -13,20 +13,25 @@ from app.db.models import (
     CodingAttempt,
     CodingTask,
     Course,
+    Deadline,
     Exam,
     Exercise,
+    InboxClip,
     Jot,
     LearningTopic,
     Note,
     Project,
     Resource,
+    Task,
+    VoiceMemo,
 )
-from app.entities.schema import EntityKind, describe
+from app.entities.schema import EntityKind, describe, title_field
 
 MODELS: dict[EntityKind, Any] = {
     "course": Course, "resource": Resource, "jot": Jot, "note": Note,
     "project": Project, "topic": LearningTopic, "assignment": Assignment,
     "exam": Exam, "exercise": Exercise, "assessment_task": AssessmentTask, "assessment_attempt": AssessmentAttempt, "coding_task": CodingTask, "coding_attempt": CodingAttempt,
+    "task": Task, "deadline": Deadline, "voice_memo": VoiceMemo, "clip": InboxClip,
 }
 
 
@@ -51,8 +56,8 @@ def list_items(session, kind: EntityKind, *, offset: int, limit: int):
 
 def search(session, kind: EntityKind, term: str, limit: int = 8, offset: int = 0):
     model = MODELS[kind]
-    title_field = describe(kind).fields[1].name
-    query = select(model).where(getattr(model, title_field).contains(term, autoescape=True)).order_by(
+    column = getattr(model, title_field(kind))
+    query = select(model).where(column.contains(term, autoescape=True)).order_by(
         model.id).offset(offset).limit(limit)
     if kind == "project":
         query = query.where(Project.archived_at.is_(None))

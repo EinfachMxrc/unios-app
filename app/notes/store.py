@@ -15,6 +15,7 @@ from sqlalchemy import select, text
 from sqlalchemy.orm import Session
 
 from app.config import Settings
+from app.db.codes import NOTE_PREFIX, parse_code
 from app.db.models import Course, Note, NoteVersion, Resource, utc_now
 from app.extract.search import search_expression
 from app.files.atomic import ensure_directory, write_once
@@ -254,14 +255,30 @@ def read_note_document(session: Session, settings: Settings, note_id: str,
     return note, selected, _load_document(settings, selected), versions
 
 
+_HIT_FIELDS = """n.id, 'NOT-' || n.number AS code, n.title, n.course_id, c.name AS course_name,
+               s.name AS semester_name, n.current_revision AS revision"""
+
+
 def search_notes(session: Session, query: str, *, course_id: int | None = None,
                  semester_id: int | None = None, limit: int = 50) -> list[dict]:
-    expression = search_expression(query)
+    code = parse_code(query)
+    if code is not None and code[0] == NOTE_PREFIX:
+        rows = session.execute(text(f"""
+            SELECT {_HIT_FIELDS},
+                   coalesce((SELECT substr(body, 1, 200) FROM notes_fts WHERE note_id = n.id), '') AS excerpt
+            FROM notes AS n
+            JOIN courses AS c ON c.id = n.course_id
+            LEFT JOIN semesters AS s ON s.id = c.semester_id
+            WHERE n.number = :number AND n.deleted_at IS NULL
+              AND (:course_id IS NULL OR c.id = :course_id)
+              AND (:semester_id IS NULL OR s.id = :semester_id)
+        """), {"number": code[1], "course_id": course_id, "semester_id": semester_id}).mappings().all()
+        return [dict(row) for row in rows]
+    expression = search_expression(query, prefix=True)
     if not expression:
         return []
-    rows = session.execute(text("""
-        SELECT n.id, n.title, n.course_id, c.name AS course_name,
-               s.name AS semester_name, n.current_revision AS revision,
+    rows = session.execute(text(f"""
+        SELECT {_HIT_FIELDS},
                snippet(notes_fts, 2, '【', '】', '…', 18) AS excerpt
         FROM notes_fts
         JOIN notes AS n ON n.id = notes_fts.note_id

@@ -63,7 +63,7 @@ export default {
   introKicker: 'Gespeicherte Ansichten',
   introTitle: 'Eine Frage an deine Studieninhalte.',
   introText:
-    'Filtere Themen, Materialien, Fristen, PDF-Fragen und Notizen. Deine Ansicht aktualisiert sich mit den Daten.',
+    'Filtere Themen, Materialien, Fristen, Aufgaben, PDF-Fragen und Notizen. Deine Ansicht aktualisiert sich mit den Daten.',
   myViewsTitle: 'Meine Ansichten',
   newCollectionAria: 'Neue Sammlung',
   noViewsSavedText: 'Noch keine Ansicht gespeichert.',
@@ -132,4 +132,11 @@ export default {
   filtersChangedNotice: 'Filter geändert. „Ergebnisse anzeigen“ lädt die neue Auswahl.',
   viewSavedMessage: 'Ansicht gespeichert. Die Treffer bleiben aktuell, wenn sich Quelldaten ändern.',
   viewArchivedMessage: 'Ansicht archiviert.',
+  kindTasks: 'Eigene Aufgaben',
+  taskDueLabel: 'Fälligkeit',
+  taskDueOverdue: 'Überfällig',
+  taskDueToday: 'Heute',
+  taskDueWeek: 'Nächste 7 Tage',
+  taskDueUndated: 'Ohne Datum',
+  taskQueryLabel: 'Suchtext',
 } as const
