@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import {
   CheckCircle2,
+  ChevronDown,
   ChevronRight,
   Circle,
   CircleAlert,
@@ -9,6 +10,7 @@ import {
   Clock3,
   Paperclip,
 } from 'lucide-react'
+import { useState } from 'react'
 import { Empty } from '@/components/State'
 import { useT } from '@/i18n/useT'
 import { dayAndTime, relativeDay } from '@/lib/courseDates'
@@ -50,7 +52,6 @@ function TaskCard({ row, onOpen }: { row: TaskRow; onOpen: (id: number) => void 
             )}
           </span>
           {assignment.delivery === 'in_person' && <small>{t('deliveryInPerson')}</small>}
-          {assignment.removed_upstream && <small>{t('removedUpstream')}</small>}
         </span>
         <span className="course-task-chips">
           {files > 0 && (
@@ -81,21 +82,41 @@ function TaskCard({ row, onOpen }: { row: TaskRow; onOpen: (id: number) => void 
 
 export function CourseTasks({ rows, onOpen }: { rows: TaskRow[]; onOpen: (id: number) => void }) {
   const { t } = useT('courses')
+  const [goneShown, setGoneShown] = useState(false)
   if (!rows.length) return <Empty icon={ClipboardList} title={t('noTasksTitle')} text={t('noTasksText')} />
   return (
     <>
-      {groupTasks(rows).map((group) => (
-        <section className="course-task-group" key={group.key} aria-labelledby={`tasks-${group.key}`}>
-          <h2 id={`tasks-${group.key}`}>
+      {groupTasks(rows).map((group) => {
+        // Entries Moodle no longer offers are folded away until asked for.
+        const folds = group.key === 'removed'
+        const open = !folds || goneShown
+        const label = (
+          <>
             {t(`taskGroup_${group.key}`)} <span>{group.rows.length}</span>
-          </h2>
-          <ul className="course-task-list">
-            {group.rows.map((row) => (
-              <TaskCard key={row.assignment.id} row={row} onOpen={onOpen} />
-            ))}
-          </ul>
-        </section>
-      ))}
+          </>
+        )
+        return (
+          <section className="course-task-group" key={group.key} aria-labelledby={`tasks-${group.key}`}>
+            <h2 id={`tasks-${group.key}`}>
+              {folds ? (
+                <button type="button" aria-expanded={open} onClick={() => setGoneShown(!open)}>
+                  <ChevronDown size={16} aria-hidden="true" />
+                  {label}
+                </button>
+              ) : (
+                label
+              )}
+            </h2>
+            {open && (
+              <ul className="course-task-list">
+                {group.rows.map((row) => (
+                  <TaskCard key={row.assignment.id} row={row} onOpen={onOpen} />
+                ))}
+              </ul>
+            )}
+          </section>
+        )
+      })}
     </>
   )
 }

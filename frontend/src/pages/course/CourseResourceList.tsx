@@ -92,12 +92,7 @@ export function CourseResourceList({
               ) : (
                 <strong>{resource.name}</strong>
               )}
-              {(!grouped || resource.removed_upstream) && (
-                <span>
-                  {!grouped && (sections.get(resource.section_id ?? -1)?.name ?? t('otherSection'))}
-                  {resource.removed_upstream && ` · ${t('removedUpstreamShort')}`}
-                </span>
-              )}
+              {!grouped && <span>{sections.get(resource.section_id ?? -1)?.name ?? t('otherSection')}</span>}
               <div className="version-links">
                 {resource.kind === 'link' ? (
                   resource.url ? (
