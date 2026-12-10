@@ -32,7 +32,7 @@ Kurse, PDFs, Notizen, Aufgaben und Karteikarten in einer App – lokal oder auf 
 | **PDFs & Suche** | Versionierte Dateien, Leser mit Markierungen und offenen Fragen, Volltextsuche, Quellenverweise bis zur genauen Stelle |
 | **Notizen** | Blockeditor mit Tabellen, Code, Aufgabenlisten und Verknüpfungen; Markdown, Fokusmodus, Versionsverlauf, Papierkorb |
 | **Lernen** | FSRS-Karteikarten, Übungen, Lernstand, Probeprüfungen, Programmieraufgaben mit getrenntem Runner |
-| **Termine & Campus** | Stundenplan, Fristen und Lernblöcke, Mensa, Raumverfügbarkeit |
+| **Kalender & Campus** | Kalender, Fristen, eigene Aufgaben, Prüfungen und Lernblöcke, Mensa, Raumverfügbarkeit |
 | **Erfassen** | Notizen, Textclips, Dateien und Sprachnotizen mit korrigierbarem Transkript |
 | **Work** | CLI und MCP-Gateway: dein KI-Client fragt freigegebene Kurse mit Quellenbelegen ab |
 | **Datensicherung** | Tägliche Sicherung in einen eigenen Ordner, Wiederherstellung beim nächsten Start |
