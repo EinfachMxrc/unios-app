@@ -24,6 +24,10 @@ export default {
   scanning: 'Checking {{room}} · {{count}} requests',
   checkedAt: 'As of {{time}}',
   refresh: 'Refresh',
+  dayLimit:
+    'You already booked a study room on this day. The university allows one booking per day and therefore shows no occupancy for this day.',
+  dayLimitBooking:
+    'You already booked a study room on this day; the university allows only one booking per day. Nothing was booked.',
   advanceLimit: 'The university does not accept bookings for this day yet (at most 14 days in advance).',
   waiting: 'The overview for this day loads after you sign in.',
   scanHint:
@@ -48,4 +52,17 @@ export default {
   browserOpen: 'Open room booking',
   unconfigured: 'No verified room booking is set up for your university yet.',
   source: 'Official room booking',
+  pausedUnclear:
+    'The university answered the first requests differently than expected. Automatic checking is paused until you press “Refresh”.',
+  providerHint: 'University notice: {{hints}}',
+  code: '(code: {{code}})',
+  unclearSummary: '{{count}} answers were unclear: {{reasons}}. These slots are striped and do not count as booked.',
+  reason: {
+    page: 'page not recognised',
+    offer: 'offer ambiguous',
+    refusal: 'refusal not matched',
+    link: 'booking link does not match',
+    time: 'time does not match',
+    other: 'other',
+  },
 } as const

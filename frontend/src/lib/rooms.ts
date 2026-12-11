@@ -8,12 +8,13 @@ export type RoomOffer = { room: string; from: number; duration: number }
 export type RoomAvailability =
   | { status: 'offered'; offer: RoomOffer; alternatives: RoomOffer[] }
   | { status: 'unavailable'; alternatives: RoomOffer[] }
-  | { status: 'advance-limit' | 'unknown' | 'login-required' | 'failed' }
+  | { status: 'unknown'; reason?: string; hint?: string[] }
+  | { status: 'advance-limit' | 'day-limit' | 'login-required' | 'failed'; reason?: string }
 export type BookingResult = { status: 'booked' | 'unknown' | 'failed' | 'login-required' }
 export type BookingSession = 'closed' | 'login-required' | 'ready'
 
-/** free/busy come from the provider; unknown was not (yet) answered clearly; past slots are never asked. */
-export type SlotState = 'unknown' | 'free' | 'busy' | 'past'
+/** pending: not asked yet; free/busy come from the provider; unknown: the answer was unclear; past: never asked. */
+export type SlotState = 'pending' | 'unknown' | 'free' | 'busy' | 'past'
 export type RoomGrid = Record<string, SlotState[]>
 
 export const FIRST_SLOT = 8 * 60
@@ -22,6 +23,8 @@ export const SLOT_MINUTES = 30
 /** The provider accepts at most three hours per request. */
 export const MAX_BLOCK = 6
 export const BOOKING_DAYS = 14
+/** The provider accepts these rooms only for at least two people (confirmed by the user). */
+export const MIN_PERSONS = 2
 const TIMEZONE = 'Europe/Berlin'
 
 export function slotTime(index: number): string {
@@ -76,7 +79,7 @@ export function emptyGrid(rooms: string[], day: string, now: number): RoomGrid {
   const grid: RoomGrid = {}
   for (const room of rooms) {
     grid[room] = Array.from({ length: SLOT_COUNT }, (_, index) =>
-      berlinEpoch(day, FIRST_SLOT + index * SLOT_MINUTES) < now ? 'past' : 'unknown',
+      berlinEpoch(day, FIRST_SLOT + index * SLOT_MINUTES) < now ? 'past' : 'pending',
     )
   }
   return grid
@@ -93,7 +96,7 @@ export function applyOffers(grid: RoomGrid, offers: RoomOffer[], day: string) {
   }
 }
 
-export type ScanEnd = 'done' | 'advance-limit' | 'login-required' | 'failed' | 'stopped'
+export type ScanEnd = 'done' | 'advance-limit' | 'day-limit' | 'login-required' | 'failed' | 'stopped' | 'unclear'
 export type ScanContext = {
   day: string
   persons: number
@@ -110,7 +113,7 @@ export type ScanContext = {
 export async function scanRoom(grid: RoomGrid, room: string, context: ScanContext): Promise<ScanEnd> {
   const slots = grid[room]
   let end: ScanEnd = 'done'
-  const open = (start: number, count: number) => slots.slice(start, start + count).some((slot) => slot === 'unknown')
+  const open = (start: number, count: number) => slots.slice(start, start + count).some((slot) => slot === 'pending')
   const allFree = (start: number, count: number) => slots.slice(start, start + count).every((slot) => slot === 'free')
   async function resolve(start: number, count: number, containsBusy: boolean): Promise<void> {
     if (end !== 'done' || !open(start, count)) return
@@ -142,7 +145,12 @@ export async function scanRoom(grid: RoomGrid, room: string, context: ScanContex
       return
     }
     // An unclear answer stays unknown; splitting it would only repeat the same question.
-    if (result.status !== 'unknown') end = result.status
+    if (result.status !== 'unknown') {
+      end = result.status
+      return
+    }
+    for (let index = start; index < start + count; index++) if (slots[index] === 'pending') slots[index] = 'unknown'
+    context.changed?.()
   }
   // Blocks start after the past part of today and never cross the 22:00 end of the grid.
   const first = slots.findIndex((slot) => slot !== 'past')

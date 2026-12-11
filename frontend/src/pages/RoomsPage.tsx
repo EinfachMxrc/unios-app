@@ -14,6 +14,7 @@ import {
   bookingDays,
   FIRST_SLOT,
   freeRun,
+  MIN_PERSONS,
   offerSlots,
   roomDay,
   roomDayShort,
@@ -26,7 +27,13 @@ import {
 import { sharedRoomScanner } from '@/lib/roomScanner'
 import './RoomsPage.css'
 
-type CellState = SlotState | 'mine' | 'pending'
+type CellState = SlotState | 'mine'
+const REASONS = ['page', 'offer', 'refusal', 'link', 'time'] as const
+
+function reasonKey(reason: string) {
+  const known = REASONS.find((value) => value === reason)
+  return known ? (`reason.${known}` as const) : ('reason.other' as const)
+}
 type Booking = { room: string; start: number }
 
 export function RoomsPage() {
@@ -87,6 +94,9 @@ function RoomOverview({ url, rooms }: { url: string; rooms: string[] }) {
   const saved = state.days[day]
   const live = state.scanning?.day === day ? state.scanning : null
   const grid = saved?.grid ?? live?.grid ?? null
+  const unclear = (live ?? saved)?.unclear ?? {}
+  const hints = (live ?? saved)?.hints ?? []
+  const unclearCount = Object.values(unclear).reduce((sum, count) => sum + count, 0)
   const cells = useMemo(() => {
     const result: Record<string, CellState[]> = {}
     for (const room of rooms) {
@@ -167,15 +177,33 @@ function RoomOverview({ url, rooms }: { url: string; rooms: string[] }) {
           </>
         )}
       </div>
-      {state.problem === 'failed' && <p className="room-message">{t('failed')}</p>}
+      {state.problem === 'failed' && (
+        <p className="room-message">
+          {t('failed')} {state.problemCode && t('code', { code: state.problemCode })}
+        </p>
+      )}
+      {state.problem === 'unclear' && <p className="room-message">{t('pausedUnclear')}</p>}
+      {hints.length > 0 && unclearCount > 0 && (
+        <p className="room-message">{t('providerHint', { hints: hints.join(' · ') })}</p>
+      )}
+      {unclearCount > 0 && (
+        <p className="room-message">
+          {t('unclearSummary', {
+            count: unclearCount,
+            reasons: Object.entries(unclear)
+              .map(([reason, count]) => `${t(reasonKey(reason))} (${count})`)
+              .join(', '),
+          })}
+        </p>
+      )}
       {message && (
         <p role="status" className="room-message">
           {message}
         </p>
       )}
 
-      {saved?.end === 'advance-limit' ? (
-        <p className="room-message">{t('advanceLimit')}</p>
+      {saved?.end === 'advance-limit' || saved?.end === 'day-limit' ? (
+        <p className="room-message">{t(saved.end === 'day-limit' ? 'dayLimit' : 'advanceLimit')}</p>
       ) : (
         <div className="room-grid-scroll">
           <table className="room-grid">
@@ -227,10 +255,10 @@ function RoomOverview({ url, rooms }: { url: string; rooms: string[] }) {
       )}
 
       <ul className="room-legend">
-        {(['free', 'busy', 'mine', 'unknown', 'past'] as const).map((cell) => (
+        {(['free', 'busy', 'mine', 'unknown', 'pending', 'past'] as const).map((cell) => (
           <li key={cell}>
             <span className={`is-${cell}`} />
-            {t(cell)}
+            {stateLabel(cell)}
           </li>
         ))}
       </ul>
@@ -272,7 +300,7 @@ function BookingDialog({
   const scanner = sharedRoomScanner()
   const longest = Math.max(1, freeRun(slots, booking.start))
   const [count, setCount] = useState(Math.min(longest, 3))
-  const [persons, setPersons] = useState(1)
+  const [persons, setPersons] = useState(MIN_PERSONS)
   const [busy, setBusy] = useState(false)
 
   async function confirm() {
@@ -295,6 +323,7 @@ function BookingDialog({
       unknown: t('bookUnknown'),
       taken: t('taken'),
       'login-required': t('sessionLogin'),
+      'day-limit': t('dayLimitBooking'),
     }
     if (outcome === 'taken') scanner.refresh(day)
     onDone(texts[outcome] ?? t('bookFailed'))
@@ -334,11 +363,13 @@ function BookingDialog({
             {t('persons')}
             <input
               type="number"
-              min={1}
+              min={MIN_PERSONS}
               max={30}
               value={persons}
               disabled={busy}
-              onChange={(event) => setPersons(Math.min(30, Math.max(1, Math.round(Number(event.target.value) || 1))))}
+              onChange={(event) =>
+                setPersons(Math.min(30, Math.max(MIN_PERSONS, Math.round(Number(event.target.value) || MIN_PERSONS))))
+              }
             />
           </label>
         </div>

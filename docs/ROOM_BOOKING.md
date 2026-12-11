@@ -27,6 +27,16 @@ weder Teil des Repositories noch der Tests; alle Fixtures sind erfunden.
   mit 301 dorthin um). Bestätigung: „Bestätigung der Buchung“ und „Der Raum X wurde erfolgreich
   am TT.MM.JJJJ um HH:MM Uhr für … reserviert.“
 
+## Live beobachtet (11.12.2026)
+
+- Die Räume sind nur ab **zwei Personen** buchbar (vom Nutzer bestätigt). Die Übersicht fragt deshalb immer mit zwei Personen.
+- Wer an einem Tag schon einen Arbeitsraum gebucht hat, bekommt für **jede** weitere Prüfung dieses Tages den Dialog
+  „Sie dürfen diesen Raum/Raumgruppe maximal 1 pro mal Tag buchen!“. Für diesen Tag lässt sich die Belegung dann nicht
+  ermitteln; UniOS zeigt das als eigenen Zustand („day-limit“).
+- Außerhalb der Öffnungszeiten (z. B. Sonntag, Samstag außer etwa 11–14 Uhr) kommen unklare Antworten. Ihr Text ist noch
+  nicht erfasst; die App zeigt den Hinweis der Hochschule an und stoppt einen Tag nach sechs unklaren Antworten ohne eine
+  eindeutige. Nur wenn noch nie ein Tag eindeutig war, pausiert die Übersicht bis „Aktualisieren“.
+
 ## Wie die Übersicht entsteht
 
 Die Desktop-App öffnet ein eigenes Hochschulfenster; die Anmeldung dort erledigt der Nutzer selbst.

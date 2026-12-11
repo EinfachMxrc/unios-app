@@ -272,7 +272,16 @@ pub async fn check_room_availability(
         &payload,
     )
     .await
-    .map_err(|_| "booking-page-unreadable".to_string())?;
+    // Keep the bridge's own codes (timeout, sign-in); script/WebView errors stay generic.
+    .map_err(|error| {
+        if error.starts_with("booking-") {
+            error
+        } else if error.contains("did not answer in time") {
+            "booking-window-timeout".to_string()
+        } else {
+            "booking-page-unreadable".to_string()
+        }
+    })?;
     remember_offer(&result, Instant::now());
     Ok(result)
 }

@@ -48,6 +48,7 @@ async function fakeDesktop(page: Page, options: { signedIn?: boolean } = {}) {
         if (command !== 'check_room_availability' || !args.selection) return null
         const selection = args.selection
         if (selection.day >= '2026-10-17') return { status: 'advance-limit' }
+        if (selection.day === '2026-10-06') return { status: 'day-limit' }
         if (selection.room === '5-U11a') return { status: 'unknown' }
         const start = minutes(selection.startTime)
         const taken =
@@ -121,7 +122,9 @@ test('the overview fills itself after sign-in and books a free slot', async ({ p
   await expect(cell(page, '5-U11a', '08:30', '09:00', 'unklar')).toBeVisible()
   await expect(page.getByText(/^Stand /)).toBeVisible()
   const checks = (await calls(page, 'check_room_availability')) as { args: { selection: Selection } }[]
-  expect(checks.every(({ args }) => args.selection.duration <= 180 && args.selection.persons === 1)).toBe(true)
+  expect(checks.every(({ args }) => args.selection.duration <= 180)).toBe(true)
+  // The provider requires at least two people per room.
+  expect(checks.every(({ args }) => args.selection.persons === 2)).toBe(true)
 
   for (const theme of ['dark', 'light']) {
     await page.evaluate((value) => {
@@ -154,7 +157,7 @@ test('the overview fills itself after sign-in and books a free slot', async ({ p
   const lastCheck = ((await calls(page, 'check_room_availability')) as { args: { selection: Selection } }[]).at(-1)!
   expect(lastCheck.args.selection).toEqual({
     day: '2026-10-05',
-    persons: 1,
+    persons: 2,
     startTime: '10:00',
     duration: 60,
     room: '4-033',
@@ -163,7 +166,9 @@ test('the overview fills itself after sign-in and books a free slot', async ({ p
   await expect(cell(page, '4-033', '10:30', '11:00', 'deine Buchung')).toBeVisible()
 })
 
-test('a slot taken meanwhile is not booked, and days beyond two weeks are explained', async ({ page }) => {
+test('a slot taken meanwhile is not booked; own-booking days and days beyond two weeks are explained', async ({
+  page,
+}) => {
   await page.clock.install({ time: new Date('2026-10-05T06:00:00Z') })
   await fakeDesktop(page, { signedIn: true })
   await page.goto('/rooms')
@@ -176,6 +181,8 @@ test('a slot taken meanwhile is not booked, and days beyond two weeks are explai
   await expect(page.getByRole('status').filter({ hasText: 'nicht mehr frei' })).toBeVisible()
   expect(await calls(page, 'book_room')).toHaveLength(0)
 
+  await page.getByRole('navigation', { name: 'Tag wählen' }).getByRole('button').nth(1).click()
+  await expect(page.getByText('An diesem Tag hast du schon einen Arbeitsraum gebucht.', { exact: false })).toBeVisible()
   await page.getByRole('navigation', { name: 'Tag wählen' }).getByRole('button').last().click()
   await expect(page.getByText('höchstens 14 Tage im Voraus', { exact: false })).toBeVisible()
 })

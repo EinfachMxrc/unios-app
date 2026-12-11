@@ -24,6 +24,10 @@ export default {
   scanning: 'Prüfe {{room}} · {{count}} Anfragen',
   checkedAt: 'Stand {{time}}',
   refresh: 'Aktualisieren',
+  dayLimit:
+    'An diesem Tag hast du schon einen Arbeitsraum gebucht. Die Hochschule erlaubt eine Buchung pro Tag und zeigt dir für diesen Tag deshalb keine Belegung mehr an.',
+  dayLimitBooking:
+    'Du hast an diesem Tag schon einen Arbeitsraum gebucht; die Hochschule erlaubt nur eine Buchung pro Tag. Es wurde nichts gebucht.',
   advanceLimit: 'Für diesen Tag nimmt die Hochschule noch keine Buchungen an (höchstens 14 Tage im Voraus).',
   waiting: 'Die Übersicht für diesen Tag wird nach der Anmeldung geladen.',
   scanHint:
@@ -48,4 +52,18 @@ export default {
   browserOpen: 'Raumbuchung öffnen',
   unconfigured: 'Für deine Hochschule ist noch keine geprüfte Raumbuchung eingerichtet.',
   source: 'Offizielle Raumbuchung',
+  pausedUnclear:
+    'Die Hochschule hat auf die ersten Anfragen anders geantwortet als erwartet. Das automatische Prüfen ist angehalten, bis du „Aktualisieren“ drückst.',
+  providerHint: 'Hinweis der Hochschule: {{hints}}',
+  code: '(Code: {{code}})',
+  unclearSummary:
+    '{{count}} Antworten waren unklar: {{reasons}}. Diese Felder sind gestreift und gelten nicht als belegt.',
+  reason: {
+    page: 'Seite nicht erkannt',
+    offer: 'Angebot nicht eindeutig',
+    refusal: 'Ablehnung nicht zuzuordnen',
+    link: 'Buchungslink passt nicht',
+    time: 'Uhrzeit passt nicht',
+    other: 'sonstiges',
+  },
 } as const

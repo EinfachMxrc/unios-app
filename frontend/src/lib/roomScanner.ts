@@ -6,6 +6,7 @@ import { campusClock } from './mensa'
 import {
   applyOffers,
   bookingDays,
+  MIN_PERSONS,
   emptyGrid,
   offerSlots,
   scanRoom,
@@ -19,13 +20,31 @@ import {
   type ScanEnd,
 } from './rooms'
 
-export type DayResult = { grid: RoomGrid; checkedAt: number; end: 'done' | 'advance-limit' | 'partial' }
-export type ScanProgress = { day: string; room: string; requests: number; grid: RoomGrid }
+/** Why answers stayed unclear: only the name of the failed check, never page text. */
+export type UnclearReasons = Record<string, number>
+export type DayResult = {
+  grid: RoomGrid
+  checkedAt: number
+  end: 'done' | 'advance-limit' | 'day-limit' | 'partial'
+  unclear?: UnclearReasons
+  /** Short notices the provider showed with unclear answers. */
+  hints?: string[]
+}
+export type ScanProgress = {
+  day: string
+  room: string
+  requests: number
+  grid: RoomGrid
+  unclear: UnclearReasons
+  hints: string[]
+}
 export type ScannerState = {
   session: BookingSession | 'unknown'
   days: Record<string, DayResult>
   scanning: ScanProgress | null
-  problem: 'login-required' | 'failed' | null
+  problem: 'login-required' | 'failed' | 'unclear' | null
+  /** Native error code of the last failed request, for support. */
+  problemCode: string | null
   mine: RoomOffer[]
 }
 export type ScannerBridge = {
@@ -41,6 +60,7 @@ const STORAGE_KEY = 'unios.rooms.overview.v1'
 /** Today changes quickly; later days only need an occasional refresh. */
 export const TODAY_REFRESH = 15 * 60_000
 export const LATER_REFRESH = 2 * 60 * 60_000
+const UNCLEAR_LIMIT = 6
 
 /** Days that need a scan, most important first. Without an open page only never-scanned days continue. */
 export function nextDay(
@@ -53,7 +73,7 @@ export function nextDay(
   const stale = (day: string) => {
     const result = state.days[day]
     if (!result) return true
-    if (result.end === 'advance-limit') return now - result.checkedAt > LATER_REFRESH
+    if (result.end === 'advance-limit' || result.end === 'day-limit') return now - result.checkedAt > LATER_REFRESH
     return now - result.checkedAt > (day === days[0] ? TODAY_REFRESH : LATER_REFRESH)
   }
   if (active && selected && days.includes(selected) && stale(selected)) return selected
@@ -71,12 +91,21 @@ function bridgeError(error: unknown): 'busy' | 'login-required' | 'failed' {
 }
 
 export function createRoomScanner(bridge: ScannerBridge, storage: Storage | null = null) {
-  let state: ScannerState = { session: 'unknown', days: {}, scanning: null, problem: null, mine: [] }
+  let state: ScannerState = {
+    session: 'unknown',
+    days: {},
+    scanning: null,
+    problem: null,
+    problemCode: null,
+    mine: [],
+  }
   let rooms: string[] = []
   let selected: string | null = null
   let active = false
   let running = false
   let forced: string | null = null
+  /** Set when a day only produced unclear answers; automatic scans wait for a manual refresh. */
+  let paused = false
   let bookingStep: Promise<unknown> | null = null
   let wake: (() => void) | null = null
   const listeners = new Set<() => void>()
@@ -119,7 +148,7 @@ export function createRoomScanner(bridge: ScannerBridge, storage: Storage | null
         return await bridge.check(selection)
       } catch (error) {
         const kind = bridgeError(error)
-        if (kind !== 'busy') return { status: kind }
+        if (kind !== 'busy') return { status: kind, reason: /booking-[a-z-]+/.exec(String(error))?.[0] ?? 'bridge' }
         await bridge.sleep(1200)
       }
     }
@@ -127,28 +156,68 @@ export function createRoomScanner(bridge: ScannerBridge, storage: Storage | null
 
   async function scanDay(day: string): Promise<ScanEnd> {
     const grid = emptyGrid(rooms, day, bridge.now() / 1000)
-    const progress: ScanProgress = { day, room: rooms[0] ?? '', requests: 0, grid }
+    const progress: ScanProgress = { day, room: rooms[0] ?? '', requests: 0, grid, unclear: {}, hints: [] }
+    const publish = () =>
+      set({ scanning: { ...progress, grid, unclear: { ...progress.unclear }, hints: [...progress.hints] } })
+    let clear = 0
+    let unclear = 0
     set({ scanning: progress })
     let end: ScanEnd = 'done'
     for (const room of rooms) {
       progress.room = room
+      publish()
       end = await scanRoom(grid, room, {
         day,
-        persons: 1,
+        persons: MIN_PERSONS,
         query: async (selection) => {
           progress.requests++
-          return query(selection)
+          publish()
+          const result = await query(selection)
+          if (result.status === 'unknown') {
+            unclear++
+            const reason = result.reason ?? 'other'
+            progress.unclear[reason] = (progress.unclear[reason] ?? 0) + 1
+            for (const hint of result.hint ?? [])
+              if (typeof hint === 'string' && !progress.hints.includes(hint) && progress.hints.length < 5)
+                progress.hints.push(hint.slice(0, 140))
+          } else if (result.status === 'offered' || result.status === 'unavailable') clear++
+          if (result.status === 'failed' || result.status === 'login-required')
+            set({ problemCode: result.reason ?? null })
+          return result
         },
-        stopped: () => !running || (forced !== null && forced !== day),
-        changed: () => set({ scanning: { ...progress, grid } }),
+        // Six unclear answers without a single clear one: stop instead of sending hundreds more.
+        stopped: () => !running || (forced !== null && forced !== day) || (clear === 0 && unclear >= UNCLEAR_LIMIT),
+        changed: publish,
       })
       if (end !== 'done') break
     }
-    if (end === 'done' || end === 'advance-limit') {
+    if (end === 'stopped' && clear === 0 && unclear >= UNCLEAR_LIMIT) end = 'unclear'
+    if (end === 'unclear') {
       set({
         days: {
           ...state.days,
-          [day]: { grid, checkedAt: bridge.now(), end: end === 'done' ? 'done' : 'advance-limit' },
+          [day]: {
+            grid,
+            checkedAt: bridge.now(),
+            end: 'partial',
+            unclear: { ...progress.unclear },
+            hints: [...progress.hints],
+          },
+        },
+      })
+      save()
+    }
+    if (end === 'done' || end === 'advance-limit' || end === 'day-limit') {
+      set({
+        days: {
+          ...state.days,
+          [day]: {
+            grid,
+            checkedAt: bridge.now(),
+            end,
+            unclear: { ...progress.unclear },
+            hints: [...progress.hints],
+          },
         },
       })
       save()
@@ -170,6 +239,11 @@ export function createRoomScanner(bridge: ScannerBridge, storage: Storage | null
           await rest(3000)
           continue
         }
+        if (paused && !forced) {
+          if (!active) break
+          await rest(30_000)
+          continue
+        }
         const day = forced ?? nextDay(state, bookingDays(bridge.today()), selected, active, bridge.now())
         forced = null
         if (!day) {
@@ -178,11 +252,20 @@ export function createRoomScanner(bridge: ScannerBridge, storage: Storage | null
           continue
         }
         const end = await scanDay(day)
-        if (end === 'login-required' || end === 'failed') {
+        if (end === 'unclear') {
+          // A closed day (e.g. Sunday) is unclear too; only pause when no day has ever been clear.
+          const anyClear = Object.values(state.days).some((result) =>
+            Object.values(result.grid).some((slots) => slots.some((slot) => slot === 'free' || slot === 'busy')),
+          )
+          if (!anyClear) {
+            paused = true
+            set({ problem: 'unclear' })
+          }
+        } else if (end === 'login-required' || end === 'failed') {
           set({ problem: end, session: end === 'login-required' ? 'login-required' : state.session })
           if (!active) break
           await rest(end === 'failed' ? 60_000 : 20_000)
-        } else if (state.problem) set({ problem: null })
+        } else if (state.problem) set({ problem: null, problemCode: null })
       }
     } finally {
       running = false
@@ -216,6 +299,7 @@ export function createRoomScanner(bridge: ScannerBridge, storage: Storage | null
     },
     /** Scans a day again now, interrupting a scan of another day. */
     refresh(day: string) {
+      paused = false
       if (state.scanning?.day !== day) forced = day
       set({ problem: null })
       wake?.()
