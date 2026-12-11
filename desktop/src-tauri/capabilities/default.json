@@ -34,8 +34,8 @@
     "allow-close-portal-login",
     "allow-open-university-mail",
     "allow-open-room-booking",
-    "allow-fill-room-booking",
-    "allow-read-room-booking",
-    "allow-check-room-availability"
+    "allow-room-booking-status",
+    "allow-check-room-availability",
+    "allow-book-room"
   ]
 }

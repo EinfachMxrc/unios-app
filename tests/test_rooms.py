@@ -9,11 +9,11 @@ from app.rooms.service import booking_config
 
 def test_verified_configuration_is_not_an_occupancy_claim():
     config = booking_config(load_institution("hs-coburg"))
-    assert config.url == "https://myapps.hs-coburg.de/raumbuchung"
+    assert config.url == "https://meine-dienste.hs-coburg.de/raumbuchung"
     assert config.start_times == [f"{n // 60:02}:{n % 60:02}" for n in range(480, 1291, 30)]
     assert config.durations == [30, 60, 90, 120, 150, 180]
-    assert len(config.rooms) == 10
-    assert "4-033" not in config.rooms
+    assert len(config.rooms) == 11
+    assert "4-033" in config.rooms
     assert "available" not in config.model_dump()
 
 

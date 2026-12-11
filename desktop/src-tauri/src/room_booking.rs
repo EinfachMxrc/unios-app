@@ -1,17 +1,26 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-//! User-operated booking window and a fixed read-only availability query.
-//! No exported cookies/HTML, remote IPC, click or submit API.
+//! User-operated booking window, a fixed read-only availability query and a
+//! booking request that only accepts an interval the provider offered moments before.
+//! No exported cookies/HTML, remote IPC, click or form API.
 
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::Mutex;
-use std::time::{Duration, Instant};
+use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 use tauri::Manager;
 
-const URL: &str = "https://myapps.hs-coburg.de/raumbuchung";
+const URL: &str = "https://meine-dienste.hs-coburg.de/raumbuchung";
+const HOSTS: [&str; 2] = ["meine-dienste.hs-coburg.de", "myapps.hs-coburg.de"];
 const LABEL: &str = "room-booking";
+const ROOMS: [&str; 11] = [
+    "4-030", "4-031", "4-032", "4-033", "4-034", "4-035", "4-036", "4-037", "4-038", "4-039",
+    "5-U11a",
+];
+/// An offer can be booked only this long after the provider showed it.
+const OFFER_TTL: Duration = Duration::from_secs(120);
 static CHECK_ACTIVE: AtomicBool = AtomicBool::new(false);
 static CHECK_ID: AtomicU64 = AtomicU64::new(0);
 static LAST_CHECK: Mutex<Option<Instant>> = Mutex::new(None);
+static OFFERS: Mutex<Vec<(BookingOffer, Instant)>> = Mutex::new(Vec::new());
 
 struct CheckGuard;
 impl Drop for CheckGuard {
@@ -37,7 +46,7 @@ fn booking_window(app: &tauri::AppHandle) -> Result<tauri::WebviewWindow, String
         .get_webview_window(LABEL)
         .ok_or("booking-window-closed")?;
     let url = window.url().map_err(|_| "booking-window-closed")?;
-    if url.host_str() != Some("myapps.hs-coburg.de")
+    if !url.host_str().is_some_and(|host| HOSTS.contains(&host))
         || !allowed_navigation(&url)
         || !(url.path() == "/raumbuchung" || url.path().starts_with("/raumbuchung/"))
     {
@@ -56,7 +65,7 @@ pub async fn open_room_booking(app: tauri::AppHandle) -> Result<(), String> {
     }
     let target = tauri::Url::parse(URL).map_err(|_| "booking-address-invalid")?;
     let popup_handle = app.clone();
-    tauri::WebviewWindowBuilder::new(&app, LABEL, tauri::WebviewUrl::External(target))
+    let window = tauri::WebviewWindowBuilder::new(&app, LABEL, tauri::WebviewUrl::External(target))
         .title("Raumbuchung · Hochschule Coburg")
         .inner_size(1050.0, 800.0)
         .on_navigation(allowed_navigation)
@@ -73,7 +82,25 @@ pub async fn open_room_booking(app: tauri::AppHandle) -> Result<(), String> {
         })
         .build()
         .map_err(|_| "booking-window-failed")?;
+    // Closing only hides the window, so the sign-in stays usable for the overview until UniOS quits.
+    let hidden = window.clone();
+    window.on_window_event(move |event| {
+        if let tauri::WindowEvent::CloseRequested { api, .. } = event {
+            api.prevent_close();
+            let _ = hidden.hide();
+        }
+    });
     Ok(())
+}
+
+/// Whether the booking window is open and shows the signed-in booking pages. No request is sent.
+#[tauri::command]
+pub fn room_booking_status(app: tauri::AppHandle) -> &'static str {
+    match booking_window(&app) {
+        Ok(_) => "ready",
+        Err(error) if error == "booking-window-closed" => "closed",
+        Err(_) => "login-required",
+    }
 }
 
 #[derive(serde::Deserialize, serde::Serialize)]
@@ -84,6 +111,30 @@ pub struct BookingSelection {
     start_time: String,
     duration: u32,
     room: String,
+}
+
+/// One room, a start in Unix seconds and a duration in minutes, exactly as the provider linked it.
+#[derive(serde::Deserialize, serde::Serialize, Clone, Debug, PartialEq, Eq)]
+#[serde(deny_unknown_fields)]
+pub struct BookingOffer {
+    room: String,
+    from: i64,
+    duration: u32,
+}
+
+fn now_epoch() -> i64 {
+    SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map_or(0, |elapsed| elapsed.as_secs() as i64)
+}
+
+fn offer_valid(offer: &BookingOffer, now: i64) -> bool {
+    ROOMS.contains(&offer.room.as_str())
+        && offer.from % 1800 == 0
+        && (30..=180).contains(&offer.duration)
+        && offer.duration % 30 == 0
+        && offer.from > now - 1800
+        && offer.from < now + 15 * 86_400
 }
 
 fn selection_valid(input: &BookingSelection) -> bool {
@@ -113,55 +164,52 @@ fn selection_valid(input: &BookingSelection) -> bool {
         && (480..=1290)
             .step_by(30)
             .any(|n| input.start_time == format!("{:02}:{:02}", n / 60, n % 60))
-        && [
-            "", "4-030", "4-031", "4-032", "4-034", "4-035", "4-036", "4-037", "4-038", "4-039",
-            "5-U11a",
-        ]
-        .contains(&input.room.as_str())
+        && (input.room.is_empty() || ROOMS.contains(&input.room.as_str()))
 }
 
-/// Set only label-associated visible fields. The user still clicks every next/booking button.
-#[tauri::command]
-pub async fn fill_room_booking(
-    app: tauri::AppHandle,
-    selection: BookingSelection,
-) -> Result<serde_json::Value, String> {
-    if !selection_valid(&selection) {
-        return Err("booking-selection-invalid".into());
+fn remember_offer(result: &serde_json::Value, now: Instant) {
+    if result.get("status").and_then(|status| status.as_str()) != Some("offered") {
+        return;
     }
-    let payload = serde_json::to_string(&selection).map_err(|_| "booking-selection-invalid")?;
-    let script = format!("({})({})", include_str!("room_form.js"), payload);
-    crate::portal_crawl::run_json(&booking_window(&app)?, &script)
-        .await
-        .map_err(|_| "booking-page-unreadable".into())
-}
-
-/// Reads only the visible offer heading/message/button presence. Never reads sign-in fields.
-#[tauri::command]
-pub async fn read_room_booking(app: tauri::AppHandle) -> Result<serde_json::Value, String> {
-    crate::portal_crawl::run_json(&booking_window(&app)?, include_str!("room_snapshot.js"))
-        .await
-        .map_err(|_| "booking-page-unreadable".into())
-}
-
-/// Only the HAR-verified availability GET is fetched in the user's signed-in window.
-/// A synchronous start/poll protocol works on all WebViews without Promise serialization.
-#[tauri::command]
-pub async fn check_room_availability(
-    app: tauri::AppHandle,
-    selection: BookingSelection,
-) -> Result<serde_json::Value, String> {
-    if !selection_valid(&selection) {
-        return Err("booking-selection-invalid".into());
+    let Some(offer) = result
+        .get("offer")
+        .and_then(|offer| serde_json::from_value::<BookingOffer>(offer.clone()).ok())
+        .filter(|offer| offer_valid(offer, now_epoch()))
+    else {
+        return;
+    };
+    if let Ok(mut offers) = OFFERS.lock() {
+        offers.retain(|(known, seen)| known != &offer && now.duration_since(*seen) < OFFER_TTL);
+        offers.push((offer, now));
+        let excess = offers.len().saturating_sub(64);
+        offers.drain(..excess);
     }
+}
+
+/// Removes and confirms a recent provider offer, so every booking needs its own fresh check.
+fn take_offer(offer: &BookingOffer, now: Instant) -> bool {
+    let Ok(mut offers) = OFFERS.lock() else {
+        return false;
+    };
+    offers.retain(|(_, seen)| now.duration_since(*seen) < OFFER_TTL);
+    match offers.iter().position(|(known, _)| known == offer) {
+        Some(index) => {
+            offers.remove(index);
+            true
+        }
+        None => false,
+    }
+}
+
+/// One request at a time, at least one second apart, including callers outside the React flow.
+async fn acquire() -> Result<CheckGuard, String> {
     if CHECK_ACTIVE
         .compare_exchange(false, true, Ordering::SeqCst, Ordering::SeqCst)
         .is_err()
     {
         return Err("booking-check-busy".into());
     }
-    let _guard = CheckGuard;
-    // Minimum one second between requests, including callers outside the React flow.
+    let guard = CheckGuard;
     tauri::async_runtime::spawn_blocking(|| {
         let mut last = LAST_CHECK.lock().map_err(|_| "booking-check-busy")?;
         if let Some(previous) = *last {
@@ -173,36 +221,82 @@ pub async fn check_room_availability(
     .await
     .map_err(|_| "booking-check-busy")?
     .map_err(str::to_owned)?;
-    let window = booking_window(&app)?;
+    Ok(guard)
+}
+
+/// A synchronous start/poll/stop protocol works on all WebViews without Promise serialization.
+async fn run_fixed_script(
+    app: &tauri::AppHandle,
+    window: &tauri::WebviewWindow,
+    source: &str,
+    payload: &str,
+) -> Result<serde_json::Value, String> {
     let id = CHECK_ID.fetch_add(1, Ordering::SeqCst) + 1;
-    let payload = serde_json::to_string(&selection).map_err(|_| "booking-selection-invalid")?;
-    let call = |mode: &str| {
-        format!(
-            "({})({}, {}, \"{}\")",
-            include_str!("room_availability.js"),
-            payload,
-            id,
-            mode
-        )
-    };
+    let call = |mode: &str| format!("({})({}, {}, \"{}\")", source, payload, id, mode);
     let result = async {
-        let mut result = crate::portal_crawl::run_json(&window, &call("start")).await?;
+        let mut result = crate::portal_crawl::run_json(window, &call("start")).await?;
         let deadline = Instant::now() + Duration::from_secs(12);
         while result.get("status").and_then(|status| status.as_str()) == Some("pending") {
             if Instant::now() >= deadline {
-                return Err("booking-check-timeout".into());
+                return Err("booking-check-timeout".to_string());
             }
             tauri::async_runtime::spawn_blocking(|| std::thread::sleep(Duration::from_millis(100)))
                 .await
                 .map_err(|_| "booking-page-unreadable")?;
-            booking_window(&app)?;
-            result = crate::portal_crawl::run_json(&window, &call("poll")).await?;
+            booking_window(app)?;
+            result = crate::portal_crawl::run_json(window, &call("poll")).await?;
         }
         Ok(result)
     }
     .await;
-    let _ = crate::portal_crawl::run_json(&window, &call("stop")).await;
-    result.map_err(|_: String| "booking-page-unreadable".into())
+    let _ = crate::portal_crawl::run_json(window, &call("stop")).await;
+    result
+}
+
+/// Only the HAR-verified availability GET is fetched in the user's signed-in window.
+#[tauri::command]
+pub async fn check_room_availability(
+    app: tauri::AppHandle,
+    selection: BookingSelection,
+) -> Result<serde_json::Value, String> {
+    if !selection_valid(&selection) {
+        return Err("booking-selection-invalid".into());
+    }
+    let _guard = acquire().await?;
+    let window = booking_window(&app)?;
+    let payload = serde_json::to_string(&selection).map_err(|_| "booking-selection-invalid")?;
+    let result = run_fixed_script(
+        &app,
+        &window,
+        include_str!("room_availability.js"),
+        &payload,
+    )
+    .await
+    .map_err(|_| "booking-page-unreadable".to_string())?;
+    remember_offer(&result, Instant::now());
+    Ok(result)
+}
+
+/// Books exactly one interval the provider offered within the last two minutes.
+/// Once the request may have reached the provider, failures are reported as `unknown`, never as "not booked".
+#[tauri::command]
+pub async fn book_room(
+    app: tauri::AppHandle,
+    offer: BookingOffer,
+) -> Result<serde_json::Value, String> {
+    if !offer_valid(&offer, now_epoch()) {
+        return Err("booking-selection-invalid".into());
+    }
+    let _guard = acquire().await?;
+    let window = booking_window(&app)?;
+    if !take_offer(&offer, Instant::now()) {
+        return Err("booking-offer-stale".into());
+    }
+    let payload = serde_json::to_string(&offer).map_err(|_| "booking-selection-invalid")?;
+    match run_fixed_script(&app, &window, include_str!("room_book.js"), &payload).await {
+        Ok(result) => Ok(result),
+        Err(_) => Ok(serde_json::json!({ "status": "unknown" })),
+    }
 }
 
 #[cfg(test)]
@@ -245,5 +339,51 @@ mod tests {
         input.day = "2026-10-05".into();
         input.room = "'); document.forms[0].submit(); ('".into();
         assert!(!selection_valid(&input));
+        input.room = "4-033".into();
+        assert!(selection_valid(&input));
+    }
+
+    fn offer(room: &str, from: i64, duration: u32) -> BookingOffer {
+        BookingOffer {
+            room: room.into(),
+            from,
+            duration,
+        }
+    }
+
+    #[test]
+    fn offers_must_be_real_half_hour_intervals_within_two_weeks() {
+        let now = 1_797_000_000;
+        assert!(offer_valid(&offer("4-039", 1_797_015_600, 30), now));
+        assert!(!offer_valid(&offer("4-039", 1_797_015_601, 30), now));
+        assert!(!offer_valid(&offer("4-039", 1_797_015_600, 45), now));
+        assert!(!offer_valid(&offer("4-039", 1_797_015_600, 210), now));
+        assert!(!offer_valid(&offer("../x", 1_797_015_600, 30), now));
+        assert!(!offer_valid(
+            &offer("4-039", now - now % 1800 - 3600, 30),
+            now
+        ));
+        assert!(!offer_valid(&offer("4-039", now + 16 * 86_400, 30), now));
+    }
+
+    #[test]
+    fn a_booking_consumes_one_fresh_matching_offer() {
+        let from = now_epoch() / 1800 * 1800 + 86_400;
+        let result = serde_json::json!({
+            "status": "offered",
+            "offer": { "room": "4-038", "from": from, "duration": 60 }
+        });
+        let seen = Instant::now();
+        remember_offer(&result, seen);
+        assert!(!take_offer(&offer("4-038", from, 90), seen));
+        assert!(!take_offer(&offer("4-038", from, 60), seen + OFFER_TTL));
+        remember_offer(&result, seen);
+        assert!(take_offer(&offer("4-038", from, 60), seen));
+        assert!(!take_offer(&offer("4-038", from, 60), seen));
+        remember_offer(
+            &serde_json::json!({ "status": "unavailable", "offer": result["offer"] }),
+            seen,
+        );
+        assert!(!take_offer(&offer("4-038", from, 60), seen));
     }
 }

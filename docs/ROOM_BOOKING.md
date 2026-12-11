@@ -1,154 +1,96 @@
 <!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
 
-# Raumbuchung: geprüfter Ausgangspunkt
+# Raumbuchung: Belegungsübersicht und Buchen
 
-Stand: 03.10.2026. In Version 0.1.16 als Vorbereitung und lesende Übernahme eines offiziellen Raumangebots umgesetzt.
+Stand: 11.12.2026. Ersetzt den manuellen Ablauf („Auswahl einsetzen“, „Raumangebot übernehmen“,
+„Buchungskonflikt merken“) aus 0.1.16–0.1.33.
 
-## Automatischer Verfügbarkeitsabruf (Quellstand nach 0.1.19)
+## Was die Hochschule anbietet (aus HAR-Aufzeichnungen des Nutzers)
 
-Zwei vom Nutzer gelieferte HAR-Aufzeichnungen belegen ausschließlich lesende
-GET-Prüfungen bei `myapps.hs-coburg.de`:
+Der Dienst liegt jetzt unter `meine-dienste.hs-coburg.de/raumbuchung`; `myapps.hs-coburg.de`
+wird weiter akzeptiert. Die persönlichen HARs enthalten Sitzung, Name und E-Mail. Sie sind
+weder Teil des Repositories noch der Tests; alle Fixtures sind erfunden.
 
-- Kategorie Bibliothek-Arbeitsräume: `/raumbuchung/kategorie-buchen/8/verfuegbarkeit`.
-- Einzelraum: `/raumbuchung/raum-buchen/{room}/verfuegbarkeit`; für 4-032 aufgezeichnet.
-- Parameter: `capacity` als Personenzahl, `date` als ISO-Datum, `time` in Sekunden
-  seit Mitternacht und `duration` in Sekunden.
-- Die Antwort ist HTML, kein Kalender und keine Liste bestehender Buchungen.
-  Ein freies Angebot nennt den Raum und hat eine passende Angebotsüberschrift.
-  Der `from`-Zeitstempel des Buchungslinks entspricht exakt dem angefragten
-  Datum/Uhrzeit in Europe/Berlin; beide Aufzeichnungen wurden darauf geprüft.
-- Die tatsächlich aufgezeichnete Ablehnung lautet „Räume dürfen maximal 14 Tage
-  im voraus gebucht werden“. Dies ist eine Buchungsregel, keine Belegt-Meldung.
-- Der Pfad `/raumbuchung/buchen/...` gehört zum verbindlichen Abschluss und wird
-  niemals vom Prüfer abgerufen, auch wenn der Anbieter dafür einen GET-Link zeigt.
+- Räume der Einzelraumbuchung: 4-030, 4-031, 4-032, 4-033 (Gruppenraum), 4-034 bis 4-039
+  und 5-U11a (Raum der Stille).
+- Es gibt **keine Belegungsliste**. Die Datumsseiten führen alle Zeiten 08:00–21:30 ohne Sperren;
+  der Raumplan (`/raumplan/room/…`) ist nur ein Gebäudeplan.
+- Prüfung: `GET /raumbuchung/raum-buchen/{raum}/verfuegbarkeit` bzw.
+  `/raumbuchung/kategorie-buchen/8/verfuegbarkeit` mit `capacity`, `date`, `time` und `duration`
+  (Sekunden).
+  - Frei: Überschrift „Raumbuchung am TT.MM. HH:MM für …“, Satz „Der Raum X steht zur Verfügung.“
+    und Link „Raum verbindlich buchen“ auf `/raumbuchung/buchen/X/?from=<Unix>&duration=<Sekunden>`.
+  - Nicht frei (für die Kategorie aufgezeichnet): „Leider steht kein Raum … zur Verfügung.“, dazu
+    eine Tabelle „Alternative Termine“ mit Raum, Von, Bis und Buchungslink.
+  - Mehr als 14 Tage voraus: Hinweis „Räume dürfen maximal 14 Tage im voraus gebucht werden“.
+- Buchen: `GET /raumbuchung/buchen/X?from=…&duration=…` (die Variante mit Schrägstrich leitet
+  mit 301 dorthin um). Bestätigung: „Bestätigung der Buchung“ und „Der Raum X wurde erfolgreich
+  am TT.MM.JJJJ um HH:MM Uhr für … reserviert.“
 
-Nach persönlicher Anmeldung im eigenen Hochschulfenster bietet UniOS
-„Verfügbarkeit prüfen“ und „Alle Räume prüfen“. Letzteres prüft die bekannte
-Raumliste nacheinander für genau dieselbe Auswahl, mit mindestens einer Sekunde
-Abstand zwischen Anfragen, Fortschritt und Stoppen vor der nächsten Anfrage.
-Eine laufende Anfrage bleibt auf zehn Sekunden begrenzt. Es werden keine
-Anmeldedaten aus der HAR übernommen; die persönlichen Original-HARs sind weder
-Teil des Repositories noch der Tests.
+## Wie die Übersicht entsteht
 
-Der feste native Prüfer erlaubt nur die beiden Verfügbarkeitspfade,
-Same-Origin-GET und keine HTTP-Weiterleitung. Antwortgröße maximal 256 KiB.
-Ein nicht eingefügtes HTML-Template hält Skripte, Bilder und Iframes inert.
-Nur erkannte Statuswerte bzw. passende Angebotstexte gehen an UniOS; keine
-Cookies, Headers, Rohseiten, fremden Buchenden oder Buchungslinks werden exportiert.
-Freie Angebote werden erst nach Prüfung des konkreten Raums, vollständigen
-Datums, Startzeit, Dauer und eindeutigem Link übernommen. Auch „30 min“ wird erkannt.
+Die Desktop-App öffnet ein eigenes Hochschulfenster; die Anmeldung dort erledigt der Nutzer selbst.
+Schließt er das Fenster, wird es nur ausgeblendet, damit die Anmeldung bis zum Beenden der App
+nutzbar bleibt. Danach fragt UniOS die Prüfadresse für jeden Raum ab. Pro Raum und Tag beginnt das
+mit Drei-Stunden-Blöcken:
 
-Die Übersicht unterscheidet frische direkte Abfragen von übernommenen sichtbaren
-Seiten und manuellen Konfliktbestätigungen. Eine erneute fehlgeschlagene Prüfung
-entkräftet das frühere Angebot für diesen Raum/Zeitraum. Die manuelle Bedienung
-liegt als eingeklappte Alternative darunter. Ein direktes Angebot ist weiter
-keine Reservierung; Buchung und persönliche Bestätigung erfolgen im Portal.
+- angeboten → alle Halbstunden des Blocks frei,
+- abgelehnt → Block halbieren, bis die belegte Halbstunde feststeht; ist die erste Hälfte frei, muss
+  eine verbleibende einzelne Halbstunde belegt sein (ohne weitere Anfrage),
+- „Alternative Termine“ aus Ablehnungen werden als frei übernommen, wenn Von/Bis zum Link passen,
+- unklare Antworten bleiben „unklar“ und werden nicht weiter geteilt,
+- schon begonnene Halbstunden von heute werden nicht abgefragt.
 
-**Offen:** Beide Aufzeichnungen enthalten freie Angebote, aber keine Antwort
-für einen bestehenden Buchungskonflikt. Solche nicht verifizierten Antworten
-bleiben „Status unklar“. Der tatsächliche Belegt-Antworttext sowie der direkte
-Abruf in einer frisch angemeldeten installierten App müssen noch abgenommen
-werden. Es wird kein kompletter Belegungsfeed bzw. Tageskalender behauptet.
-Für dieses Paket ist ein neues Desktop-Build erforderlich; App/VPS wurden
-mit der Quelländerung noch nicht aktualisiert.
+Ein freier Tag kostet damit 5 Anfragen pro Raum (bei 11 Räumen etwa 55), jede Belegung einige mehr.
+Es läuft immer nur eine Anfrage; die native Brücke erzwingt mindestens eine Sekunde Abstand. Zuerst
+kommt der gezeigte Tag, danach die übrigen der 14 buchbaren Tage. Solange die Seite offen ist, wird
+heute alle 15 Minuten aufgefrischt und spätere Tage alle zwei Stunden. Nach dem Verlassen der Seite
+wird nur der erste Durchlauf zu Ende geführt. Die Ergebnisse liegen lokal im Browser-Speicher der
+App, nicht auf dem Server.
 
-## Belegt
+„Belegt“ ist eine Ableitung: Die Hochschule hat ein Intervall abgelehnt, und durch Teilen wurde
+eingegrenzt, welche Halbstunde die Ablehnung verursacht. Andere Buchende oder Namen sieht UniOS nie.
 
-Die vom Nutzer bereitgestellten Bilder zeigen im myCampus-Dienst „Raumbuchung“
-die Auswahl „Bibliothek-Arbeitsräume“ beziehungsweise „einzelner Raum“ sowie
-Datum und Personenzahl. Die Raumliste enthält 4-030, 4-031, 4-032, 4-034,
-4-035, 4-036, 4-037, 4-038, 4-039 und 5-U11a (Raum der Stille).
-Kapazitäten, Buchungsregeln und Verfügbarkeiten sind daraus nicht abzulesen.
+## Buchen
 
-Die Hochschule bestätigt öffentlich buchbare Gruppenarbeitsräume:
-[ITMZ und Bibliothek](https://www.hs-coburg.de/news/tag-der-bibliotheken-auf-einen-kaffee-ins-itmz/).
-Die Veröffentlichung stammt von 2022 und ist kein aktueller Belegungsplan.
-[Studienorganisation](https://www.hs-coburg.de/studieren/studienorganisation/)
-verweist für Hochschul-Onlinedienste auf das authentifizierte myCampus.
-Eine öffentliche Belegungs-API oder ein Raumkalender konnte in der Recherche
-nicht verifiziert werden.
+Ein Klick auf eine freie Zelle öffnet einen Dialog mit der zusammenhängend freien Dauer (höchstens
+drei Stunden) und der Personenzahl. „Verbindlich buchen“ prüft den Zeitraum sofort noch einmal.
+Nur wenn die Hochschule genau dieses Intervall anbietet, ruft UniOS `book_room` auf. Die native
+Brücke akzeptiert nur ein Angebot, das die Hochschule in den letzten 120 Sekunden gezeigt hat,
+und verbraucht es dabei. Dann wird genau der verifizierte Buchungslink einmal abgerufen.
 
-## Ablauf in UniOS
+- „Gebucht“ meldet UniOS nur, wenn der Bestätigungssatz Raum, Datum, Uhrzeit und Dauer genau
+  nennt. Die angezeigte E-Mail-Adresse wird nicht ausgelesen.
+- Jede andere Antwort, ein Fehler oder Timeout nach dem Senden ergibt „unklar“ mit dem Hinweis, die
+  E-Mails oder die Raumbuchung zu prüfen. Eine Buchungsanfrage wird nach dem Senden nie abgebrochen.
+- Gebuchte Zeiten erscheinen als „deine Buchung“.
 
-Unter Mehr → Organisation → Räume & Buchung, in der Suche oder über die
-anpassbare Seitenleiste erreichbar. Datum mit Wochentag und Tagespfeilen,
-Personenzahl, Raum, Startzeit und Dauer werden gemeinsam vorbereitet.
-Die vom Nutzer gezeigten Startzeiten reichen in 30-Minuten-Schritten von
-08:00 bis 21:30; Dauern von 30 bis 180 Minuten. Diese Auswahl ist keine
-Aussage über Öffnungszeiten, Raumkapazität oder verfügbare Termine.
+## Sicherheit der Brücke
 
-Die Desktop-App öffnet ein eigenes offizielles Hochschulfenster ohne UniOS-
-API-Rechte. Der Nutzer meldet sich dort selbst an. Auf seinen Knopfdruck
-werden nur eindeutig beschriftete sichtbare Formularfelder befüllt; kein
-Klick, Absenden oder Change-Event wird ausgelöst. Die Schritte der Hochschule
-bleiben vom Nutzer zu bedienen. Unbekannte Felder müssen dort manuell
-ausgefüllt werden.
+- Feste Skripte (`room_availability.js`, `room_book.js`), nur Same-Origin-GET mit
+  `redirect: 'error'`, höchstens 256 KiB Antwort.
+- HTML wird in einem nicht eingefügten Template gelesen; Skripte, Bilder und Iframes bleiben inert.
+- Exportiert werden nur Status, Raum, Startzeit und Dauer, keine Cookies, Header, Rohseiten oder
+  persönlichen Angaben.
+- Rust prüft Datum, Uhrzeit, Raumliste, Dauer und Fensteradresse, bevor ein Skript läuft.
 
-„Angebot lesen“ übernimmt ausschließlich die sichtbare Überschrift, den Satz
-„Der Raum … steht zur Verfügung.“ und das Vorhandensein des aktivierten
-Buttons „Raum verbindlich buchen“. Das Angebot muss zu Datum, Uhrzeit,
-Dauer und gewähltem Raum passen. Der Jahreswert kommt aus der eigenen
-Datumsauswahl, da die Hochschulüberschrift nur Tag und Monat nennt.
-Ein Angebot ist keine Reservierung. Den verbindlichen Abschluss führt der
-Nutzer ausschließlich im Hochschulfenster aus.
+## Nicht verifiziert
 
-Der Zeitpunkt bezeichnet das Lesen der sichtbaren Seite, keinen neuen
-Serverabruf. Nach zwei Minuten erscheint eine Erinnerung zur erneuten
-Prüfung im Hochschulfenster. Diese Frist ist eine UI-Erinnerung und keine
-vom Anbieter zugesicherte Gültigkeit. Anmeldung, unklare Seiten oder
-fehlende Angebote werden niemals als „belegt“ oder „frei“ ausgegeben.
-
-Browsernutzer erhalten einen direkten Link zum offiziellen Dienst.
-Andere Hochschulprofile ohne geprüften Anbieter zeigen keine Coburger
-Raumliste. Ein älterer UniOS-Server kann die Konfiguration über sein
-authentifiziert gewähltes Hochschulprofil liefern; fehlende Anmeldung
-wird dabei nicht umgangen.
-
-## Vergleich von Räumen und geprüften Zeiten (03.10.2026)
-
-Die Übersicht zeigt alle konfigurierten Räume für genau das gewählte Datum,
-Startzeit, Dauer und die Personenzahl. Ein gelesenes, passendes offizielles
-Angebot wird mit Quelle und Lesezeit angezeigt. Andere Zeiträume, Teilintervalle,
-Personenzahlen oder Räume werden daraus niemals als frei abgeleitet.
-
-Die vorhandenen Screenshots belegen keine Meldung für einen bereits gebuchten
-Raum. Deshalb wird kein Ablehnungstext des Anbieters geraten. Bis eine solche
-Meldung anonymisiert geprüft ist, kann der Nutzer eine ausdrücklich im Portal
-angezeigte bestehende Buchung für einen konkreten Raum und Zeitraum bestätigen.
-Die Übersicht nennt dies „Buchungskonflikt“ und kennzeichnet die Quelle deutlich
-als „Von dir bestätigt“. Fehlendes Angebot, Loginfehler, Schließzeit oder
-fehlende Daten reichen nicht für einen solchen Eintrag aus. Ein Konflikt bedeutet
-nur, dass die angefragte Auswahl an einer bestehenden Buchung scheitert, nicht,
-dass jede Minute des gesamten Intervalls belegt ist.
-
-Geprüfte Zeiten des gewählten Tages bleiben als anklickbare Liste erhalten.
-Nach zwei Minuten werden beide Statusarten als ältere Prüfung angezeigt; der
-frühere Status bleibt nachvollziehbar. Erneutes Lesen einer unveränderten Seite
-ist weiterhin kein neuer Serverabruf. Vor dem Buchen muss im Portal erneut
-geprüft werden. Maximal 100 Beobachtungen verbleiben nur im Arbeitsspeicher bis
-zum Neuladen/Schließen; keine Speicherung im Server, kein geräteübergreifender
-Belegungsfeed, keine Namen anderer Buchender.
-
-Ein vollständiger Tagesplan erfordert einen vom Anbieter bereitgestellten
-Kalender/API oder eine verifizierte lesbare Belegungsansicht. Ein Raster aus
-geratenen freien Zeiten oder automatisch durchgeklickte Buchungsformulare wird
-nicht verwendet. Die echte Ablehnungsseite und eine eventuell vorhandene
-Belegungsansicht müssen noch durch den Nutzer überprüft werden.
-
-## Noch nicht verifiziert
-
-Formularattribute, Kategorie- und Einzelraum-Prüfpfad sowie freie Antworten
-sind mittlerweile durch die bereitgestellten Aufzeichnungen belegt. Eine
-abgeschlossene Buchungsbestätigung und eine echte Belegt-Antwort fehlen weiter.
-Eine automatische Übernahme als reservierter Kalendertermin und ein
-vollständiger Belegungsplan sind deshalb nicht implementiert.
+- Die Ablehnung einer **Einzelraum**-Prüfung wurde nicht aufgezeichnet. Erkannt wird jede
+  Überschrift zum angefragten Tag und Beginn mit genau einem „Leider steht … zur Verfügung.“ und
+  ohne Buchungslink. Weicht die echte Seite ab, zeigt die Übersicht „unklar“ statt „belegt“.
+- Die Bestätigung ist für „30 min“ aufgezeichnet. Ganze Stunden werden als „1:00 h“, „1 h“ oder
+  „60 min“ akzeptiert.
+- Stornieren ist nicht eingebaut; dafür gibt es die Seite der Hochschule (Knopf
+  „Hochschulfenster zeigen“).
+- Ob die Hochschule Anfragen in dieser Menge auf Dauer hinnimmt, ist offen. Bei Fehlern pausiert
+  die Übersicht eine Minute.
 
 ## Prüfung
 
-pytest prüft Hochschulprofile und die authentifizierte Kompatibilität mit
-älteren Servern. Vitest führt die tatsächlich verwendeten nativen Scripts
-gegen erfundene DOM-Strukturen aus: eindeutige Labels, keine automatischen
-Events, kein Login-Auslesen und keine versteckten Felder. Playwright prüft
-Navigation/Suche, passende und unklare Angebote, abgelaufene Erinnerung,
-geschlossene Fenster und nicht unterstützte Hochschulprofile. Das ersetzt
-keine Abnahme mit dem persönlichen Hochschulkonto.
+- `cargo test room_booking`: Fensteradressen, Eingaben, Angebotsbindung.
+- Vitest (`src/lib/rooms.test.ts`): Zeitzonen, Scan-Verfahren, Hintergrund-Scanner, beide nativen
+  Skripte gegen erfundene Antworten.
+- Playwright (`e2e/rooms.spec.ts`): Anmeldung, automatisches Füllen, Buchen, inzwischen vergebene
+  Zeit, 14-Tage-Grenze, verlorene Anmeldung.
+- Die Abnahme mit echtem Konto steht in `docs/MANUELL_TESTEN.md`.
