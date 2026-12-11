@@ -80,7 +80,7 @@ describe('room scan', () => {
     const now = at('12:10')
     const grid = emptyGrid(['4-031', '4-032'], day, now)
     expect(grid['4-031'].slice(0, 9).every((slot) => slot === 'past')).toBe(true)
-    expect(grid['4-031'][9]).toBe('unknown')
+    expect(grid['4-031'][9]).toBe('pending')
     const provider = fakeProvider({ '4-031': [10] }, [{ room: '4-032', from: at('13:00'), duration: 60 }])
     await scanRoom(grid, '4-031', { day, persons: 1, query: provider.query, stopped: () => false })
     expect(provider.requests[0].startTime).toBe('12:30')
@@ -93,7 +93,7 @@ describe('room scan', () => {
       const query = vi.fn(async () => ({ status }) as RoomAvailability)
       const end = await scanRoom(grid, '4-031', { day, persons: 1, query, stopped: () => false })
       expect(end).toBe(status === 'unknown' ? 'done' : status)
-      expect(grid['4-031'].every((slot) => slot === 'unknown')).toBe(true)
+      expect(grid['4-031'].every((slot) => slot === (status === 'unknown' ? 'unknown' : 'pending'))).toBe(true)
       expect(query).toHaveBeenCalledTimes(status === 'unknown' ? 5 : 1)
     }
     const grid = emptyGrid(['4-031'], day, 0)
@@ -162,6 +162,50 @@ describe('background scanner', () => {
     const restored = createRoomScanner(bridge, store)
     expect(restored.getState().mine).toEqual([offer])
     expect(restored.getState().days[day].grid['4-031'][2]).toBe('busy')
+  })
+  it('stops a day after six unclear answers without any clear one and waits for a manual refresh', async () => {
+    const check = vi.fn(async () => ({ status: 'unknown' as const, reason: 'page', hint: ['Maximal zwei Stunden'] }))
+    const scanner = createRoomScanner(scannerBridge({ check }).bridge)
+    scanner.activate(['4-031', '4-033', '5-U11a'], day)
+    await vi.waitFor(() => expect(scanner.getState().problem).toBe('unclear'))
+    await new Promise((resolve) => setTimeout(resolve, 20))
+    // Six unclear results, plus one two-person retry for each of the two rooms reached.
+    expect(check).toHaveBeenCalledTimes(8)
+    expect(scanner.getState().days[day]).toMatchObject({ end: 'partial', hints: ['Maximal zwei Stunden'] })
+    scanner.stop()
+  })
+  it('switches a room to two people only when the provider then makes a real offer', async () => {
+    const provider = fakeProvider({})
+    const check = vi.fn(async (input: BookingSelection) =>
+      input.persons === 1 ? ({ status: 'unknown', reason: 'page' } as RoomAvailability) : provider.query(input),
+    )
+    const scanner = createRoomScanner(scannerBridge({ check }).bridge)
+    scanner.activate(['4-033'], day)
+    await vi.waitFor(() => expect(scanner.getState().days[day]).toBeDefined())
+    scanner.stop()
+    expect(scanner.getState().days[day].grid['4-033'].every((slot) => slot === 'free')).toBe(true)
+    expect(check.mock.calls.slice(0, 6).map(([input]) => input.persons)).toEqual([1, 2, 2, 2, 2, 2])
+  })
+  it('counts why answers stayed unclear and keeps the native error code of a failure', async () => {
+    const unclear = createRoomScanner(
+      scannerBridge({ check: async () => ({ status: 'unknown', reason: 'page' }) }).bridge,
+    )
+    unclear.activate(['4-031'], day)
+    await vi.waitFor(() => expect(unclear.getState().days[day]).toBeDefined())
+    unclear.stop()
+    expect(unclear.getState().days[day].unclear).toEqual({ page: 5 })
+    expect(unclear.getState().days[day].grid['4-031'].every((slot) => slot === 'unknown')).toBe(true)
+    const failing = createRoomScanner(
+      scannerBridge({
+        check: async () => {
+          throw new Error('booking-check-timeout')
+        },
+      }).bridge,
+    )
+    failing.activate(['4-031'], day)
+    await vi.waitFor(() => expect(failing.getState().problem).toBe('failed'))
+    failing.stop()
+    expect(failing.getState().problemCode).toBe('booking-check-timeout')
   })
   it('waits for a signed-in window and reports a lost session', async () => {
     const status = vi.fn(async () => 'login-required' as const)
@@ -264,10 +308,19 @@ describe('HAR-verified availability GET with fictional responses', () => {
     })
     expect(new URL(context.fetch.mock.calls[0][0]).pathname).toBe('/raumbuchung/kategorie-buchen/8/verfuegbarkeit')
   })
-  it('does not accept a refusal for another day or start', async () => {
+  it('does not accept a refusal for another day or start, and names only the failed check', async () => {
     const context = availabilityContext(fictionalRefusal().replace('05.10. 09:00', '05.10. 09:30'))
     context.call()
-    expect(await context.result()).toEqual({ status: 'unknown' })
+    expect(await context.result()).toMatchObject({ status: 'unknown', reason: 'refusal' })
+    const page = availabilityContext(
+      '<h1>Etwas anderes</h1><div class="alert">Gebucht von person@example.test</div><div class="modal"><div class="modal-body">Maximal zwei Stunden</div></div><p>Privat</p>',
+    )
+    page.call()
+    expect(await page.result()).toEqual({
+      status: 'unknown',
+      reason: 'page',
+      hint: ['Etwas anderes', 'Maximal zwei Stunden'],
+    })
   })
   it('distinguishes the fourteen-day restriction from occupancy and returns no raw page data', async () => {
     const context = availabilityContext(

@@ -121,7 +121,10 @@ test('the overview fills itself after sign-in and books a free slot', async ({ p
   await expect(cell(page, '5-U11a', '08:30', '09:00', 'unklar')).toBeVisible()
   await expect(page.getByText(/^Stand /)).toBeVisible()
   const checks = (await calls(page, 'check_room_availability')) as { args: { selection: Selection } }[]
-  expect(checks.every(({ args }) => args.selection.duration <= 180 && args.selection.persons === 1)).toBe(true)
+  expect(checks.every(({ args }) => args.selection.duration <= 180)).toBe(true)
+  // Only the room with unclear answers gets a two-person retry (once per room and day).
+  const twoPeople = checks.filter(({ args }) => args.selection.persons === 2)
+  expect(twoPeople.every(({ args }) => args.selection.room === '5-U11a')).toBe(true)
 
   for (const theme of ['dark', 'light']) {
     await page.evaluate((value) => {

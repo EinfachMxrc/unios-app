@@ -48,4 +48,18 @@ export default {
   browserOpen: 'Raumbuchung öffnen',
   unconfigured: 'Für deine Hochschule ist noch keine geprüfte Raumbuchung eingerichtet.',
   source: 'Offizielle Raumbuchung',
+  pausedUnclear:
+    'Die Hochschule hat auf die ersten Anfragen anders geantwortet als erwartet. Das automatische Prüfen ist angehalten, bis du „Aktualisieren“ drückst.',
+  providerHint: 'Hinweis der Hochschule: {{hints}}',
+  code: '(Code: {{code}})',
+  unclearSummary:
+    '{{count}} Antworten waren unklar: {{reasons}}. Diese Felder sind gestreift und gelten nicht als belegt.',
+  reason: {
+    page: 'Seite nicht erkannt',
+    offer: 'Angebot nicht eindeutig',
+    refusal: 'Ablehnung nicht zuzuordnen',
+    link: 'Buchungslink passt nicht',
+    time: 'Uhrzeit passt nicht',
+    other: 'sonstiges',
+  },
 } as const

@@ -153,6 +153,10 @@
   border-radius: 0.25rem;
   background: var(--room-pending);
 }
+.room-legend .is-pending {
+  background: var(--room-pending);
+  outline: 1px solid var(--border);
+}
 .room-grid td.is-free > *,
 .room-legend .is-free {
   background: var(--room-free);

@@ -48,4 +48,17 @@ export default {
   browserOpen: 'Open room booking',
   unconfigured: 'No verified room booking is set up for your university yet.',
   source: 'Official room booking',
+  pausedUnclear:
+    'The university answered the first requests differently than expected. Automatic checking is paused until you press “Refresh”.',
+  providerHint: 'University notice: {{hints}}',
+  code: '(code: {{code}})',
+  unclearSummary: '{{count}} answers were unclear: {{reasons}}. These slots are striped and do not count as booked.',
+  reason: {
+    page: 'page not recognised',
+    offer: 'offer ambiguous',
+    refusal: 'refusal not matched',
+    link: 'booking link does not match',
+    time: 'time does not match',
+    other: 'other',
+  },
 } as const

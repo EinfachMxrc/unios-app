@@ -4,6 +4,7 @@
 
 ## Unveröffentlicht
 
+- Behoben: Die Raumübersicht zeigte noch nicht abgefragte Felder wie „unklar“ an. Sie sind jetzt grau („noch nicht geprüft“), und der Zähler läuft bei jeder Anfrage mit. Unklare Antworten nennen ihren Grund und den Hinweis der Hochschule. Nach sechs unklaren Antworten ohne eine eindeutige hält die Übersicht an, statt weiterzufragen. Ist die Antwort für eine Person unklar, wird der Raum einmal mit zwei Personen geprüft.
 - Neu: Räume & Buchung zeigt in der Desktop-App eine Belegungsübersicht aller Arbeitsräume für die nächsten 14 Tage (frei, belegt, unklar, deine Buchung). Nach einmaliger Anmeldung im Hochschulfenster füllt sie sich selbst: zuerst der gezeigte Tag, dann die übrigen. Freie Zeiten lassen sich direkt aus UniOS verbindlich buchen; vorher wird der Zeitraum noch einmal bei der Hochschule geprüft. Raum 4-033 (Gruppenraum) ist dazugekommen, die Raumbuchung läuft über die neue Adresse meine-dienste.hs-coburg.de.
 - Entfallen: der manuelle Ablauf „Auswahl einsetzen“, „Raumangebot übernehmen“ und „Buchungskonflikt merken“.
 - Geändert: Unterlagen und Aufgaben, die nicht mehr auf Moodle sind, stehen im Kurs eingeklappt unter „Nicht mehr auf Moodle“. Der Zusatz an jeder einzelnen Zeile entfällt. Gelöscht wird nichts.

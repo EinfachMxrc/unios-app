@@ -85,6 +85,11 @@ function (selection, requestId, mode) {
       if (modals.some(text => text.includes('Räume dürfen maximal 14 Tage im voraus gebucht werden'))) {
         slot.result = { status: 'advance-limit' }; return;
       }
+      // Short provider notices (headings, alerts, dialogs) explain unclear answers to the user.
+      // Anything containing an address-like '@' is dropped; at most three short texts are returned.
+      const hint = Array.from(page.querySelectorAll('h1,h2,.alert,.modal-title,.modal-body,.invalid-feedback'))
+        .map(clean).filter(text => text && text.length <= 300 && !text.includes('@'))
+        .filter((text, index, all) => all.indexOf(text) === index).slice(0, 3).map(text => text.slice(0, 140));
       const headings = Array.from(page.querySelectorAll('h1,h2,h3')).map(clean).filter(text =>
         /^Raumbuchung am \d{2}\.\d{2}\. \d{2}:\d{2} für [\w: ]{1,12}$/.test(text));
       // Exact day, start and length are verified from the provider's own booking link below.
@@ -107,21 +112,24 @@ function (selection, requestId, mode) {
         alternatives.push(offer);
         if (alternatives.length >= 40) break;
       }
-      if (headings.length !== 1) { slot.result = { status: 'unknown' }; return; }
+      if (headings.length !== 1) { slot.result = { status: 'unknown', reason: 'page', hint }; return; }
       // A refusal carries no link, so its heading must name the requested day and start itself.
       const asked = `Raumbuchung am ${selection.day.slice(8)}.${selection.day.slice(5, 7)}. ${selection.startTime} für `;
       if (messages.length === 0 && links.length === 0 && refusals.length === 1 && headings[0].startsWith(asked)) {
         slot.result = { status: 'unavailable', alternatives }; return;
       }
-      if (messages.length !== 1 || links.length !== 1) { slot.result = { status: 'unknown' }; return; }
+      // Reason codes only name which check failed; no page text leaves the window.
+      if (messages.length !== 1 || links.length !== 1) {
+        slot.result = { status: 'unknown', reason: refusals.length ? 'refusal' : 'offer', hint }; return;
+      }
       const room = /^Der Raum ([\w-]+) steht zur Verfügung\.$/.exec(messages[0])[1];
       const offer = bookingLink(links[0].getAttribute('href'), room);
       if (!offer || (selection.room && room !== selection.room) || offer.duration !== selection.duration) {
-        slot.result = { status: 'unknown' }; return;
+        slot.result = { status: 'unknown', reason: 'link', hint }; return;
       }
       // The heading omits the year; verify the full date/time from the offered timestamp.
       const start = local(offer.from);
-      if (start.day !== selection.day || start.time !== selection.startTime) { slot.result = { status: 'unknown' }; return; }
+      if (start.day !== selection.day || start.time !== selection.startTime) { slot.result = { status: 'unknown', reason: 'time', hint }; return; }
       slot.result = { status: 'offered', offer, alternatives };
     } catch { slot.result = { status: 'failed' }; }
     finally { clearTimeout(timer); }
