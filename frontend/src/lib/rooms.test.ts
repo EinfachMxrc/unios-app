@@ -163,28 +163,40 @@ describe('background scanner', () => {
     expect(restored.getState().mine).toEqual([offer])
     expect(restored.getState().days[day].grid['4-031'][2]).toBe('busy')
   })
+  it('skips a closed day without pausing once other days were clear', async () => {
+    const check = vi.fn(async (input: BookingSelection) =>
+      input.day === '2026-10-06'
+        ? ({ status: 'unknown', reason: 'page' } as RoomAvailability)
+        : fakeProvider({}).query(input),
+    )
+    const scanner = createRoomScanner(scannerBridge({ check }).bridge)
+    scanner.activate(['4-033', '4-034'], day)
+    await vi.waitFor(() => expect(scanner.getState().days['2026-10-07']).toBeDefined())
+    scanner.stop()
+    expect(scanner.getState().days['2026-10-06'].end).toBe('partial')
+    expect(scanner.getState().problem).toBeNull()
+  })
   it('stops a day after six unclear answers without any clear one and waits for a manual refresh', async () => {
     const check = vi.fn(async () => ({ status: 'unknown' as const, reason: 'page', hint: ['Maximal zwei Stunden'] }))
     const scanner = createRoomScanner(scannerBridge({ check }).bridge)
     scanner.activate(['4-031', '4-033', '5-U11a'], day)
     await vi.waitFor(() => expect(scanner.getState().problem).toBe('unclear'))
     await new Promise((resolve) => setTimeout(resolve, 20))
-    // Six unclear results, plus one two-person retry for each of the two rooms reached.
-    expect(check).toHaveBeenCalledTimes(8)
+    expect(check).toHaveBeenCalledTimes(6)
     expect(scanner.getState().days[day]).toMatchObject({ end: 'partial', hints: ['Maximal zwei Stunden'] })
     scanner.stop()
   })
-  it('switches a room to two people only when the provider then makes a real offer', async () => {
-    const provider = fakeProvider({})
+  it('asks for two people, the provider’s minimum, and stops a day the user already booked', async () => {
     const check = vi.fn(async (input: BookingSelection) =>
-      input.persons === 1 ? ({ status: 'unknown', reason: 'page' } as RoomAvailability) : provider.query(input),
+      input.day === day ? ({ status: 'day-limit' } as RoomAvailability) : fakeProvider({}).query(input),
     )
     const scanner = createRoomScanner(scannerBridge({ check }).bridge)
-    scanner.activate(['4-033'], day)
-    await vi.waitFor(() => expect(scanner.getState().days[day]).toBeDefined())
+    scanner.activate(['4-033', '4-034'], day)
+    await vi.waitFor(() => expect(scanner.getState().days['2026-10-06']).toBeDefined())
     scanner.stop()
-    expect(scanner.getState().days[day].grid['4-033'].every((slot) => slot === 'free')).toBe(true)
-    expect(check.mock.calls.slice(0, 6).map(([input]) => input.persons)).toEqual([1, 2, 2, 2, 2, 2])
+    expect(check.mock.calls.every(([input]) => input.persons === 2)).toBe(true)
+    expect(check.mock.calls.filter(([input]) => input.day === day)).toHaveLength(1)
+    expect(scanner.getState().days[day].end).toBe('day-limit')
   })
   it('counts why answers stayed unclear and keeps the native error code of a failure', async () => {
     const unclear = createRoomScanner(
@@ -321,6 +333,13 @@ describe('HAR-verified availability GET with fictional responses', () => {
       reason: 'page',
       hint: ['Etwas anderes', 'Maximal zwei Stunden'],
     })
+  })
+  it('recognises the one-booking-per-day notice as its own state', async () => {
+    const context = availabilityContext(
+      '<div class="modal"><div class="modal-body">Sie dürfen diesen Raum/Raumgruppe maximal 1 pro mal Tag buchen!</div></div>',
+    )
+    context.call()
+    expect(await context.result()).toEqual({ status: 'day-limit' })
   })
   it('distinguishes the fourteen-day restriction from occupancy and returns no raw page data', async () => {
     const context = availabilityContext(

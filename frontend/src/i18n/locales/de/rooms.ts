@@ -24,6 +24,10 @@ export default {
   scanning: 'Prüfe {{room}} · {{count}} Anfragen',
   checkedAt: 'Stand {{time}}',
   refresh: 'Aktualisieren',
+  dayLimit:
+    'An diesem Tag hast du schon einen Arbeitsraum gebucht. Die Hochschule erlaubt eine Buchung pro Tag und zeigt dir für diesen Tag deshalb keine Belegung mehr an.',
+  dayLimitBooking:
+    'Du hast an diesem Tag schon einen Arbeitsraum gebucht; die Hochschule erlaubt nur eine Buchung pro Tag. Es wurde nichts gebucht.',
   advanceLimit: 'Für diesen Tag nimmt die Hochschule noch keine Buchungen an (höchstens 14 Tage im Voraus).',
   waiting: 'Die Übersicht für diesen Tag wird nach der Anmeldung geladen.',
   scanHint:

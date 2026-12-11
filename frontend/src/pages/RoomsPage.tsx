@@ -14,6 +14,7 @@ import {
   bookingDays,
   FIRST_SLOT,
   freeRun,
+  MIN_PERSONS,
   offerSlots,
   roomDay,
   roomDayShort,
@@ -201,8 +202,8 @@ function RoomOverview({ url, rooms }: { url: string; rooms: string[] }) {
         </p>
       )}
 
-      {saved?.end === 'advance-limit' ? (
-        <p className="room-message">{t('advanceLimit')}</p>
+      {saved?.end === 'advance-limit' || saved?.end === 'day-limit' ? (
+        <p className="room-message">{t(saved.end === 'day-limit' ? 'dayLimit' : 'advanceLimit')}</p>
       ) : (
         <div className="room-grid-scroll">
           <table className="room-grid">
@@ -299,7 +300,7 @@ function BookingDialog({
   const scanner = sharedRoomScanner()
   const longest = Math.max(1, freeRun(slots, booking.start))
   const [count, setCount] = useState(Math.min(longest, 3))
-  const [persons, setPersons] = useState(1)
+  const [persons, setPersons] = useState(MIN_PERSONS)
   const [busy, setBusy] = useState(false)
 
   async function confirm() {
@@ -322,6 +323,7 @@ function BookingDialog({
       unknown: t('bookUnknown'),
       taken: t('taken'),
       'login-required': t('sessionLogin'),
+      'day-limit': t('dayLimitBooking'),
     }
     if (outcome === 'taken') scanner.refresh(day)
     onDone(texts[outcome] ?? t('bookFailed'))
@@ -361,11 +363,13 @@ function BookingDialog({
             {t('persons')}
             <input
               type="number"
-              min={1}
+              min={MIN_PERSONS}
               max={30}
               value={persons}
               disabled={busy}
-              onChange={(event) => setPersons(Math.min(30, Math.max(1, Math.round(Number(event.target.value) || 1))))}
+              onChange={(event) =>
+                setPersons(Math.min(30, Math.max(MIN_PERSONS, Math.round(Number(event.target.value) || MIN_PERSONS))))
+              }
             />
           </label>
         </div>

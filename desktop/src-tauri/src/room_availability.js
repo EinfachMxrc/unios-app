@@ -85,6 +85,11 @@ function (selection, requestId, mode) {
       if (modals.some(text => text.includes('Räume dürfen maximal 14 Tage im voraus gebucht werden'))) {
         slot.result = { status: 'advance-limit' }; return;
       }
+      // Seen live: "Sie dürfen diesen Raum/Raumgruppe maximal 1 pro mal Tag buchen!" (sic). With an own
+      // booking that day, the provider answers every further check with this notice instead of occupancy.
+      if (modals.some(text => /maximal \d+ (?:pro )?mal (?:pro )?Tag buchen/.test(text))) {
+        slot.result = { status: 'day-limit' }; return;
+      }
       // Short provider notices (headings, alerts, dialogs) explain unclear answers to the user.
       // Anything containing an address-like '@' is dropped; at most three short texts are returned.
       const hint = Array.from(page.querySelectorAll('h1,h2,.alert,.modal-title,.modal-body,.invalid-feedback'))

@@ -9,7 +9,7 @@ export type RoomAvailability =
   | { status: 'offered'; offer: RoomOffer; alternatives: RoomOffer[] }
   | { status: 'unavailable'; alternatives: RoomOffer[] }
   | { status: 'unknown'; reason?: string; hint?: string[] }
-  | { status: 'advance-limit' | 'login-required' | 'failed'; reason?: string }
+  | { status: 'advance-limit' | 'day-limit' | 'login-required' | 'failed'; reason?: string }
 export type BookingResult = { status: 'booked' | 'unknown' | 'failed' | 'login-required' }
 export type BookingSession = 'closed' | 'login-required' | 'ready'
 
@@ -23,6 +23,8 @@ export const SLOT_MINUTES = 30
 /** The provider accepts at most three hours per request. */
 export const MAX_BLOCK = 6
 export const BOOKING_DAYS = 14
+/** The provider accepts these rooms only for at least two people (confirmed by the user). */
+export const MIN_PERSONS = 2
 const TIMEZONE = 'Europe/Berlin'
 
 export function slotTime(index: number): string {
@@ -94,7 +96,7 @@ export function applyOffers(grid: RoomGrid, offers: RoomOffer[], day: string) {
   }
 }
 
-export type ScanEnd = 'done' | 'advance-limit' | 'login-required' | 'failed' | 'stopped' | 'unclear'
+export type ScanEnd = 'done' | 'advance-limit' | 'day-limit' | 'login-required' | 'failed' | 'stopped' | 'unclear'
 export type ScanContext = {
   day: string
   persons: number

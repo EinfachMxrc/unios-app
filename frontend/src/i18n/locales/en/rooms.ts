@@ -24,6 +24,10 @@ export default {
   scanning: 'Checking {{room}} · {{count}} requests',
   checkedAt: 'As of {{time}}',
   refresh: 'Refresh',
+  dayLimit:
+    'You already booked a study room on this day. The university allows one booking per day and therefore shows no occupancy for this day.',
+  dayLimitBooking:
+    'You already booked a study room on this day; the university allows only one booking per day. Nothing was booked.',
   advanceLimit: 'The university does not accept bookings for this day yet (at most 14 days in advance).',
   waiting: 'The overview for this day loads after you sign in.',
   scanHint:
