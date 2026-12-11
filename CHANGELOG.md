@@ -4,6 +4,8 @@
 
 ## Unveröffentlicht
 
+- Neu: Räume & Buchung zeigt in der Desktop-App eine Belegungsübersicht aller Arbeitsräume für die nächsten 14 Tage (frei, belegt, unklar, deine Buchung). Nach einmaliger Anmeldung im Hochschulfenster füllt sie sich selbst: zuerst der gezeigte Tag, dann die übrigen. Freie Zeiten lassen sich direkt aus UniOS verbindlich buchen; vorher wird der Zeitraum noch einmal bei der Hochschule geprüft. Raum 4-033 (Gruppenraum) ist dazugekommen, die Raumbuchung läuft über die neue Adresse meine-dienste.hs-coburg.de.
+- Entfallen: der manuelle Ablauf „Auswahl einsetzen“, „Raumangebot übernehmen“ und „Buchungskonflikt merken“.
 - Geändert: Unterlagen und Aufgaben, die nicht mehr auf Moodle sind, stehen im Kurs eingeklappt unter „Nicht mehr auf Moodle“. Der Zusatz an jeder einzelnen Zeile entfällt. Gelöscht wird nichts.
 
 ## 0.1.33 – UniOS-Neuaufbau (10.12.2026)

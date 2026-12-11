@@ -4,7 +4,8 @@
 function (selection, requestId, mode) {
   const key = '__uniosRoomAvailability';
   const reply = status => JSON.stringify({ status });
-  if (location.origin !== 'https://myapps.hs-coburg.de' ||
+  const origins = ['https://meine-dienste.hs-coburg.de', 'https://myapps.hs-coburg.de'];
+  if (!origins.includes(location.origin) ||
       !/^\/raumbuchung(?:\/|$)/.test(location.pathname) || document.querySelector('input[type=password]')) {
     return reply('login-required');
   }
@@ -16,7 +17,7 @@ function (selection, requestId, mode) {
     if (window[key]?.id === requestId) { window[key].controller.abort(); delete window[key]; }
     return reply('stopped');
   }
-  const rooms = ['4-030', '4-031', '4-032', '4-034', '4-035', '4-036', '4-037', '4-038', '4-039', '5-U11a'];
+  const rooms = ['4-030', '4-031', '4-032', '4-033', '4-034', '4-035', '4-036', '4-037', '4-038', '4-039', '5-U11a'];
   const date = new Date(`${selection.day}T12:00:00Z`);
   const time = /^(\d{2}):([03]0)$/.exec(selection.startTime);
   if (!/^\d{4}-\d{2}-\d{2}$/.test(selection.day) || !Number.isFinite(date.getTime()) ||
@@ -30,6 +31,25 @@ function (selection, requestId, mode) {
   const url = new URL(path, location.origin);
   url.search = new URLSearchParams({ capacity: String(selection.persons), date: selection.day,
     time: String(Number(time[1]) * 3600 + Number(time[2]) * 60), duration: String(selection.duration * 60) }).toString();
+  const berlin = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Berlin', year: 'numeric',
+    month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+  const local = epoch => {
+    const parts = berlin.formatToParts(new Date(epoch * 1000));
+    const value = type => parts.find(part => part.type === type)?.value;
+    return { day: `${value('year')}-${value('month')}-${value('day')}`, time: `${value('hour')}:${value('minute')}` };
+  };
+  // A provider booking link names one room, one start (Unix seconds) and a duration in seconds.
+  const bookingLink = (href, room) => {
+    let target;
+    try { target = new URL(href, location.origin); } catch { return null; }
+    const epoch = target.searchParams.get('from'), seconds = target.searchParams.get('duration');
+    if (!origins.includes(target.origin) || target.username || target.password ||
+        !rooms.includes(room) || !new RegExp(`^/raumbuchung/buchen/${room}/?$`).test(target.pathname) ||
+        !/^\d{10}$/.test(epoch || '') || Number(epoch) % 1800 !== 0 ||
+        !/^\d{4,5}$/.test(seconds || '') || Number(seconds) % 1800 !== 0 ||
+        Number(seconds) < 1800 || Number(seconds) > 10800) return null;
+    return { room, from: Number(epoch), duration: Number(seconds) / 60 };
+  };
   const controller = new AbortController();
   const slot = { id: requestId, controller, result: null };
   window[key] = slot;
@@ -66,26 +86,43 @@ function (selection, requestId, mode) {
         slot.result = { status: 'advance-limit' }; return;
       }
       const headings = Array.from(page.querySelectorAll('h1,h2,h3')).map(clean).filter(text =>
-        /^Raumbuchung am \d{2}\.\d{2}\. \d{2}:\d{2} für (?:\d:[03]0 h|30 min)$/.test(text));
-      const messages = Array.from(page.querySelectorAll('p')).map(clean).filter(text =>
-        /^Der Raum [\w-]+ steht zur Verfügung\.$/.test(text));
+        /^Raumbuchung am \d{2}\.\d{2}\. \d{2}:\d{2} für [\w: ]{1,12}$/.test(text));
+      // Exact day, start and length are verified from the provider's own booking link below.
+      const paragraphs = Array.from(page.querySelectorAll('p')).map(clean);
+      const messages = paragraphs.filter(text => /^Der Raum [\w-]+ steht zur Verfügung\.$/.test(text));
+      const refusals = paragraphs.filter(text => /^Leider steht .{1,160} zur Verfügung\.$/.test(text));
       const links = Array.from(page.querySelectorAll('a[href]')).filter(node => clean(node) === 'Raum verbindlich buchen');
-      if (headings.length !== 1 || messages.length !== 1 || links.length !== 1) { slot.result = { status: 'unknown' }; return; }
+      // Free intervals the provider lists itself (verified for the category page).
+      const alternatives = [];
+      for (const row of page.querySelectorAll('table tr')) {
+        const cells = Array.from(row.querySelectorAll('td'));
+        if (cells.length !== 4) continue;
+        const room = clean(cells[0]);
+        const link = cells[3].querySelector('a[href]');
+        const offer = link && bookingLink(link.getAttribute('href'), room);
+        if (!offer) continue;
+        const start = local(offer.from), end = local(offer.from + offer.duration * 60);
+        // The visible Von/Bis must agree with the link, otherwise the row is ignored.
+        if (clean(cells[1]) !== start.time || clean(cells[2]) !== end.time || start.day !== selection.day) continue;
+        alternatives.push(offer);
+        if (alternatives.length >= 40) break;
+      }
+      if (headings.length !== 1) { slot.result = { status: 'unknown' }; return; }
+      // A refusal carries no link, so its heading must name the requested day and start itself.
+      const asked = `Raumbuchung am ${selection.day.slice(8)}.${selection.day.slice(5, 7)}. ${selection.startTime} für `;
+      if (messages.length === 0 && links.length === 0 && refusals.length === 1 && headings[0].startsWith(asked)) {
+        slot.result = { status: 'unavailable', alternatives }; return;
+      }
+      if (messages.length !== 1 || links.length !== 1) { slot.result = { status: 'unknown' }; return; }
       const room = /^Der Raum ([\w-]+) steht zur Verfügung\.$/.exec(messages[0])[1];
-      const target = new URL(links[0].getAttribute('href'), location.origin);
-      const epoch = target.searchParams.get('from');
-      if (!rooms.includes(room) || (selection.room && room !== selection.room) ||
-          target.origin !== location.origin || target.username || target.password ||
-          target.pathname !== `/raumbuchung/buchen/${room}/` || !/^\d{10}$/.test(epoch || '') || Number(epoch) % 60 !== 0 ||
-          target.searchParams.get('duration') !== String(selection.duration * 60)) { slot.result = { status: 'unknown' }; return; }
+      const offer = bookingLink(links[0].getAttribute('href'), room);
+      if (!offer || (selection.room && room !== selection.room) || offer.duration !== selection.duration) {
+        slot.result = { status: 'unknown' }; return;
+      }
       // The heading omits the year; verify the full date/time from the offered timestamp.
-      const parts = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Berlin', year: 'numeric',
-        month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
-        .formatToParts(new Date(Number(epoch) * 1000));
-      const value = type => parts.find(part => part.type === type)?.value;
-      if (`${value('year')}-${value('month')}-${value('day')}` !== selection.day ||
-          `${value('hour')}:${value('minute')}` !== selection.startTime) { slot.result = { status: 'unknown' }; return; }
-      slot.result = { status: 'offered', snapshot: { heading: headings[0], message: messages[0], canBook: true } };
+      const start = local(offer.from);
+      if (start.day !== selection.day || start.time !== selection.startTime) { slot.result = { status: 'unknown' }; return; }
+      slot.result = { status: 'offered', offer, alternatives };
     } catch { slot.result = { status: 'failed' }; }
     finally { clearTimeout(timer); }
   })();

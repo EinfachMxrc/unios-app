@@ -1,6 +1,14 @@
 <!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
 
 
+## 11.12.2026 – Raumbelegung für 14 Tage und Buchen aus UniOS
+
+- Räume & Buchung zeigt in der Desktop-App ein Raster aus 11 Räumen und Halbstunden von 08:00 bis 22:00 für die 14 buchbaren Tage. Es füllt sich nach der Anmeldung im Hochschulfenster von selbst, über die per HAR belegte Prüfadresse: Drei-Stunden-Blöcke, abgelehnte Blöcke werden halbiert, Alternativen werden mitgenommen.
+- Buchen läuft über das neue native Command `book_room`. Es nimmt nur ein Angebot an, das höchstens 120 s alt ist, ruft den verifizierten Buchungslink einmal ab und meldet „gebucht“ nur bei exakt passender Bestätigung, sonst „unklar“.
+- Neue Adresse meine-dienste.hs-coburg.de, Raum 4-033 ergänzt. Manueller Ablauf und Konfliktbestätigung entfernt (`room_form.js`, `room_snapshot.js`).
+- Geprüft: `cargo test room_booking` (4), Vitest gesamt 1711, pytest `tests/test_rooms.py`, Ruff, mypy, Typecheck, Lint, i18n, Build, Playwright `rooms.spec.ts` (5) mit Screenshots Dark/Light 1440/390.
+- Offen: Ablehnungstext bei Einzelräumen und Abnahme mit echtem Konto, siehe `docs/ROOM_BOOKING.md` und `docs/MANUELL_TESTEN.md`.
+
 ## 10.12.2026 – Release 0.1.33 veröffentlicht, nicht mehr auf Moodle eingeklappt
 
 0.1.33 ist mit Windows- und Linux-Paketen veröffentlicht; die vollständige Matrix lief

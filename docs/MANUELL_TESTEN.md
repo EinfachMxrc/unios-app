@@ -436,50 +436,22 @@ Nach geprüftem Snapshot und VPS-Update:
 Die oben genannten echten Quellen-/Work-/Mehrgeräte-Abnahmen sind nicht durch die
 Fake-Server-Tests oder durch das Vorhandensein des MCP-Overlay erledigt.
 
-## Raumbuchung 0.1.16
+## Raumbuchung: Belegungsübersicht (nach 0.1.33, neues Desktop-Build nötig)
 
-Ergänzung automatischer Abruf (Quellstand nach 0.1.19, neues Desktop-Build nötig):
-Nach persönlicher Anmeldung im Hochschulfenster direkt „Verfügbarkeit prüfen“
-verwenden, ohne die Formularschritte vorher durchzuklicken. Für einen bekannten
-freien Einzelraum innerhalb der nächsten 14 Tage Datum/Uhrzeit/Dauer/Personenzahl
-mit dem Portal vergleichen; „Abgefragt um“ und „Direkt bei der Hochschule geprüft“
-erwarten. Dann „Alle Räume prüfen“; Fortschritt muss nacheinander laufen und
-Stoppen darf keinen weiteren Raum anfordern. Eine schon laufende Anfrage kann
-noch bis zum Timeout auslaufen. Andere Personen/Zeiten dürfen nicht dieselben
-Prüfungen übernehmen. Anmeldung schließen/abmelden und erneut prüfen: Fehler,
-kein vorheriges frisches Angebot. Außerhalb der 14 Tage Buchungsregel erwarten,
-keinen Belegungsstatus. Die HARs belegen bisher keine echte Konfliktantwort;
-für einen nachweislich belegten Einzelraum die Prüfantwort anonymisiert liefern,
-ohne den verbindlichen Buchungslink anzuklicken. Unklare Antworten bleiben unklar.
-
-Unter Mehr → Organisation → Räume & Buchung Datum, Personenzahl, Zeit,
-Dauer und optional Raum wählen. Das offizielle Fenster öffnen und dort
-persönlich anmelden. Pro Formularschritt „Auswahl einsetzen“ prüfen;
-unerkannte Felder manuell setzen und „weiter“ selbst drücken. Auf der
-Angebotsseite „Raumangebot übernehmen“ benutzen und Datum, Zeit, Dauer und Raum
-vergleichen. Nur dort persönlich „Raum verbindlich buchen“ drücken, wenn
-die Reservierung gewünscht ist. UniOS zeigt dieses Angebot weiterhin nicht
-als bestätigte Reservierung. Eine automatische Terminübernahme benötigt
-zuerst eine anonymisierte tatsächliche Buchungsbestätigung.
-
-Loginablauf, originale Formularattribute, konkurrierende Buchung und
-Bestätigungsseite sind mit einem echten Konto noch nicht abgenommen.
-Nach zwei Minuten oder einer Formularänderung neu prüfen; das erneute
-Lesen derselben Seite ersetzt keine Aktualisierung im Hochschulfenster.
-
-Ergänzung Belegungsübersicht: Für einen konkreten Raum einen Zeitraum prüfen,
-der laut Portal an einer bestehenden Buchung scheitert. Nur diese ausdrückliche
-Meldung über „Die Hochschule meldet den Raum als belegt?“ bestätigen. In der
-Übersicht müssen „Buchungskonflikt“, „Von dir bestätigt“ und die Lesezeit stehen.
-Ein anderer Raum, eine andere Uhrzeit/Dauer/Personenzahl bleibt unbekannt.
-Passendes freies Angebot eines zweiten Raumes übernehmen und beide Prüfungen
-in „Geprüfte Zeiten“ vergleichen. Nach zwei Minuten müssen ältere Prüfungen
-erkennbar sein. Neuladen beendet diese flüchtige Prüfgeschichte.
-Eine anonymisierte Belegt-Meldung und ggf. eine vom Portal angebotene
-Belegungsansicht angeben, bevor automatische Erkennung/ein voller Tagesplan
-implementiert werden. Persönliche Namen und Kontodaten aus Screenshots entfernen.
-
-# Manuelle Prüfung mit echten Konten
+1. Mehr → Organisation → Räume & Buchung öffnen und „Bei der Hochschule anmelden“ wählen. Im
+   Hochschulfenster selbst anmelden und das Fenster schließen. Erwartet: Die Übersicht füllt sich
+   ohne weitere Klicks; „Prüfe … · N Anfragen“ läuft, danach steht „Stand HH:MM“.
+2. Für den heutigen Tag drei bis vier Zellen mit der Seite der Hochschule vergleichen (einmal frei,
+   einmal belegt). Besonders wichtig: Zeigt ein sicher belegter Einzelraum „belegt“ oder „unklar“?
+   Bei „unklar“ die Ablehnungsseite dieses Einzelraums anonymisiert liefern (ohne Namen/E-Mail,
+   ohne den Buchungslink anzuklicken).
+3. Andere Tage antippen: Sie füllen sich im Hintergrund; der letzte Tag kann den 14-Tage-Hinweis
+   zeigen.
+4. Eine freie Zelle wählen, Dauer einstellen, „Verbindlich buchen“. Erwartet: „Gebucht: …“, die
+   Zellen zeigen „deine Buchung“, die Bestätigungsmail der Hochschule kommt. Erscheint „unklar“,
+   E-Mail und Raumbuchung prüfen. Bei Bedarf die Buchung im Hochschulfenster stornieren.
+5. Abmelden oder Sitzung ablaufen lassen. Erwartet: Hinweis zur erneuten Anmeldung, keine neuen
+   Belegt-Markierungen.
 
 ## Neuer Notizeditor: Geräteabnahme
 

@@ -3,99 +3,174 @@ import { activeIntlLocale } from '@/api'
 
 export type RoomConfig = { url: string | null; rooms: string[]; start_times: string[]; durations: number[] }
 export type BookingSelection = { day: string; persons: number; startTime: string; duration: number; room: string }
-export type RoomSnapshot = { heading: string; message: string; canBook: boolean }
+/** One room, a start in Unix seconds and a duration in minutes, exactly as the provider linked it. */
+export type RoomOffer = { room: string; from: number; duration: number }
 export type RoomAvailability =
-  { status: 'offered'; snapshot: RoomSnapshot } | { status: 'advance-limit' | 'unknown' | 'login-required' | 'failed' }
-export type RoomOffer = { room: string; selection: BookingSelection; checkedAt: number }
-export type RoomCheck = RoomOffer & {
-  status: 'available' | 'conflict' | 'unknown'
-  source: 'portal-offer' | 'portal-query' | 'user-confirmed'
+  | { status: 'offered'; offer: RoomOffer; alternatives: RoomOffer[] }
+  | { status: 'unavailable'; alternatives: RoomOffer[] }
+  | { status: 'advance-limit' | 'unknown' | 'login-required' | 'failed' }
+export type BookingResult = { status: 'booked' | 'unknown' | 'failed' | 'login-required' }
+export type BookingSession = 'closed' | 'login-required' | 'ready'
+
+/** free/busy come from the provider; unknown was not (yet) answered clearly; past slots are never asked. */
+export type SlotState = 'unknown' | 'free' | 'busy' | 'past'
+export type RoomGrid = Record<string, SlotState[]>
+
+export const FIRST_SLOT = 8 * 60
+export const SLOT_COUNT = 28
+export const SLOT_MINUTES = 30
+/** The provider accepts at most three hours per request. */
+export const MAX_BLOCK = 6
+export const BOOKING_DAYS = 14
+const TIMEZONE = 'Europe/Berlin'
+
+export function slotTime(index: number): string {
+  const minutes = FIRST_SLOT + index * SLOT_MINUTES
+  return `${String(Math.floor(minutes / 60)).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}`
 }
 
-// Observations survive page navigation, but never imply a shared/live occupancy feed.
-let sessionChecks: RoomCheck[] = []
+const berlinParts = new Intl.DateTimeFormat('en-GB', {
+  timeZone: TIMEZONE,
+  year: 'numeric',
+  month: '2-digit',
+  day: '2-digit',
+  hour: '2-digit',
+  minute: '2-digit',
+  hourCycle: 'h23',
+})
 
-export function roomChecks(): RoomCheck[] {
-  return [...sessionChecks]
+/** Day and minutes since midnight of a Unix timestamp on the campus clock. */
+export function berlinLocal(epoch: number): { day: string; minutes: number } {
+  const parts = berlinParts.formatToParts(new Date(epoch * 1000))
+  const value = (type: string) => parts.find((part) => part.type === type)?.value ?? ''
+  return {
+    day: `${value('year')}-${value('month')}-${value('day')}`,
+    minutes: Number(value('hour')) * 60 + Number(value('minute')),
+  }
 }
 
-export function sameRoomSlot(left: BookingSelection, right: BookingSelection): boolean {
-  return (
-    left.day === right.day &&
-    left.startTime === right.startTime &&
-    left.duration === right.duration &&
-    left.persons === right.persons
-  )
+/** Unix timestamp of a campus-clock day and time, including summer time. */
+export function berlinEpoch(day: string, minutes: number): number {
+  const [year, month, date] = day.split('-').map(Number)
+  const naive = Date.UTC(year, month - 1, date, 0, minutes) / 1000
+  let epoch = naive
+  for (let round = 0; round < 2; round++) {
+    const local = berlinLocal(epoch)
+    const [y, m, d] = local.day.split('-').map(Number)
+    epoch = naive - (Date.UTC(y, m - 1, d, 0, local.minutes) / 1000 - epoch)
+  }
+  return epoch
 }
 
-export function rememberRoomCheck(check: RoomCheck): RoomCheck[] {
-  sessionChecks = [
-    check,
-    ...sessionChecks.filter(
-      (previous) => previous.room !== check.room || !sameRoomSlot(previous.selection, check.selection),
-    ),
-  ].slice(0, 100)
-  return roomChecks()
+/** Slots of one day covered by an offer; null when the offer lies elsewhere or off the half-hour grid. */
+export function offerSlots(offer: RoomOffer, day: string): { start: number; count: number } | null {
+  const local = berlinLocal(offer.from)
+  const start = (local.minutes - FIRST_SLOT) / SLOT_MINUTES
+  const count = offer.duration / SLOT_MINUTES
+  if (local.day !== day || !Number.isInteger(start) || !Number.isInteger(count) || start < 0 || count < 1) return null
+  if (start + count > SLOT_COUNT) return null
+  return { start, count }
 }
 
-/** Only the exact requested interval/person count is checked; no adjacent slots become free. */
-export function checkForRoom(checks: RoomCheck[], room: string, selection: BookingSelection): RoomCheck | undefined {
-  return checks.find((check) => check.room === room && sameRoomSlot(check.selection, selection))
+export function emptyGrid(rooms: string[], day: string, now: number): RoomGrid {
+  const grid: RoomGrid = {}
+  for (const room of rooms) {
+    grid[room] = Array.from({ length: SLOT_COUNT }, (_, index) =>
+      berlinEpoch(day, FIRST_SLOT + index * SLOT_MINUTES) < now ? 'past' : 'unknown',
+    )
+  }
+  return grid
+}
+
+/** Marks every slot the provider itself offered for that day as free. */
+export function applyOffers(grid: RoomGrid, offers: RoomOffer[], day: string) {
+  for (const offer of offers) {
+    const slots = grid[offer.room]
+    const range = slots && offerSlots(offer, day)
+    if (!range) continue
+    for (let index = range.start; index < range.start + range.count; index++)
+      if (slots[index] !== 'past') slots[index] = 'free'
+  }
+}
+
+export type ScanEnd = 'done' | 'advance-limit' | 'login-required' | 'failed' | 'stopped'
+export type ScanContext = {
+  day: string
+  persons: number
+  query: (selection: BookingSelection) => Promise<RoomAvailability>
+  stopped: () => boolean
+  changed?: () => void
+}
+
+/**
+ * Fills one room's day with as few requests as possible: three-hour blocks first,
+ * halving only refused blocks. A refused block contains at least one occupied slot,
+ * so when its first half turns out free, a single remaining slot is occupied without asking.
+ */
+export async function scanRoom(grid: RoomGrid, room: string, context: ScanContext): Promise<ScanEnd> {
+  const slots = grid[room]
+  let end: ScanEnd = 'done'
+  const open = (start: number, count: number) => slots.slice(start, start + count).some((slot) => slot === 'unknown')
+  const allFree = (start: number, count: number) => slots.slice(start, start + count).every((slot) => slot === 'free')
+  async function resolve(start: number, count: number, containsBusy: boolean): Promise<void> {
+    if (end !== 'done' || !open(start, count)) return
+    if (containsBusy && count === 1) {
+      slots[start] = 'busy'
+      context.changed?.()
+      return
+    }
+    if (context.stopped()) {
+      end = 'stopped'
+      return
+    }
+    const result = await context.query({
+      day: context.day,
+      persons: context.persons,
+      startTime: slotTime(start),
+      duration: count * SLOT_MINUTES,
+      room,
+    })
+    if (result.status === 'offered' || result.status === 'unavailable') {
+      applyOffers(grid, result.alternatives, context.day)
+      if (result.status === 'offered') applyOffers(grid, [result.offer], context.day)
+      else if (count === 1) slots[start] = 'busy'
+      context.changed?.()
+      if (result.status === 'offered' || count === 1) return
+      const half = Math.ceil(count / 2)
+      await resolve(start, half, false)
+      await resolve(start + half, count - half, allFree(start, half))
+      return
+    }
+    // An unclear answer stays unknown; splitting it would only repeat the same question.
+    if (result.status !== 'unknown') end = result.status
+  }
+  // Blocks start after the past part of today and never cross the 22:00 end of the grid.
+  const first = slots.findIndex((slot) => slot !== 'past')
+  if (first < 0) return 'done'
+  for (let start = first; start < SLOT_COUNT && end === 'done'; start += MAX_BLOCK)
+    await resolve(start, Math.min(MAX_BLOCK, SLOT_COUNT - start), false)
+  return end
+}
+
+/** Longest run of free slots from a start, capped at the three-hour booking limit. */
+export function freeRun(slots: SlotState[], start: number): number {
+  let count = 0
+  while (count < MAX_BLOCK && slots[start + count] === 'free') count++
+  return count
+}
+
+export function bookingDays(today: string): string[] {
+  return Array.from({ length: BOOKING_DAYS }, (_, index) => shiftDay(today, index))
+}
+
+export function shiftDay(day: string, amount: number): string {
+  const value = new Date(`${day}T12:00:00Z`)
+  value.setUTCDate(value.getUTCDate() + amount)
+  return value.toISOString().slice(0, 10)
 }
 
 export function matchesRooms(query: string): boolean {
   return /\b(raum|räume|raumbuchung|raumreservierung|arbeitsraum|arbeitsräume|room|rooms|booking)\b/i.test(query.trim())
-}
-
-export function validSelection(selection: BookingSelection, config: RoomConfig): boolean {
-  const day = new Date(`${selection.day}T12:00:00Z`)
-  return (
-    /^\d{4}-\d{2}-\d{2}$/.test(selection.day) &&
-    Number.isFinite(day.getTime()) &&
-    day.toISOString().slice(0, 10) === selection.day &&
-    Number.isSafeInteger(selection.persons) &&
-    selection.persons > 0 &&
-    selection.persons <= 1000 &&
-    config.start_times.includes(selection.startTime) &&
-    config.durations.includes(selection.duration) &&
-    (!selection.room || config.rooms.includes(selection.room))
-  )
-}
-
-/** A screenshot-proven offer is not a reservation. Unknown text/other slots never become available. */
-export function parseRoomOffer(
-  snapshot: RoomSnapshot,
-  selection: BookingSelection,
-  config: RoomConfig,
-  now = Date.now(),
-): RoomOffer | null {
-  if (
-    !validSelection(selection, config) ||
-    snapshot.canBook !== true ||
-    typeof snapshot.heading !== 'string' ||
-    typeof snapshot.message !== 'string' ||
-    snapshot.heading.length > 200 ||
-    snapshot.message.length > 200
-  )
-    return null
-  const heading = /^Raumbuchung am (\d{2})\.(\d{2})\. (\d{2}:\d{2}) für (?:(\d):([03]0) h|(30) min)$/.exec(
-    snapshot.heading.trim(),
-  )
-  const room = /^Der Raum ([\w-]+) steht zur Verfügung\.$/.exec(snapshot.message.trim())?.[1]
-  if (!heading || !room || !config.rooms.includes(room) || (selection.room && selection.room !== room)) return null
-  const [, day, month, start, hours, minutes, halfHour] = heading
-  if (
-    `${month}-${day}` !== selection.day.slice(5) ||
-    start !== selection.startTime ||
-    (halfHour ? Number(halfHour) : Number(hours) * 60 + Number(minutes)) !== selection.duration
-  )
-    return null
-  // The source omits the year. Keep the user's selected year explicit; never infer it from today's date.
-  return { room, selection: { ...selection }, checkedAt: now }
-}
-
-export function offerFresh(offer: RoomOffer, now = Date.now()): boolean {
-  return now >= offer.checkedAt && now - offer.checkedAt < 120_000
 }
 
 export function roomDay(day: string): string {
@@ -108,8 +183,11 @@ export function roomDay(day: string): string {
   }).format(new Date(`${day}T12:00:00Z`))
 }
 
-export function roomEnd(selection: BookingSelection): string {
-  const [hour, minute] = selection.startTime.split(':').map(Number)
-  const end = hour * 60 + minute + selection.duration
-  return `${String(Math.floor(end / 60)).padStart(2, '0')}:${String(end % 60).padStart(2, '0')}`
+export function roomDayShort(day: string): { weekday: string; date: string } {
+  const value = new Date(`${day}T12:00:00Z`)
+  const locale = activeIntlLocale()
+  return {
+    weekday: new Intl.DateTimeFormat(locale, { weekday: 'short', timeZone: 'UTC' }).format(value),
+    date: new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'numeric', timeZone: 'UTC' }).format(value),
+  }
 }

@@ -4,7 +4,7 @@
 // none of this exists and callers fall back to plain links.
 
 import type { CrawlBridge, PortalStatus } from './portalCrawl'
-import type { BookingSelection, RoomAvailability, RoomSnapshot } from './rooms'
+import type { BookingResult, BookingSelection, BookingSession, RoomAvailability, RoomOffer } from './rooms'
 
 type DesktopInternals = { invoke: (command: string, args?: Record<string, unknown>) => Promise<unknown> }
 
@@ -91,12 +91,14 @@ export function openUniversityMail(url: string): Promise<void> {
 export function openRoomBooking(): Promise<void> {
   return invokeDesktop('open_room_booking', {})
 }
-export function fillRoomBooking(selection: BookingSelection): Promise<{ filled: string[] }> {
-  return invokeDesktop('fill_room_booking', { selection })
-}
-export function readRoomBooking(): Promise<RoomSnapshot> {
-  return invokeDesktop('read_room_booking', {})
+/** Whether the booking window is open and signed in. Sends no request to the university. */
+export function roomBookingStatus(): Promise<BookingSession> {
+  return invokeDesktop('room_booking_status', {})
 }
 export function checkRoomAvailability(selection: BookingSelection): Promise<RoomAvailability> {
   return invokeDesktop('check_room_availability', { selection })
+}
+/** Books an interval the provider offered within the last two minutes; anything else is refused natively. */
+export function bookRoom(offer: RoomOffer): Promise<BookingResult> {
+  return invokeDesktop('book_room', { offer })
 }
